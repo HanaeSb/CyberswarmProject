@@ -1,0 +1,7 @@
+{
+  "host": "localhost",
+  "timestamp": "2026-12-10T14:04:19.094991",
+  "url": "http://localhost:3000/api/products",
+  "is_allowed": true,
+  "message": "Target localhost is within allowed scope"
+}

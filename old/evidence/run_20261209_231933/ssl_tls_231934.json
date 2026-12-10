@@ -1,0 +1,16 @@
+{
+  "tool": "check_ssl_tls",
+  "timestamp": "2026-12-09T23:19:34.939399",
+  "url": "http://localhost:3000",
+  "uses_https": false,
+  "findings": [
+    {
+      "issue": "No HTTPS",
+      "severity": "high",
+      "description": "Site is accessible over unencrypted HTTP",
+      "impact": "Traffic can be intercepted and read by attackers",
+      "recommendation": "Enable HTTPS with valid SSL/TLS certificate"
+    }
+  ],
+  "risk_level": "high"
+}

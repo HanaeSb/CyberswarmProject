@@ -1,0 +1,154 @@
+"""Step 3: a full investigation with 4 agents talking over the bus.
+
+    recon -> web (claims a SQLi) -> validator (re-tests on its own) -> coordinator decides
+
+Usage:
+    python demo_step3.py                 # fake mode, scenario "sqli"
+    python demo_step3.py fake fp         # web agent claims a SQLi that does not exist
+    python demo_step3.py fake silent     # validator never answers
+    python demo_step3.py real            # Ollama + old MCP tools on Juice Shop (localhost:3000)
+"""
+import asyncio
+import json
+import sys
+
+from core.bus import MessageBus
+from core.evidence import EvidenceStore
+from agents.base import Agent
+from agents.web import WebSecurityAgent
+from agents.validator import ValidatorAgent
+from agents.coordinator import Coordinator
+
+TARGET = "http://localhost:3000"
+SCENARIOS = ("sqli", "fp", "silent")
+
+
+# ---------------- fake mode (no Ollama, no target) ----------------
+
+class FakeLLM:
+    """Scripted answers. A step can be a dict or a function(messages) -> dict."""
+    def __init__(self, script):
+        self.calls = 0
+        self.tokens = 0
+        self.script = list(script)
+
+    async def chat(self, messages):
+        self.calls += 1
+        step = self.script.pop(0)
+        return json.dumps(step(messages) if callable(step) else step)
+
+
+def validator_decides(messages):
+    """The fake validator reads ITS OWN last observation, like a real LLM would."""
+    last = messages[-1]["content"]
+    if '"vulnerable": true' in last:
+        return {"action": "final", "verdict": "confirmed", "confidence": 0.9,
+                "summary": "sqlmap reproduced the injection on the search parameter"}
+    if '"vulnerable": false' in last:
+        return {"action": "final", "verdict": "rejected", "confidence": 0.8,
+                "summary": "sqlmap found no injectable parameter"}
+    return {"action": "final", "verdict": "uncertain", "confidence": 0.3,
+            "summary": "inconclusive tool result"}
+
+
+def fake_llms():
+    recon = FakeLLM([
+        {"action": "tool", "tool": "discover", "params": {"url": TARGET}},
+        {"action": "final", "summary": "Found a search endpoint",
+         "claims": ["Endpoint /rest/products/search is exposed"]},
+    ])
+    # In every scenario the web agent claims a SQLi (in "fp" it is wrong).
+    web = FakeLLM([
+        {"action": "tool", "tool": "sqlmap_checkup", "params": {"url": TARGET}},
+        {"action": "final", "summary": "Search parameter q looks injectable",
+         "claims": ["SQL injection on /rest/products/search (parameter q)"]},
+    ])
+    validator = FakeLLM([
+        {"action": "tool", "tool": "sqlmap_checkup", "params": {"url": TARGET}},
+        validator_decides,
+    ])
+    return recon, web, validator
+
+
+class FakeGateway:
+    """Returns canned tool outputs. The ground truth depends on the scenario."""
+    def __init__(self, scenario):
+        self.vulnerable = scenario != "fp"
+
+    async def call(self, tool, params):
+        if tool == "discover":
+            return {"tool": "check_pages_paths", "paths_found": 1,
+                    "discovered": [{"url": TARGET + "/rest/products/search", "exists": True}]}
+        if tool == "sqlmap_checkup":
+            return {"tool": "sqlmap_check", "status": "completed",
+                    "vulnerable": self.vulnerable,
+                    "risk_level": "critical" if self.vulnerable else "low",
+                    "test_results": [{"url": TARGET + "/rest/products/search?q=test",
+                                      "param": "q", "vulnerable": self.vulnerable}]}
+        return {"tool": tool, "status": "completed"}
+
+    def describe(self, names):
+        return [{"name": n, "description": "fake tool"} for n in names]
+
+
+# ---------------- run ----------------
+
+async def main(mode: str, scenario: str):
+    bus, store = MessageBus(), EvidenceStore()
+
+    if mode == "real":
+        from core.llm import OllamaLLM
+        from core.gateway import ToolGateway
+        gateway = ToolGateway()
+        llm_recon, llm_web, llm_val = OllamaLLM(), OllamaLLM(), OllamaLLM()
+        timeout = 900   # sqlmap can be slow
+    else:
+        gateway = FakeGateway(scenario)
+        llm_recon, llm_web, llm_val = fake_llms()
+        timeout = 5
+
+    recon = Agent("recon", "Discover endpoints and exposed resources.",
+                  ["validate_scope", "discover"], bus, store, gateway, llm_recon)
+    web = WebSecurityAgent(bus, store, gateway, llm_web)
+    validator = ValidatorAgent(bus, store, gateway, llm_val)
+    coordinator = Coordinator(bus, store, timeout=timeout)
+
+    workers = [recon, web] if scenario == "silent" else [recon, web, validator]
+    runners = [asyncio.create_task(a.run()) for a in workers]
+
+    report = await coordinator.investigate(TARGET)
+
+    await coordinator.stop([a.name for a in workers])
+    await asyncio.gather(*runners)
+
+    print(f"\n=== Mode: {mode} | scenario: {scenario} ===")
+    print("\n--- A2A messages ---")
+    for m in bus.log:
+        print(f"{m.sender:>11} -> {m.receiver:<11} {m.type:<15} conf={m.confidence:.2f} "
+              f"refs={m.evidence_refs} {json.dumps(m.content)[:90]}")
+
+    print("\n--- Coordinator decisions ---")
+    for d in report["findings"]:
+        print(f"[{d['decision'].upper()}] {d['claim']} (by {d['claimed_by']}, "
+              f"validator: {d['validator_verdict']})\n    reason: {d['reason']}")
+    if not report["findings"]:
+        print("no vulnerability claimed")
+
+    print("\n--- Findings in store (verdict history) ---")
+    for f in store.findings.values():
+        hist = " -> ".join(f"{v['by']}:{v['verdict']}" for v in f.verdicts) or "-"
+        print(f"{f.id} {f.state:<10} | {f.claim} | by {f.claimed_by} | {hist}")
+
+    print("\n--- Counters ---")
+    for a, llm in ((recon, llm_recon), (web, llm_web), (validator, llm_val)):
+        print(f"{a.name:<10} tool calls: {len(a.tool_calls)} | blocked: {a.blocked_calls} "
+              f"| duplicates: {a.duplicate_calls} | llm calls: {llm.calls} | tokens: {llm.tokens}")
+    print("bus:", bus.stats())
+
+
+if __name__ == "__main__":
+    mode = sys.argv[1] if len(sys.argv) > 1 else "fake"
+    scenario = sys.argv[2] if len(sys.argv) > 2 else "sqli"
+    if scenario not in SCENARIOS:
+        sys.exit(f"scenario must be one of {SCENARIOS}")
+    asyncio.run(main(mode, scenario))

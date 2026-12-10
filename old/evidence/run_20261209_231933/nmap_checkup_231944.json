@@ -1,0 +1,27 @@
+{
+  "tool": "nmap_checkup",
+  "timestamp": "2026-12-09T23:19:44.159435",
+  "url": "http://localhost:3000",
+  "target": "localhost",
+  "scan_type": "quick",
+  "status": "completed",
+  "num_open_ports": 2,
+  "open_ports": [
+    {
+      "port": 445,
+      "protocol": "tcp",
+      "state": "open",
+      "service": "microsoft-ds?",
+      "version": "unknown"
+    },
+    {
+      "port": 3306,
+      "protocol": "tcp",
+      "state": "open",
+      "service": "mysql",
+      "version": "MySQL 8.0.42"
+    }
+  ],
+  "risk_level": "low",
+  "command_used": "C:/Program Files (x86)/Nmap/nmap.exe localhost -p 21,22,23,25,53,80,110,143,443,445,3306,3389,5432,8080,8443 -oG - --open -sS -sV -T4"
+}

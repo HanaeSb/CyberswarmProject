@@ -1,0 +1,11 @@
+mcp
+a2a-sdk
+requests
+httpx
+pydantic
+fastapi
+uvicorn
+pandas
+streamlit
+pytest
+pyyaml
