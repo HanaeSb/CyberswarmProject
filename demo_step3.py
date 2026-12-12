@@ -6,6 +6,8 @@ Usage:
     python demo_step3.py                 # fake mode, scenario "sqli"
     python demo_step3.py fake fp         # web agent claims a SQLi that does not exist
     python demo_step3.py fake silent     # validator never answers
+    python demo_step3.py fake noweb      # recon finds no web service -> web agent is not called
+    python demo_step3.py fake weak       # SQLi is real but the validator is only fairly sure (0.7)
     python demo_step3.py real            # Ollama + old MCP tools on Juice Shop (localhost:3000)
 """
 import asyncio
@@ -20,7 +22,7 @@ from agents.validator import ValidatorAgent
 from agents.coordinator import Coordinator
 
 TARGET = "http://localhost:3000"
-SCENARIOS = ("sqli", "fp", "silent")
+SCENARIOS = ("sqli", "fp", "silent", "weak", "noweb")
 
 
 # ---------------- fake mode (no Ollama, no target) ----------------
@@ -41,6 +43,9 @@ class FakeLLM:
 def validator_decides(messages):
     """The fake validator reads ITS OWN last observation, like a real LLM would."""
     last = messages[-1]["content"]
+    if '"vulnerable": true' in last and '"status": "partial"' in last:
+        return {"action": "final", "verdict": "confirmed", "confidence": 0.7,
+                "summary": "sqlmap partly reproduced the injection (some tests timed out)"}
     if '"vulnerable": true' in last:
         return {"action": "final", "verdict": "confirmed", "confidence": 0.9,
                 "summary": "sqlmap reproduced the injection on the search parameter"}
@@ -51,17 +56,35 @@ def validator_decides(messages):
             "summary": "inconclusive tool result"}
 
 
-def fake_llms():
+def web_decides(scenario):
+    """The fake web agent claims a SQLi if its tool result shows one.
+    In "fp" it hallucinates: it claims the SQLi whatever the tool said."""
+    claim = {"action": "final", "summary": "Search parameter q looks injectable",
+             "claims": ["SQL injection on /rest/products/search (parameter q)"]}
+    nothing = {"action": "final", "summary": "No injectable parameter found", "claims": []}
+
+    def decide(messages):
+        if scenario == "fp" or '"vulnerable": true' in messages[-1]["content"]:
+            return claim
+        return nothing
+    return decide
+
+
+def fake_llms(scenario=None):
+    if scenario == "noweb":   # recon only sees an SSH port, nothing web-related
+        recon_final = {"action": "final", "summary": "Only SSH is open",
+                       "claims": ["Port 22 (ssh) is open"]}
+    else:
+        recon_final = {"action": "final", "summary": "Found a search endpoint",
+                       "claims": ["Endpoint /rest/products/search is exposed"]}
     recon = FakeLLM([
         {"action": "tool", "tool": "discover", "params": {"url": TARGET}},
-        {"action": "final", "summary": "Found a search endpoint",
-         "claims": ["Endpoint /rest/products/search is exposed"]},
+        recon_final,
     ])
     # In every scenario the web agent claims a SQLi (in "fp" it is wrong).
     web = FakeLLM([
         {"action": "tool", "tool": "sqlmap_checkup", "params": {"url": TARGET}},
-        {"action": "final", "summary": "Search parameter q looks injectable",
-         "claims": ["SQL injection on /rest/products/search (parameter q)"]},
+        web_decides(scenario),
     ])
     validator = FakeLLM([
         {"action": "tool", "tool": "sqlmap_checkup", "params": {"url": TARGET}},
@@ -73,14 +96,15 @@ def fake_llms():
 class FakeGateway:
     """Returns canned tool outputs. The ground truth depends on the scenario."""
     def __init__(self, scenario):
-        self.vulnerable = scenario != "fp"
+        self.vulnerable = scenario not in ("fp", "noweb")
+        self.status = "partial" if scenario == "weak" else "completed"
 
     async def call(self, tool, params):
         if tool == "discover":
             return {"tool": "check_pages_paths", "paths_found": 1,
                     "discovered": [{"url": TARGET + "/rest/products/search", "exists": True}]}
         if tool == "sqlmap_checkup":
-            return {"tool": "sqlmap_check", "status": "completed",
+            return {"tool": "sqlmap_check", "status": self.status,
                     "vulnerable": self.vulnerable,
                     "risk_level": "critical" if self.vulnerable else "low",
                     "test_results": [{"url": TARGET + "/rest/products/search?q=test",
@@ -104,7 +128,7 @@ async def main(mode: str, scenario: str):
         timeout = 900   # sqlmap can be slow
     else:
         gateway = FakeGateway(scenario)
-        llm_recon, llm_web, llm_val = fake_llms()
+        llm_recon, llm_web, llm_val = fake_llms(scenario)
         timeout = 5
 
     recon = Agent("recon", "Discover endpoints and exposed resources.",
@@ -127,6 +151,10 @@ async def main(mode: str, scenario: str):
         print(f"{m.sender:>11} -> {m.receiver:<11} {m.type:<15} conf={m.confidence:.2f} "
               f"refs={m.evidence_refs} {json.dumps(m.content)[:90]}")
 
+    print("\n--- Agent selection (Phase 4) ---")
+    for sel in report["selection"]:
+        print(f"{sel['agent']:<10} {'SELECTED' if sel['selected'] else 'skipped':<9} {sel['why']}")
+
     print("\n--- Coordinator decisions ---")
     for d in report["findings"]:
         print(f"[{d['decision'].upper()}] {d['claim']} (by {d['claimed_by']}, "
@@ -138,6 +166,11 @@ async def main(mode: str, scenario: str):
     for f in store.findings.values():
         hist = " -> ".join(f"{v['by']}:{v['verdict']}" for v in f.verdicts) or "-"
         print(f"{f.id} {f.state:<10} | {f.claim} | by {f.claimed_by} | {hist}")
+
+    print("\n--- Trust scores (Phase 4) ---")
+    for agent, verdict, score in coordinator.trust.history:
+        print(f"{agent:<10} claim {verdict:<10} -> trust {score:.3f}")
+    print("all:", coordinator.trust.all_scores())
 
     print("\n--- Counters ---")
     for a, llm in ((recon, llm_recon), (web, llm_web), (validator, llm_val)):

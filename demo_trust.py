@@ -1,0 +1,100 @@
+"""Phase 4, step 3: trust builds up over several investigations.
+
+The SAME TrustTracker is passed to a new Coordinator at each round, so the
+web agent's score keeps its history: T_web(t) for t = 1, 2, 3, ...
+Each round uses a scenario from demo_step3 (sqli = the web agent is right,
+fp = it hallucinates a SQLi, silent = validator absent,
+weak = real SQLi but the validator is only fairly sure, confidence 0.7).
+
+Usage:
+    python demo_trust.py                       # default: unreliable web agent
+    python demo_trust.py sqli sqli fp sqli     # your own sequence of rounds
+"""
+import asyncio
+import time
+import sys
+
+from core.bus import MessageBus
+from core.evidence import EvidenceStore
+from core.trust import TrustTracker
+from agents.base import Agent
+from agents.web import WebSecurityAgent
+from agents.validator import ValidatorAgent
+from agents.coordinator import Coordinator
+from demo_step3 import TARGET, SCENARIOS, FakeGateway, fake_llms
+
+# Same "weak" evidence at round 1 and round 5: only the web agent's trust differs.
+DEFAULT_ROUNDS = ["weak", "fp", "fp", "fp", "weak"]
+
+
+async def one_round(scenario: str, trust: TrustTracker, dynamic: bool = True) -> dict:
+    """One full investigation (fresh agents, bus and store), shared trust."""
+    bus, store = MessageBus(), EvidenceStore()
+    gateway = FakeGateway(scenario)
+    llm_recon, llm_web, llm_val = fake_llms(scenario)
+
+    recon = Agent("recon", "Discover endpoints and exposed resources.",
+                  ["validate_scope", "discover"], bus, store, gateway, llm_recon)
+    web = WebSecurityAgent(bus, store, gateway, llm_web)
+    validator = ValidatorAgent(bus, store, gateway, llm_val)
+    coordinator = Coordinator(bus, store, timeout=2, trust=trust, dynamic=dynamic)
+
+    workers = [recon, web] if scenario == "silent" else [recon, web, validator]
+    start = time.perf_counter()
+    runners = [asyncio.create_task(a.run()) for a in workers]
+    report = await coordinator.investigate(TARGET)
+    await coordinator.stop([a.name for a in workers])
+    await asyncio.gather(*runners)
+    report["cost"] = measure_cost(bus, [(recon, llm_recon), (web, llm_web), (validator, llm_val)],
+                                  report, time.perf_counter() - start)
+    return report
+
+
+def measure_cost(bus, agents_llms, report, seconds) -> dict:
+    """Phase 5, step 3: how much did this investigation cost?
+
+    - messages   : A2A messages on the bus (communication overhead)
+    - llm_calls  : calls to the LLMs of all agents
+    - tokens     : LLM tokens (always 0 in fake mode, real numbers with Ollama)
+    - tool_calls : tool executions by all agents
+    - wasted     : tool calls by a specialist that ended up claiming nothing
+                   ("unnecessary tool calls" in the spec)
+    - agents     : number of agents that actually worked (made >= 1 LLM call)
+    - seconds    : wall-clock time to reach a conclusion
+    """
+    claimants = {d["claimed_by"] for d in report["findings"]}
+    specialists = {s["agent"] for s in report.get("selection", []) if s["selected"]}
+    return {
+        "messages": len(bus.log),
+        "llm_calls": sum(llm.calls for _, llm in agents_llms),
+        "tokens": sum(llm.tokens for _, llm in agents_llms),
+        "tool_calls": sum(len(a.tool_calls) for a, _ in agents_llms),
+        "wasted": sum(len(a.tool_calls) for a, _ in agents_llms
+                      if a.name in specialists and a.name not in claimants),
+        "agents": sum(1 for _, llm in agents_llms if llm.calls > 0),
+        "seconds": round(seconds, 2),
+    }
+
+
+async def main(rounds):
+    trust = TrustTracker()   # created ONCE, outside the loop
+    print(f"{'round':<6}{'scenario':<9}{'trust before':>12}  {'decision':<11}{'trust after':>11}  bar")
+    for t, scenario in enumerate(rounds, start=1):
+        report = await one_round(scenario, trust)
+        if not report["findings"]:
+            print(f"{t:<6}{scenario:<9}{'-':>12}  {'no claim':<11}{'-':>11}  (web agent not selected)")
+        for d in report["findings"]:
+            score = d["trust_after"]
+            print(f"{t:<6}{scenario:<9}{d['trust_before']:>12.3f}  {d['decision']:<11}"
+                  f"{score:>11.3f}  " + "#" * round(score * 20))
+            if d["decision"] == "uncertain":
+                print(f"{'':<6}reason: {d['reason']}")
+    print("\nfinal scores:", trust.all_scores())
+
+
+if __name__ == "__main__":
+    rounds = sys.argv[1:] or DEFAULT_ROUNDS
+    bad = [r for r in rounds if r not in SCENARIOS]
+    if bad:
+        sys.exit(f"unknown scenario(s) {bad}; use {SCENARIOS}")
+    asyncio.run(main(rounds))
