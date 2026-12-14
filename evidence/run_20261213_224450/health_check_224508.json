@@ -1,0 +1,19 @@
+{
+  "tool": "health_check",
+  "url": "http://localhost:3001",
+  "status": "completed",
+  "checks": [
+    {
+      "check": "home page answers",
+      "ok": true,
+      "http_status": 200
+    },
+    {
+      "check": "search 'apple' returns products",
+      "ok": true,
+      "http_status": 200,
+      "products": 3
+    }
+  ],
+  "app_ok": true
+}

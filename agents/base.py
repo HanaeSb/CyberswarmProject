@@ -5,7 +5,6 @@ from core.messages import Message
 
 
 def parse_json(text: str):
-    """Extract a JSON object from an LLM answer, or None."""
     try:
         return json.loads(text)
     except json.JSONDecodeError:
@@ -29,8 +28,8 @@ class Agent:
         self.gateway = gateway
         self.llm = llm
         self.max_steps = max_steps
-        self.tool_calls = []     
-        self.blocked_calls = 0    
+        self.tool_calls = []      # (tool, params) actually executed
+        self.blocked_calls = 0    # tools requested but not allowed
 
     @property
     def duplicate_calls(self) -> int:
@@ -51,6 +50,7 @@ class Agent:
         )
 
     async def use_tool(self, tool: str, params: dict):
+        """Run a tool if allowed. Returns (observation_id or None, result)."""
         if tool not in self.allowed_tools:
             self.blocked_calls += 1
             return None, {"error": f"Tool '{tool}' is not allowed for {self.name}. "
@@ -61,6 +61,7 @@ class Agent:
         return obs_id, result
 
     async def react(self, task: str) -> dict:
+        """Think -> tool -> observe loop. Returns summary, claims, observation ids."""
         messages = [
             {"role": "system", "content": self.system_prompt()},
             {"role": "user", "content": task},
@@ -93,9 +94,21 @@ class Agent:
             messages.append({"role": "user",
                              "content": "Unknown action. Use 'tool' or 'final'."})
 
+        # Phase 6 fix: out of steps. Before, everything the agent had seen was lost
+        # (no claims at all). Now we ask ONE last time for a final answer based on
+        # the observations it already has.
+        messages.append({"role": "user", "content":
+                         "You have no tool calls left. Give your final answer NOW as "
+                         '{"action": "final", ...} based only on the observations above.'})
+        data = parse_json(await self.llm.chat(messages))
+        if isinstance(data, dict) and data.get("action") == "final":
+            return {"summary": data.get("summary", ""),
+                    "claims": data.get("claims", []),
+                    "observations": obs_ids}
         return {"summary": "max steps reached", "claims": [], "observations": obs_ids}
 
     async def handle(self, msg: Message) -> None:
+        """Default behaviour: do the task, store claims as hypotheses, report back."""
         if msg.type != "task":
             return
         result = await self.react(msg.content["task"])
@@ -112,6 +125,7 @@ class Agent:
                 evidence))
 
     async def run(self) -> None:
+        """Main loop: wait for messages until told to stop."""
         while True:
             msg = await self.bus.receive(self.name)
             if msg.type == "info" and msg.content.get("command") == "stop":

@@ -1,0 +1,56 @@
+{
+  "tool": "check_headers",
+  "timestamp": "2026-12-12T17:30:49.481376",
+  "url": "http://localhost:3000",
+  "headers_checked": 7,
+  "missing_headers": 5,
+  "present_headers": 2,
+  "severity": "High",
+  "findings": [
+    {
+      "header": "X-Frame-Options",
+      "state": "present",
+      "value": "SAMEORIGIN"
+    },
+    {
+      "header": "X-Content-Type-Options",
+      "state": "present",
+      "value": "nosniff"
+    },
+    {
+      "header": "Strict-Transport-Security",
+      "state": "missing",
+      "purpose": "Enforces HTTPS",
+      "severity": "medium",
+      "recommendation": "its best if u would add this Strict-Transport-Security since its sole purpose is to Enforces HTTPS"
+    },
+    {
+      "header": "Content-Security-Policy",
+      "state": "missing",
+      "purpose": "Prevents XSS and injection attacks",
+      "severity": "medium",
+      "recommendation": "its best if u would add this Content-Security-Policy since its sole purpose is to Prevents XSS and injection attacks"
+    },
+    {
+      "header": "X-XSS-Protection",
+      "state": "missing",
+      "purpose": "Legacy XSS protection",
+      "severity": "medium",
+      "recommendation": "its best if u would add this X-XSS-Protection since its sole purpose is to Legacy XSS protection"
+    },
+    {
+      "header": "Referrer-Policy",
+      "state": "missing",
+      "purpose": "Controls referrer information",
+      "severity": "medium",
+      "recommendation": "its best if u would add this Referrer-Policy since its sole purpose is to Controls referrer information"
+    },
+    {
+      "header": "Permissions-Policy",
+      "state": "missing",
+      "purpose": "Controls browser features",
+      "severity": "medium",
+      "recommendation": "its best if u would add this Permissions-Policy since its sole purpose is to Controls browser features"
+    }
+  ]
+}

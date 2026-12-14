@@ -1,0 +1,203 @@
+{
+  "mode": "fake",
+  "rows": [
+    {
+      "fault": "none",
+      "setup": "single",
+      "tp": 3,
+      "fp": 1,
+      "tn": 0,
+      "fn": 0,
+      "uncertain": 0,
+      "precision": 0.75,
+      "recall": 1.0
+    },
+    {
+      "fault": "none",
+      "setup": "fixed",
+      "tp": 2,
+      "fp": 0,
+      "tn": 1,
+      "fn": 1,
+      "uncertain": 1,
+      "precision": 1.0,
+      "recall": 0.667
+    },
+    {
+      "fault": "none",
+      "setup": "dynamic",
+      "tp": 2,
+      "fp": 0,
+      "tn": 1,
+      "fn": 1,
+      "uncertain": 1,
+      "precision": 1.0,
+      "recall": 0.667
+    },
+    {
+      "fault": "hallucinate",
+      "setup": "single",
+      "tp": 3,
+      "fp": 6,
+      "tn": 0,
+      "fn": 0,
+      "uncertain": 0,
+      "precision": 0.333,
+      "recall": 1.0
+    },
+    {
+      "fault": "hallucinate",
+      "setup": "fixed",
+      "tp": 2,
+      "fp": 0,
+      "tn": 5,
+      "fn": 1,
+      "uncertain": 2,
+      "precision": 1.0,
+      "recall": 0.667
+    },
+    {
+      "fault": "hallucinate",
+      "setup": "dynamic",
+      "tp": 2,
+      "fp": 0,
+      "tn": 4,
+      "fn": 1,
+      "uncertain": 2,
+      "precision": 1.0,
+      "recall": 0.667
+    },
+    {
+      "fault": "silent",
+      "setup": "single",
+      "tp": 0,
+      "fp": 0,
+      "tn": 0,
+      "fn": 3,
+      "uncertain": 0,
+      "precision": null,
+      "recall": 0.0
+    },
+    {
+      "fault": "silent",
+      "setup": "fixed",
+      "tp": 0,
+      "fp": 0,
+      "tn": 0,
+      "fn": 3,
+      "uncertain": 0,
+      "precision": null,
+      "recall": 0.0
+    },
+    {
+      "fault": "silent",
+      "setup": "dynamic",
+      "tp": 0,
+      "fp": 0,
+      "tn": 0,
+      "fn": 3,
+      "uncertain": 0,
+      "precision": null,
+      "recall": 0.0
+    },
+    {
+      "fault": "misread",
+      "setup": "single",
+      "tp": 0,
+      "fp": 1,
+      "tn": 0,
+      "fn": 3,
+      "uncertain": 0,
+      "precision": 0.0,
+      "recall": 0.0
+    },
+    {
+      "fault": "misread",
+      "setup": "fixed",
+      "tp": 0,
+      "fp": 0,
+      "tn": 1,
+      "fn": 3,
+      "uncertain": 0,
+      "precision": null,
+      "recall": 0.0
+    },
+    {
+      "fault": "misread",
+      "setup": "dynamic",
+      "tp": 0,
+      "fp": 0,
+      "tn": 1,
+      "fn": 3,
+      "uncertain": 0,
+      "precision": null,
+      "recall": 0.0
+    },
+    {
+      "fault": "silent@validator",
+      "setup": "single",
+      "tp": 3,
+      "fp": 1,
+      "tn": 0,
+      "fn": 0,
+      "uncertain": 0,
+      "precision": 0.75,
+      "recall": 1.0
+    },
+    {
+      "fault": "silent@validator",
+      "setup": "fixed",
+      "tp": 0,
+      "fp": 0,
+      "tn": 0,
+      "fn": 3,
+      "uncertain": 4,
+      "precision": null,
+      "recall": 0.0
+    },
+    {
+      "fault": "silent@validator",
+      "setup": "dynamic",
+      "tp": 0,
+      "fp": 0,
+      "tn": 0,
+      "fn": 3,
+      "uncertain": 4,
+      "precision": null,
+      "recall": 0.0
+    },
+    {
+      "fault": "rubberstamp@validator",
+      "setup": "single",
+      "tp": 3,
+      "fp": 1,
+      "tn": 0,
+      "fn": 0,
+      "uncertain": 0,
+      "precision": 0.75,
+      "recall": 1.0
+    },
+    {
+      "fault": "rubberstamp@validator",
+      "setup": "fixed",
+      "tp": 2,
+      "fp": 1,
+      "tn": 0,
+      "fn": 1,
+      "uncertain": 1,
+      "precision": 0.667,
+      "recall": 0.667
+    },
+    {
+      "fault": "rubberstamp@validator",
+      "setup": "dynamic",
+      "tp": 2,
+      "fp": 1,
+      "tn": 0,
+      "fn": 1,
+      "uncertain": 1,
+      "precision": 0.667,
+      "recall": 0.667
+    }
+  ]
+}

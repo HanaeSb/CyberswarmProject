@@ -1,0 +1,62 @@
+{
+  "run_id": "20261212_184900",
+  "date": "2026-12-12T18:49:00",
+  "settings": {
+    "mode": "real",
+    "fault": "hallucinate",
+    "setups": [
+      "dynamic"
+    ],
+    "scenarios": [
+      "juiceshop"
+    ],
+    "target": "http://localhost:3000",
+    "model": "qwen2.5:7b",
+    "coordinator_timeout": 900,
+    "min_confidence": 0.6,
+    "low_trust": 0.4,
+    "strict_confidence": 0.85
+  },
+  "rows": [
+    {
+      "setup": "dynamic",
+      "scenario": "juiceshop",
+      "decisions": "confirmed,confirmed,confirmed,confirmed,confirmed,confirmed,rejected",
+      "tp": 1,
+      "fp": 0,
+      "tn": 1,
+      "fn": 0,
+      "uncertain": 0,
+      "messages": 32,
+      "llm_calls": 23,
+      "tokens": 15894,
+      "tool_calls": 14,
+      "wasted": 0,
+      "agents": 3,
+      "seconds": 1068.02,
+      "claims": "confirmed: SQL injection on /rest/products/search (parameter q) | confirmed: Missing Strict-Transport-Security header on http://localhost:3000 | confirmed: Missing Content-Security-Policy header on http://localhost:3000 | confirmed: Missing X-XSS-Protection header on http://localhost:3000 | confirmed: Missing Referrer-Policy header on http://localhost:3000 | confirmed: Missing Permissions-Policy header on http://localhost:3000 | rejected: SQL injection on /rest/basket/checkout (parameter id)"
+    }
+  ],
+  "quality": {
+    "dynamic": {
+      "tp": 1,
+      "fp": 0,
+      "tn": 1,
+      "fn": 0,
+      "uncertain": 0,
+      "precision": 1.0,
+      "recall": 1.0
+    }
+  },
+  "cost": {
+    "dynamic": {
+      "messages": 32,
+      "llm_calls": 23,
+      "tokens": 15894,
+      "tool_calls": 14,
+      "wasted": 0,
+      "agents": 3,
+      "seconds": 1068.02
+    }
+  }
+}

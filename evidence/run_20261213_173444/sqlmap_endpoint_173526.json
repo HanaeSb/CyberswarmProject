@@ -1,0 +1,12 @@
+{
+  "tool": "sqlmap_endpoint",
+  "url": "http://localhost:3001/rest/products/search",
+  "param": "q",
+  "http_status": 200,
+  "status": "completed",
+  "vulnerable": false,
+  "level": 3,
+  "risk": 2,
+  "verdict_line": "[17:35:26] [CRITICAL] all tested parameters do not appear to be injectable. Try to increase values for '--level'/'--risk' options if you wish to perform more tests. Rerun without providing the option '--technique'. If you suspect that there is some kind of protection mechanism involved (e.g. WAF) maybe you could try to use option '--tamper' (e.g. '--tamper=space2comment') and/or switch '--random-agent'",
+  "payloads": []
+}

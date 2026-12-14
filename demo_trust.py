@@ -27,17 +27,37 @@ from demo_step3 import TARGET, SCENARIOS, FakeGateway, fake_llms
 DEFAULT_ROUNDS = ["weak", "fp", "fp", "fp", "weak"]
 
 
-async def one_round(scenario: str, trust: TrustTracker, dynamic: bool = True) -> dict:
-    """One full investigation (fresh agents, bus and store), shared trust."""
+async def one_round(scenario: str, trust: TrustTracker, dynamic: bool = True,
+                    real: bool = False, fault: str = None) -> dict:
+    """One full investigation (fresh agents, bus and store), shared trust.
+    real=True: Ollama + the real MCP tools on Juice Shop (scenario is ignored)."""
     bus, store = MessageBus(), EvidenceStore()
-    gateway = FakeGateway(scenario)
-    llm_recon, llm_web, llm_val = fake_llms(scenario)
+    if real:
+        from core.llm import OllamaLLM
+        from core.gateway import ToolGateway
+        gateway = ToolGateway()
+        llm_recon, llm_web, llm_val = OllamaLLM(), OllamaLLM(), OllamaLLM()
+        timeout = 900   # sqlmap can be slow
+    else:
+        gateway = FakeGateway(scenario)
+        llm_recon, llm_web, llm_val = fake_llms(scenario)
+        timeout = 2
+
+    if fault:   # Phase 6: one agent becomes unreliable ("fault" or "fault@agent")
+        from core.faults import FaultyLLM, parse_fault
+        kind, target = parse_fault(fault)
+        if target == "web":
+            llm_web = FaultyLLM(llm_web, kind)
+        elif target == "validator":
+            llm_val = FaultyLLM(llm_val, kind)
+        elif target == "recon":
+            llm_recon = FaultyLLM(llm_recon, kind)
 
     recon = Agent("recon", "Discover endpoints and exposed resources.",
                   ["validate_scope", "discover"], bus, store, gateway, llm_recon)
     web = WebSecurityAgent(bus, store, gateway, llm_web)
     validator = ValidatorAgent(bus, store, gateway, llm_val)
-    coordinator = Coordinator(bus, store, timeout=2, trust=trust, dynamic=dynamic)
+    coordinator = Coordinator(bus, store, timeout=timeout, trust=trust, dynamic=dynamic)
 
     workers = [recon, web] if scenario == "silent" else [recon, web, validator]
     start = time.perf_counter()

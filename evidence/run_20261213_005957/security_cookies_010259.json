@@ -1,0 +1,9 @@
+{
+  "tool": "check_cookies",
+  "timestamp": "2026-12-13T01:02:59.852128",
+  "url": "http://localhost:3000/rest/user/login",
+  "cookies_found": 0,
+  "total_issues": 0,
+  "findings": [],
+  "risk_level": "low"
+}

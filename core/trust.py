@@ -1,20 +1,3 @@
-"""Trust (reputation) scores for agents  -  Phase 4, step 1.
-
-Spec, section 5: for each agent i keep a reliability value T_i(t) in [0, 1],
-updated from previous VERIFIED claims.
-
-Rule used here (Beta reputation, easy to explain):
-
-    T_i = (confirmed_i + 1) / (confirmed_i + rejected_i + 2)
-
-- a new agent starts at 0.5 (we know nothing about it);
-- each claim the validator CONFIRMS pushes T_i up;
-- each claim the validator REJECTS pushes T_i down;
-- 'uncertain' verdicts are ignored: they say nothing about the agent.
-The +1 / +2 keep the score away from 0 and 1 after only a few claims.
-"""
-
-
 class TrustTracker:
     def __init__(self):
         self.confirmed = {}   # agent name -> number of confirmed claims

@@ -1,0 +1,8 @@
+{
+  "tool": "sandbox_apply",
+  "fix": "parameterize_search",
+  "sandbox_url": "http://localhost:3001",
+  "status": "completed",
+  "changed_from": "`SELECT * FROM Products WHERE ((name LIKE '%${criteria}%' OR description LIKE '%${criteria}%') AND deletedAt IS NULL) ORDER BY name`",
+  "changed_to": "`SELECT * FROM Products WHERE ((name LIKE :crit OR description LIKE :crit) AND deletedAt IS NULL) ORDER BY name`, { replacements: { crit: '%' + criteria + '%' } }"
+}

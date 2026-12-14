@@ -1,0 +1,9 @@
+{
+  "tool": "sqlmap_endpoint",
+  "url": "http://localhost:3001/rest/products/search",
+  "param": "q",
+  "http_status": 200,
+  "status": "inconclusive",
+  "vulnerable": false,
+  "note": "parameter 'q' does not change the response: it is probably not a parameter of this endpoint, so this test cannot confirm or reject the claim"
+}

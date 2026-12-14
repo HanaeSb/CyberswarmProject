@@ -1,0 +1,114 @@
+{
+  "tool": "check_pages_paths",
+  "timestamp": "2026-12-12T18:31:51.851276",
+  "app_profile": "juiceshop",
+  "base_url": "http://localhost:3000",
+  "paths_checked": 13,
+  "paths_found": 10,
+  "discovered": [
+    {
+      "url": "http://localhost:3000/",
+      "status_code": 200,
+      "exists": true,
+      "redirects": false,
+      "redirect_to": null,
+      "forbidden": false
+    },
+    {
+      "url": "http://localhost:3000/login",
+      "status_code": 200,
+      "exists": true,
+      "redirects": false,
+      "redirect_to": null,
+      "forbidden": false
+    },
+    {
+      "url": "http://localhost:3000/register",
+      "status_code": 200,
+      "exists": true,
+      "redirects": false,
+      "redirect_to": null,
+      "forbidden": false
+    },
+    {
+      "url": "http://localhost:3000/api/products",
+      "status_code": 200,
+      "exists": true,
+      "redirects": false,
+      "redirect_to": null,
+      "forbidden": false
+    },
+    {
+      "url": "http://localhost:3000/api/users",
+      "status_code": 401,
+      "exists": false,
+      "redirects": false,
+      "redirect_to": null,
+      "forbidden": false
+    },
+    {
+      "url": "http://localhost:3000/rest/user/login",
+      "status_code": 500,
+      "exists": false,
+      "redirects": false,
+      "redirect_to": null,
+      "forbidden": false
+    },
+    {
+      "url": "http://localhost:3000/rest/user/register",
+      "status_code": 500,
+      "exists": false,
+      "redirects": false,
+      "redirect_to": null,
+      "forbidden": false
+    },
+    {
+      "url": "http://localhost:3000/swagger",
+      "status_code": 200,
+      "exists": true,
+      "redirects": false,
+      "redirect_to": null,
+      "forbidden": false
+    },
+    {
+      "url": "http://localhost:3000/robots.txt",
+      "status_code": 200,
+      "exists": true,
+      "redirects": false,
+      "redirect_to": null,
+      "forbidden": false
+    },
+    {
+      "url": "http://localhost:3000/sitemap.xml",
+      "status_code": 200,
+      "exists": true,
+      "redirects": false,
+      "redirect_to": null,
+      "forbidden": false
+    },
+    {
+      "url": "http://localhost:3000/#/administration",
+      "status_code": 200,
+      "exists": true,
+      "redirects": false,
+      "redirect_to": null,
+      "forbidden": false
+    },
+    {
+      "url": "http://localhost:3000/api/Feedbacks",
+      "status_code": 200,
+      "exists": true,
+      "redirects": false,
+      "redirect_to": null,
+      "forbidden": false
+    },
+    {
+      "url": "http://localhost:3000/ftp",
+      "status_code": 200,
+      "exists": true,
+      "redirects": false,
+      "redirect_to": null,
+      "forbidden": false
+    }
+  ]
+}

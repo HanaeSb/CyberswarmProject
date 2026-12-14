@@ -1,5 +1,5 @@
 {
-  "allowed_targets": ["http://localhost:3000", "http://localhost:8081"],
-  "allowed_ports": [3000, 8081],
-  "allowed_hosts": ["localhost", "127.0.0.1"]
+  "allowed_targets": ["http://localhost:3000","http://localhost:8081","http://localhost:3001"], 
+  "allowed_ports": [3000,8081,3001], 
+  "allowed_hosts": ["localhost","127.0.0.1"]
 }

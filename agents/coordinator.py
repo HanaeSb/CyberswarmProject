@@ -1,5 +1,6 @@
 import asyncio
 import random
+import re
 
 from core.messages import Message
 from core.trust import TrustTracker
@@ -14,10 +15,11 @@ class Coordinator:
     """
 
     def __init__(self, bus, store, name="coordinator",
-                 recon="recon", web="web", validator="validator",
+                 recon="recon", web="web", validator="validator", network=None,
+                 vulnerability=None, reporting=None, remediation=None,
                  timeout=600, min_confidence=0.6, trust=None,
                  low_trust=0.4, strict_confidence=0.85, web_team=None,
-                 explore=0.0, rng=None, dynamic=True):
+                 explore=0.0, rng=None, dynamic=True, validators=None):
         self.name = name
         self.bus = bus
         self.store = store
@@ -37,8 +39,15 @@ class Coordinator:
         self.specialists = {
             "web": {"agents": list(web_team or [web]),
                     "keywords": ["http", "endpoint", "/rest", "/api", "login",
-                                 "form", "cookie", "web"]},
+                                 "form", "cookie", "web"],
+                    "task": "Look for web vulnerabilities, especially SQL injection."},
         }
+        if network:   # Phase 7: only if the team HAS a network agent
+            self.specialists["network"] = {
+                "agents": [network],
+                "keywords": [" port", "ssh", "mysql", "postgres", "redis", "mongodb",
+                             "smb", "ftp", "tcp", "database"],
+                "task": "Check the host's open ports and services and report risky exposures."}
         # Step 7: with probability `explore`, try another agent than the most trusted
         # one, so a low-trust agent can still win trust back. 0.0 = never (default).
         # Pass a seeded random.Random as `rng` to get the same choices at every run.
@@ -46,6 +55,14 @@ class Coordinator:
         # Phase 5: dynamic=False gives the "fixed team" baseline: every specialist
         # is always activated, whatever recon found (used to compare in experiments).
         self.dynamic = dynamic
+        # Phase 7: the Vulnerability agent works AFTER the others, on their findings
+        self.vulnerability = vulnerability
+        self.reporting = reporting   # Phase 7: writes the final report at the end
+        self.remediation = remediation   # Phase 7: proposes and tests fixes
+        self.fixes = []
+        # Phase 6, redundancy: several independent validators can check each claim.
+        # Default: just the one validator, exactly as before.
+        self.validators = list(validators or [validator])
         self.rng = rng if rng is not None else random.Random()
         self.selections = []   # why each agent was (not) activated: for logs / experiments
         self.strict_confidence = strict_confidence
@@ -117,6 +134,38 @@ class Coordinator:
             return "confirmed", "Independently reproduced: " + reason
         return "uncertain", "Validator inconclusive: " + reason
 
+    def decide_many(self, answers: dict, claimant=None) -> tuple:
+        """Phase 6: combine the answers of several validators into one decision.
+
+        answers = {validator name: its answer message, or None if it never answered}
+        Rule (explainable, in this order):
+        1. one validator confirms AND another rejects -> uncertain (they disagree:
+           one of them is wrong, and we cannot tell which yet)
+        2. at least one rejects (and nobody confirms)  -> rejected
+        3. at least one confirms (and nobody rejects)  -> the usual decide() on the
+           most confident confirmation (evidence + confidence + claimant trust)
+        4. nobody gives a clear verdict                -> uncertain
+        A silent or 'uncertain' validator never blocks the others.
+        With ONE validator this gives exactly the same result as decide().
+        """
+        def verdict(m):
+            return m.content.get("verdict") if m is not None and m.type == "verdict" else None
+
+        conf = {v: m for v, m in answers.items() if verdict(m) == "confirmed"}
+        rej = {v: m for v, m in answers.items() if verdict(m) == "rejected"}
+        if conf and rej:
+            return "uncertain", (f"Validators disagree: {', '.join(conf)} confirmed, "
+                                 f"{', '.join(rej)} rejected.")
+        if rej:
+            return self.decide(next(iter(rej.values())), claimant)
+        if conf:
+            best = max(conf.values(), key=lambda m: m.confidence)
+            decision, reason = self.decide(best, claimant)
+            if len(answers) > 1:
+                reason += f" ({len(conf)}/{len(answers)} validators confirmed)"
+            return decision, reason
+        return self.decide(next(iter(answers.values()), None), claimant)
+
     # ---------- dynamic agent selection ----------
 
     def select_agents(self, recon_notes) -> list:
@@ -130,7 +179,7 @@ class Coordinator:
         so that an agent with low trust is still re-tested from time to time.
         Each choice is recorded with its reason (explainable).
         """
-        text = " ".join(recon_notes).lower()
+        text = " " + " ".join(recon_notes).lower()   # leading space: " port" matches at the start
         chosen = []
         for skill, cfg in self.specialists.items():
             hits = [k for k in cfg["keywords"] if k in text]
@@ -168,29 +217,44 @@ class Coordinator:
         context = "; ".join(n for n in recon_notes if n) or "nothing reported"
         claims = []
         for agent in self.select_agents(recon_notes):
+            task = next(cfg["task"] for cfg in self.specialists.values()
+                        if agent in cfg["agents"])
             replies = await self._ask(
-                agent,
-                f"Target: {target}\nRecon results: {context}\n"
-                "Look for web vulnerabilities, especially SQL injection.")
+                agent, f"Target: {target}\nRecon results: {context}\n{task}")
             claims += [m for m in replies if m.type == "claim"]
 
-        # 3. Each claim is verified independently by the validator
+        # 2b. Phase 7: if specialists reported software VERSIONS, ask the Vulnerability
+        #     agent whether they are known to be vulnerable (it sees only these findings)
+        versions = [c.content["claim"] for c in claims
+                    if re.search(r"\d+\.\d+", c.content["claim"])]
+        if self.vulnerability and versions:
+            replies = await self._ask(
+                self.vulnerability,
+                f"Target: {target}\nFindings from the team:\n- " + "\n- ".join(versions) +
+                "\nCheck each product and version against the known vulnerabilities.")
+            claims += [m for m in replies if m.type == "claim"]
+
+        # 3. Each claim is verified independently by every validator
         for c in claims:
-            await self.bus.send(Message(
-                self.name, self.validator, "verify_request",
-                {"finding_id": c.content["finding_id"], "claim": c.content["claim"],
-                 "target": target},
-                c.evidence_refs, confidence=c.confidence))
-        answers = await self._collect(self.validator, {"verdict", "info"},
-                                      expected=len(claims)) if claims else []
-        by_finding = {m.content.get("finding_id"): m for m in answers}
+            for v in self.validators:
+                await self.bus.send(Message(
+                    self.name, v, "verify_request",
+                    {"finding_id": c.content["finding_id"], "claim": c.content["claim"],
+                     "target": target},
+                    c.evidence_refs, confidence=c.confidence))
+        by_validator = {}
+        for v in self.validators:
+            answers = await self._collect(v, {"verdict", "info"},
+                                          expected=len(claims)) if claims else []
+            by_validator[v] = {m.content.get("finding_id"): m for m in answers}
 
         # 4. Decision, recorded in the evidence store by the coordinator
         for c in claims:
             fid = c.content["finding_id"]
-            answer = by_finding.get(fid)
+            votes = {v: by_validator[v].get(fid) for v in self.validators}
+            answer = next((m for m in votes.values() if m is not None), None)
             trust_before = self.trust.score(c.sender)
-            decision, reason = self.decide(answer, claimant=c.sender)
+            decision, reason = self.decide_many(votes, claimant=c.sender)
             self.store.add_verdict(fid, self.name, decision, reason)
             # Phase 4: the agent that made the claim gains or loses trust
             trust_after = self.trust.update(c.sender, decision)
@@ -198,7 +262,10 @@ class Coordinator:
                 "finding_id": fid,
                 "claim": c.content["claim"],
                 "claimed_by": c.sender,
-                "validator_verdict": answer.content.get("verdict") if answer else None,
+                "validator_verdict": (", ".join(
+                    f"{v}:{m.content.get('verdict', 'error') if m else 'no answer'}"
+                    for v, m in votes.items()) if len(votes) > 1
+                    else (answer.content.get("verdict") if answer else None)),
                 "validator_confidence": answer.confidence if answer else None,
                 "decision": decision,
                 "reason": reason,
@@ -206,8 +273,70 @@ class Coordinator:
                 "trust_after": round(trust_after, 3),
             })
 
-        return {"target": target, "recon": recon_notes, "selection": self.selections,
-                "findings": self.decisions}
+        # 4b. Phase 7: the Remediation agent tries to fix what was confirmed
+        await self.remediate(target)
+
+        report = {"target": target, "recon": recon_notes, "selection": self.selections,
+                  "findings": self.decisions, "remediation": self.fixes}
+
+        # 5. Phase 7: the Reporting agent writes the final report (confirmed findings only)
+        if self.reporting:
+            await self.bus.send(Message(self.name, self.reporting, "task",
+                                        {"task": "Write the final report.", "target": target,
+                                         "trust": self.trust.all_scores(),
+                                         "remediation": self.fixes}))
+            done = await self._collect(self.reporting, {"info"}, expected=1)
+            if done:
+                report["report_file"] = done[0].content.get("report_file")
+                report["pdf_file"] = done[0].content.get("pdf_file")
+        return report
+
+    # ---------- Phase 7: remediation ----------
+
+    @staticmethod
+    def fix_status(retest_decision, app_ok) -> str:
+        """A fix succeeds only if the vulnerability is gone AND the app still works."""
+        if not app_ok:
+            return "failed: the fix breaks the app"
+        if retest_decision == "rejected":      # the validator can no longer reproduce it
+            return "fixed"
+        if retest_decision == "confirmed":
+            return "failed: still vulnerable"
+        return "unverified: the re-test was inconclusive"
+
+    async def remediate(self, target) -> list:
+        """Send the CONFIRMED findings to the Remediation agent, then ask the
+        validator(s) to re-test every fix on the throwaway copy."""
+        confirmed = [{"finding_id": d["finding_id"], "claim": d["claim"]}
+                     for d in self.decisions if d["decision"] == "confirmed"]
+        if not self.remediation or not confirmed:
+            return self.fixes
+        await self.bus.send(Message(self.name, self.remediation, "task", {
+            "task": "Propose and test fixes for the confirmed findings.",
+            "target": target, "findings": confirmed}))
+        done = await self._collect(self.remediation, {"info"}, expected=1)
+        self.fixes = done[0].content.get("fixes", []) if done else []
+
+        # independent re-test, on the COPY of the app (its own URL)
+        to_retest = [f for f in self.fixes if f.get("retest_finding_id")]
+        for f in to_retest:
+            for v in self.validators:
+                await self.bus.send(Message(self.name, v, "verify_request", {
+                    "finding_id": f["retest_finding_id"], "claim": f["claim"],
+                    "target": f["sandbox_url"]}))
+        by_validator = {}
+        for v in self.validators:
+            answers = await self._collect(v, {"verdict", "info"},
+                                          expected=len(to_retest)) if to_retest else []
+            by_validator[v] = {m.content.get("finding_id"): m for m in answers}
+        for f in to_retest:
+            rid = f["retest_finding_id"]
+            votes = {v: by_validator[v].get(rid) for v in self.validators}
+            decision, reason = self.decide_many(votes)
+            self.store.add_verdict(rid, self.name, decision, reason)
+            f.update(retest=decision, retest_reason=reason,
+                     status=self.fix_status(decision, f.get("app_ok")))
+        return self.fixes
 
     async def stop(self, agents) -> None:
         for a in agents:

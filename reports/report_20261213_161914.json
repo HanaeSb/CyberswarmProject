@@ -1,0 +1,83 @@
+{
+  "title": "Security report for http://localhost:3000",
+  "generated": "2026-12-13T16:19:14",
+  "target": "http://localhost:3000",
+  "summary": "2 verified issue(s). Fix the SQL injection first.",
+  "confirmed_findings": [
+    {
+      "id": "e2a79f4b",
+      "title": "SQL injection on /rest/products/search (parameter q)",
+      "found_by": "web",
+      "confirmed_by": [
+        "validator",
+        "coordinator"
+      ],
+      "evidence_tools": [
+        "sqlmap_checkup"
+      ],
+      "evidence_refs": [
+        "obs-bfe0cf"
+      ],
+      "verdicts": [
+        {
+          "by": "validator",
+          "verdict": "confirmed",
+          "reason": "sqlmap reproduced the injection on the search parameter",
+          "timestamp": "2026-12-13T16:19:14.011332+00:00"
+        },
+        {
+          "by": "coordinator",
+          "verdict": "confirmed",
+          "reason": "Independently reproduced: sqlmap reproduced the injection on the search parameter",
+          "timestamp": "2026-12-13T16:19:14.012326+00:00"
+        }
+      ],
+      "severity": "critical",
+      "remediation": "Use parameterized queries for the search."
+    },
+    {
+      "id": "d2efd977",
+      "title": "Port 3306 (mysql, MySQL 8.0.42) is open",
+      "found_by": "network",
+      "confirmed_by": [
+        "validator",
+        "coordinator"
+      ],
+      "evidence_tools": [
+        "nmap_ports"
+      ],
+      "evidence_refs": [
+        "obs-2f8ec2"
+      ],
+      "verdicts": [
+        {
+          "by": "validator",
+          "verdict": "confirmed",
+          "reason": "my own nmap scan shows the port open",
+          "timestamp": "2026-12-13T16:19:14.012326+00:00"
+        },
+        {
+          "by": "coordinator",
+          "verdict": "confirmed",
+          "reason": "Independently reproduced: my own nmap scan shows the port open",
+          "timestamp": "2026-12-13T16:19:14.012326+00:00"
+        }
+      ],
+      "severity": "medium",
+      "remediation": "Firewall port 3306 so only the app can reach it."
+    }
+  ],
+  "checked_but_not_confirmed": [
+    {
+      "title": "SQL injection on /rest/basket/checkout (parameter id)",
+      "found_by": "web",
+      "state": "rejected",
+      "reason": "Validator could not reproduce it: sqlmap found no injectable parameter"
+    }
+  ],
+  "cost": {},
+  "trust": {
+    "network": 0.667,
+    "web": 0.5
+  }
+}

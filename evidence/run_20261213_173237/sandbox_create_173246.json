@@ -1,0 +1,6 @@
+{
+  "tool": "sandbox_create",
+  "sandbox_url": "http://localhost:3001",
+  "status": "completed",
+  "image": "bkimminich/juice-shop"
+}

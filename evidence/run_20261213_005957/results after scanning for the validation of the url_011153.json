@@ -1,0 +1,7 @@
+{
+  "host": "localhost",
+  "timestamp": "2026-12-13T01:11:53.099698",
+  "url": "http://localhost:3000/rest/basket/checkout?id=",
+  "is_allowed": true,
+  "message": "Target localhost is within allowed scope"
+}

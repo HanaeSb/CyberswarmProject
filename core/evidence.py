@@ -21,8 +21,6 @@ class Finding:
 
 
 class EvidenceStore:
-    """Raw observations + findings that must be verified by another agent."""
-
     def __init__(self):
         self.observations: dict[str, dict] = {}
         self.findings: dict[str, Finding] = {}

@@ -1,0 +1,3 @@
+http://localhost:3000/rest/products/search (POST)  # "C:\Users\hanae\Desktop\IDSCC-5\SysMultiAgents\Projet SysMultiAgent\cyberswarm\old\tools\sqlmap\sqlmap.py" -u http://localhost:3000/rest/products/search --batch --timeout=5 --retries=0 --time-sec=2 --level=1 --risk=1 --output-dir evidence/run_20261212_151905 -p q --data q=test
+
+q=test

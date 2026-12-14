@@ -1,0 +1,11 @@
+{
+  "tool": "sqlmap_check",
+  "timestamp": "2026-12-12T13:39:56.636065",
+  "url": "http://localhost:3000/api/products",
+  "status": "skipped",
+  "vulnerable": false,
+  "risk_level": "unknown",
+  "note": "No reachable non-login endpoints found.",
+  "endpoints_probed": 2,
+  "test_results": []
+}

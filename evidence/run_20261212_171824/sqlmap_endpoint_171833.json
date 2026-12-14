@@ -1,0 +1,9 @@
+{
+  "tool": "sqlmap_endpoint",
+  "url": "http://localhost:3000/rest/basket/checkout",
+  "param": "id",
+  "http_status": 401,
+  "status": "completed",
+  "vulnerable": false,
+  "note": "endpoint answers HTTP 401: not found or not reachable, so the claim cannot be reproduced"
+}

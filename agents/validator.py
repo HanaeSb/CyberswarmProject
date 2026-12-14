@@ -2,15 +2,11 @@ from core.evidence import VERDICTS
 from core.messages import Message
 from agents.base import Agent, parse_json
 
-VALIDATOR_TOOLS = ["sqlmap_checkup", "check_headers", "check_cookies"]
+VALIDATOR_TOOLS = ["sqlmap_endpoint", "sqlmap_checkup", "check_headers", "check_cookies",
+                   "nmap_ports", "cve_lookup"]
 
 
 class _LastAnswer:
-    """Wraps the LLM to remember its last answer (the final verdict JSON).
-
-    Agent.react() only returns summary/claims, so we read the verdict here
-    instead of changing agents/base.py. Counters stay on the real LLM.
-    """
 
     def __init__(self, llm):
         self.llm = llm
@@ -22,13 +18,6 @@ class _LastAnswer:
 
 
 class ValidatorAgent(Agent):
-    """Re-tests a claim with its OWN tool calls and gives a verdict.
-
-    Rules:
-    - it only sees the claim and the target, not the claimant's reasoning;
-    - a verdict without at least one own observation is downgraded to 'uncertain';
-    - the EvidenceStore refuses a verdict on its own claim.
-    """
 
     def __init__(self, bus, store, gateway, llm, name="validator", max_steps=4):
         role = ("Independently verify a security claim made by another agent. "
@@ -46,6 +35,15 @@ class ValidatorAgent(Agent):
             f"You may ONLY use these tools:\n{tool_txt}\n\n"
             "Answer with ONE JSON object per turn, nothing else.\n"
             'To call a tool: {"action": "tool", "tool": "<name>", "params": {"url": "<target>"}}\n'
+            "To re-test a claimed SQL injection, test THE EXACT ENDPOINT AND PARAMETER named "
+            'in the claim: {"action": "tool", "tool": "sqlmap_endpoint", '
+            '"params": {"url": "<target><endpoint>", "param": "<parameter>"}}\n'
+            "To re-check a claimed open port, scan ONLY that port: "
+            '{"action": "tool", "tool": "nmap_ports", "params": {"url": "<target>", "ports": "<port>"}}\n'
+            "To re-check a claimed CVE: first scan the port named in the claim with "
+            "nmap_ports to read the REAL version yourself, then cve_lookup that version.\n"
+            "Never invent a parameter name. If the claim names no parameter, or your tool "
+            'says "inconclusive", your verdict is uncertain, not rejected.\n'
             'To finish: {"action": "final", "verdict": "confirmed|rejected|uncertain", '
             '"confidence": <0..1>, "summary": "<reason based on YOUR tool results>"}\n'
             "confirmed = your own test reproduces the issue. "

@@ -12,7 +12,9 @@ Usage:
 """
 import asyncio
 import json
+import re
 import sys
+from urllib.parse import urlparse
 
 from core.bus import MessageBus
 from core.evidence import EvidenceStore
@@ -28,16 +30,30 @@ SCENARIOS = ("sqli", "fp", "silent", "weak", "noweb")
 # ---------------- fake mode (no Ollama, no target) ----------------
 
 class FakeLLM:
-    """Scripted answers. A step can be a dict or a function(messages) -> dict."""
-    def __init__(self, script):
+    """Scripted answers. A step can be a dict or a function(messages) -> dict.
+    repeat=True starts the script again when it ends (an agent with several tasks)."""
+    def __init__(self, script, repeat=False):
         self.calls = 0
         self.tokens = 0
         self.script = list(script)
+        self.repeat = repeat
+        self.i = 0
 
     async def chat(self, messages):
         self.calls += 1
-        step = self.script.pop(0)
+        if self.i >= len(self.script) and self.repeat:
+            self.i = 0
+        step = self.script[self.i]
+        self.i += 1
         return json.dumps(step(messages) if callable(step) else step)
+
+
+def validator_tests_claim(messages):
+    """The fake validator re-tests the ENDPOINT NAMED IN THE CLAIM, not the whole site."""
+    task = messages[1]["content"]
+    m = re.search(r"on (/[^\s\"]+)", task)
+    return {"action": "tool", "tool": "sqlmap_endpoint",
+            "params": {"url": TARGET + (m.group(1) if m else ""), "param": "q"}}
 
 
 def validator_decides(messages):
@@ -86,10 +102,7 @@ def fake_llms(scenario=None):
         {"action": "tool", "tool": "sqlmap_checkup", "params": {"url": TARGET}},
         web_decides(scenario),
     ])
-    validator = FakeLLM([
-        {"action": "tool", "tool": "sqlmap_checkup", "params": {"url": TARGET}},
-        validator_decides,
-    ])
+    validator = FakeLLM([validator_tests_claim, validator_decides], repeat=True)
     return recon, web, validator
 
 
@@ -103,12 +116,16 @@ class FakeGateway:
         if tool == "discover":
             return {"tool": "check_pages_paths", "paths_found": 1,
                     "discovered": [{"url": TARGET + "/rest/products/search", "exists": True}]}
-        if tool == "sqlmap_checkup":
+        if tool in ("sqlmap_checkup", "sqlmap_endpoint"):
+            # Only the search endpoint can be vulnerable. Testing the site root
+            # tests the search endpoint; testing any other endpoint finds nothing.
+            path = urlparse(params.get("url", TARGET)).path.rstrip("/")
+            vuln = self.vulnerable and path in ("", "/rest/products/search")
             return {"tool": "sqlmap_check", "status": self.status,
-                    "vulnerable": self.vulnerable,
-                    "risk_level": "critical" if self.vulnerable else "low",
-                    "test_results": [{"url": TARGET + "/rest/products/search?q=test",
-                                      "param": "q", "vulnerable": self.vulnerable}]}
+                    "vulnerable": vuln,
+                    "risk_level": "critical" if vuln else "low",
+                    "test_results": [{"url": TARGET + (path or "/rest/products/search"),
+                                      "vulnerable": vuln}]}
         return {"tool": tool, "status": "completed"}
 
     def describe(self, names):

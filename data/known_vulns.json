@@ -1,0 +1,37 @@
+{
+  "_about": "Offline list of known vulnerabilities (Phase 7, Vulnerability agent). Each entry: product, version ranges that are affected (introduced <= version < fixed; introduced null = from the start), CVE, and the page it was checked against. Add entries as the lab grows.",
+  "vulns": [
+    {
+      "product": "openssh",
+      "cve": "CVE-2024-6387",
+      "name": "regreSSHion: unauthenticated remote code execution in the OpenSSH server",
+      "severity": "high",
+      "affected": [{"introduced": null, "fixed": "4.4p1"}, {"introduced": "8.5p1", "fixed": "9.8p1"}],
+      "source": "https://blog.qualys.com/vulnerabilities-threat-research/2024/07/01/regresshion-remote-unauthenticated-code-execution-vulnerability-in-openssh-server"
+    },
+    {
+      "product": "jsonwebtoken",
+      "cve": "CVE-2015-9235",
+      "name": "signing algorithm not enforced: authentication bypass with forged tokens",
+      "severity": "high",
+      "affected": [{"introduced": null, "fixed": "4.2.2"}],
+      "source": "https://security.snyk.io/vuln/npm:jsonwebtoken:20150331"
+    },
+    {
+      "product": "express-jwt",
+      "cve": "CVE-2020-15084",
+      "name": "algorithms option not enforced: authorization bypass",
+      "severity": "high",
+      "affected": [{"introduced": null, "fixed": "6.0.0"}],
+      "source": "https://security.snyk.io/vuln/SNYK-JS-EXPRESSJWT-575022"
+    },
+    {
+      "product": "sanitize-html",
+      "cve": "CVE-2016-1000237",
+      "name": "text passed through without escaping: cross-site scripting",
+      "severity": "medium",
+      "affected": [{"introduced": null, "fixed": "1.4.3"}],
+      "source": "https://security.snyk.io/vuln/npm:sanitize-html:20141024"
+    }
+  ]
+}
