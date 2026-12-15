@@ -19,7 +19,7 @@ class Coordinator:
                  vulnerability=None, reporting=None, remediation=None,
                  timeout=600, min_confidence=0.6, trust=None,
                  low_trust=0.4, strict_confidence=0.85, web_team=None,
-                 explore=0.0, rng=None, dynamic=True, validators=None):
+                 explore=0.0, rng=None, dynamic=True, validators=None, use_trust=True):
         self.name = name
         self.bus = bus
         self.store = store
@@ -55,6 +55,7 @@ class Coordinator:
         # Phase 5: dynamic=False gives the "fixed team" baseline: every specialist
         # is always activated, whatever recon found (used to compare in experiments).
         self.dynamic = dynamic
+        self.use_trust = use_trust
         # Phase 7: the Vulnerability agent works AFTER the others, on their findings
         self.vulnerability = vulnerability
         self.reporting = reporting   # Phase 7: writes the final report at the end
@@ -108,7 +109,7 @@ class Coordinator:
         Phase 4: a claim from an agent that was often wrong before
         (trust < low_trust) needs a stronger confirmation.
         """
-        if claimant is not None and self.trust.score(claimant) < self.low_trust:
+        if self.use_trust and claimant is not None and self.trust.score(claimant) < self.low_trust:
             return self.strict_confidence
         return self.min_confidence
 
@@ -190,7 +191,8 @@ class Coordinator:
                                         "selected": False,
                                         "why": "nothing in recon results needs this skill"})
                 continue
-            best = max(cfg["agents"], key=self.trust.score)
+            best = (max(cfg["agents"], key=self.trust.score) if self.use_trust
+                    else cfg["agents"][0])
             why = f"recon mentions {hits}"
             if len(cfg["agents"]) > 1:
                 scores = ", ".join(f"{a}={self.trust.score(a):.2f}" for a in cfg["agents"])
@@ -198,8 +200,10 @@ class Coordinator:
                 if self.rng.random() < self.explore:   # Rule 3 (step 7): explore
                     best = self.rng.choice(others)
                     why += f"; EXPLORING: giving {best} another chance ({scores})"
-                else:
+                elif self.use_trust:
                     why += f"; most trusted {skill} agent ({scores})"
+                else:
+                    why += "; trust disabled: first agent selected"
             chosen.append(best)
             self.selections.append({"skill": skill, "agent": best, "selected": True, "why": why})
         return chosen
@@ -277,7 +281,8 @@ class Coordinator:
         await self.remediate(target)
 
         report = {"target": target, "recon": recon_notes, "selection": self.selections,
-                  "findings": self.decisions, "remediation": self.fixes}
+                  "findings": self.decisions, "remediation": self.fixes,
+                  "use_trust": self.use_trust}
 
         # 5. Phase 7: the Reporting agent writes the final report (confirmed findings only)
         if self.reporting:

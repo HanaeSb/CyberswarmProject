@@ -12,6 +12,10 @@ class _LastAnswer:
         self.llm = llm
         self.last = None
 
+    def should_drop_reply(self):
+        drop = getattr(self.llm, "should_drop_reply", None)
+        return bool(drop and drop())
+
     async def chat(self, messages):
         self.last = await self.llm.chat(messages)
         return self.last

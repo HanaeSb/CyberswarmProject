@@ -130,4 +130,7 @@ class Agent:
             msg = await self.bus.receive(self.name)
             if msg.type == "info" and msg.content.get("command") == "stop":
                 break
+            drop = getattr(self.llm, "should_drop_reply", None)
+            if msg.type in ("task", "verify_request") and drop and drop():
+                continue
             await self.handle(msg)
