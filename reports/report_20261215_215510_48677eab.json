@@ -1,0 +1,148 @@
+{
+  "title": "Security report for http://localhost:3000",
+  "generated": "2026-12-15T21:55:10",
+  "target": "http://localhost:3000",
+  "mode": "synthetic",
+  "summary": "Fictional fixture report",
+  "confirmed_findings": [
+    {
+      "id": "defb0662",
+      "title": "Missing security header X-Content-Type-Options on /",
+      "found_by": "web",
+      "confirmed_by": [
+        "validator"
+      ],
+      "verification_evidence": [
+        {
+          "validator": "validator",
+          "evidence_refs": [
+            "obs-8159c5"
+          ],
+          "confidence": 0.95
+        }
+      ],
+      "evidence_tools": [
+        "check_headers"
+      ],
+      "evidence_refs": [
+        "obs-9a66f9"
+      ],
+      "verdicts": [
+        {
+          "by": "validator",
+          "verdict": "confirmed",
+          "reason": "Independent fictional observation",
+          "timestamp": "2026-12-15T21:55:10.325189+00:00"
+        },
+        {
+          "by": "coordinator",
+          "verdict": "confirmed",
+          "reason": "Independently reproduced: Independent fictional observation",
+          "timestamp": "2026-12-15T21:55:10.325392+00:00"
+        }
+      ],
+      "severity": "unrated",
+      "remediation": "(no recommendation written)",
+      "fix_tested": null
+    },
+    {
+      "id": "e080ac69",
+      "title": "Port 12345 (DemoService 1.0.0) is open",
+      "found_by": "network",
+      "confirmed_by": [
+        "validator"
+      ],
+      "verification_evidence": [
+        {
+          "validator": "validator",
+          "evidence_refs": [
+            "obs-d1ca0e"
+          ],
+          "confidence": 0.95
+        }
+      ],
+      "evidence_tools": [
+        "nmap_ports"
+      ],
+      "evidence_refs": [
+        "obs-8f5a0b"
+      ],
+      "verdicts": [
+        {
+          "by": "validator",
+          "verdict": "confirmed",
+          "reason": "Independent fictional observation",
+          "timestamp": "2026-12-15T21:55:10.325285+00:00"
+        },
+        {
+          "by": "coordinator",
+          "verdict": "confirmed",
+          "reason": "Independently reproduced: Independent fictional observation",
+          "timestamp": "2026-12-15T21:55:10.325416+00:00"
+        }
+      ],
+      "severity": "unrated",
+      "remediation": "(no recommendation written)",
+      "fix_tested": null
+    },
+    {
+      "id": "a6a58574",
+      "title": "DemoService 1.0.0 on port 12345 is affected by CVE-2099-0001",
+      "found_by": "vulnerability",
+      "confirmed_by": [
+        "validator"
+      ],
+      "verification_evidence": [
+        {
+          "validator": "validator",
+          "evidence_refs": [
+            "obs-989ee6",
+            "obs-b53342"
+          ],
+          "confidence": 0.95
+        }
+      ],
+      "evidence_tools": [
+        "cve_lookup"
+      ],
+      "evidence_refs": [
+        "obs-fdde8d"
+      ],
+      "verdicts": [
+        {
+          "by": "validator",
+          "verdict": "confirmed",
+          "reason": "Independent fictional observation",
+          "timestamp": "2026-12-15T21:55:10.325345+00:00"
+        },
+        {
+          "by": "coordinator",
+          "verdict": "confirmed",
+          "reason": "Independently reproduced: Independent fictional observation",
+          "timestamp": "2026-12-15T21:55:10.325423+00:00"
+        }
+      ],
+      "severity": "unrated",
+      "remediation": "(no recommendation written)",
+      "fix_tested": null
+    }
+  ],
+  "checked_but_not_confirmed": [
+    {
+      "title": "Missing security header X-Frame-Options on /",
+      "found_by": "web",
+      "state": "rejected",
+      "reason": "Validator could not reproduce it: Independent fictional observation"
+    }
+  ],
+  "remediation_summary": {
+    "fixes_tried": 0,
+    "fixed": 0
+  },
+  "cost": {},
+  "trust": {
+    "network": 0.667,
+    "vulnerability": 0.667,
+    "web": 0.5
+  }
+}

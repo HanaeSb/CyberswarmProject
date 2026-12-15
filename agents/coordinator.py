@@ -289,6 +289,7 @@ class Coordinator:
             await self.bus.send(Message(self.name, self.reporting, "task",
                                         {"task": "Write the final report.", "target": target,
                                          "trust": self.trust.all_scores(),
+                                         "decisions": self.decisions,
                                          "remediation": self.fixes}))
             done = await self._collect(self.reporting, {"info"}, expected=1)
             if done:

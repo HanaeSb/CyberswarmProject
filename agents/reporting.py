@@ -1,4 +1,5 @@
 import json
+import uuid
 from datetime import datetime
 from pathlib import Path
 
@@ -21,6 +22,22 @@ class ReportingAgent(Agent):
         role = "Write the final security report from verified findings only."
         super().__init__(name, role, ["generate_report"], bus, store, gateway, llm, max_steps=1)
 
+    def _verification(self, finding, coordinator):
+        """Link independent confirming messages to observations owned by their sender."""
+        proofs = []
+        for m in self.bus.log:
+            if (m.type != "verdict" or m.receiver != coordinator
+                    or m.sender in (finding.claimed_by, coordinator)
+                    or m.content.get("finding_id") != finding.id
+                    or m.content.get("verdict") != "confirmed"):
+                continue
+            refs = [r for r in m.evidence_refs
+                    if self.store.observations.get(r, {}).get("agent") == m.sender]
+            if refs:
+                proofs.append({"validator": m.sender, "evidence_refs": refs,
+                               "confidence": m.confidence})
+        return proofs
+
     async def handle(self, msg: Message) -> None:
         if msg.type != "task":   # the coordinator sends a normal "task" message
             return
@@ -29,9 +46,15 @@ class ReportingAgent(Agent):
         # Phase 7: re-tests of fixes are not findings of the target: keep them out
         fixes = {x["finding_id"]: x for x in msg.content.get("remediation", [])}
         retests = {x.get("retest_finding_id") for x in fixes.values()}
-        confirmed = [f for f in self.store.by_state("confirmed") if f.id not in retests]
-        not_confirmed = [f for f in self.store.by_state("rejected") + self.store.by_state("uncertain")
-                         if f.id not in retests]
+        decisions = {d["finding_id"]: d["decision"] for d in msg.content.get("decisions", [])}
+        candidates = [f for f in self.store.findings.values() if f.id not in retests
+                      and ("decisions" not in msg.content or f.id in decisions)
+                      and f.state != "hypothesis"]
+        proofs = {f.id: self._verification(f, msg.sender) for f in candidates}
+        confirmed = [f for f in candidates if f.state == "confirmed"
+                     and decisions.get(f.id, f.state) == "confirmed" and proofs[f.id]]
+        confirmed_ids = {f.id for f in confirmed}
+        not_confirmed = [f for f in candidates if f.id not in confirmed_ids]
 
         # 2. the LLM only writes: one summary + severity and fix per confirmed finding
         advice = await self._ask_llm(target, confirmed)
@@ -43,7 +66,8 @@ class ReportingAgent(Agent):
                    if r in self.store.observations]
             findings.append({
                 "id": f.id, "title": f.claim, "found_by": f.claimed_by,
-                "confirmed_by": [v["by"] for v in f.verdicts if v["verdict"] == "confirmed"],
+                "confirmed_by": sorted({v["validator"] for v in proofs[f.id]}),
+                "verification_evidence": proofs[f.id],
                 "evidence_tools": sorted({o["tool"] for o in obs}),
                 "evidence_refs": f.evidence_refs,
                 "verdicts": f.verdicts,
@@ -57,11 +81,14 @@ class ReportingAgent(Agent):
             "title": f"Security report for {target}",
             "generated": datetime.now().isoformat(timespec="seconds"),
             "target": target,
+            "mode": getattr(self.gateway, "mode", "unspecified"),
             "summary": advice.get("_summary", ""),
             "confirmed_findings": findings,
             "checked_but_not_confirmed": [
-                {"title": f.claim, "found_by": f.claimed_by, "state": f.state,
-                 "reason": f.verdicts[-1]["reason"] if f.verdicts else ""}
+                {"title": f.claim, "found_by": f.claimed_by, "state": "uncertain" if f.state == "confirmed" else f.state,
+                 "reason": ("No eligible independent confirmation in this report."
+                            if f.state == "confirmed" else
+                            (f.verdicts[-1]["reason"] if f.verdicts else ""))}
                 for f in not_confirmed],
             "remediation_summary": {
                 "fixes_tried": sum(1 for x in fixes.values() if "retest" in x),
@@ -72,8 +99,8 @@ class ReportingAgent(Agent):
         }
 
         # 3. save the JSON, and ask the Phase 1 tool for a PDF (real mode)
-        REPORT_DIR.mkdir(exist_ok=True)
-        path = REPORT_DIR / f"report_{datetime.now():%Y%m%d_%H%M%S}.json"
+        REPORT_DIR.mkdir(parents=True, exist_ok=True)
+        path = REPORT_DIR / f"report_{datetime.now():%Y%m%d_%H%M%S}_{uuid.uuid4().hex[:8]}.json"
         path.write_text(json.dumps(report, indent=2))
         pdf = await self.gateway.call("generate_report", {
             "title": report["title"], "target": target,
@@ -87,7 +114,7 @@ class ReportingAgent(Agent):
                               f"{x['fix_tested']['status']}]" if x["fix_tested"] else "")}
                          for x in findings]})
         await self.bus.send(Message(self.name, msg.sender, "info", {
-            "report_file": str(path), "pdf_file": pdf.get("pdf_file"),
+            "report_file": str(path), "pdf_file": pdf.get("pdf_file") or pdf.get("report_file"),
             "confirmed": len(findings), "not_confirmed": len(not_confirmed)}))
 
     async def _ask_llm(self, target, confirmed) -> dict:
