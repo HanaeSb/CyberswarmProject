@@ -1,0 +1,11 @@
+{
+  "id": "05",
+  "type": "Bad headers",
+  "app": "juiceshop",
+  "expected_findings": [
+    "header_config"
+  ],
+  "expected_root_causes": [
+    "HTTP header configuration"
+  ]
+}

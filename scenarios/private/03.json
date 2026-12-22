@@ -1,0 +1,11 @@
+{
+  "id": "03",
+  "type": "Vulnerable dependency",
+  "app": "webgoat",
+  "expected_findings": [
+    "dependency"
+  ],
+  "expected_root_causes": [
+    "dependency version"
+  ]
+}

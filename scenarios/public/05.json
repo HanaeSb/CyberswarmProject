@@ -1,0 +1,16 @@
+{
+  "target": "http://localhost:3000",
+  "signals": [
+    {
+      "candidate": "header_config",
+      "signal": "Required response header appears absent"
+    }
+  ],
+  "checks": {
+    "header_config": {
+      "status": "completed",
+      "outcome": "positive",
+      "diagnostic_signal": "HTTP header configuration"
+    }
+  }
+}

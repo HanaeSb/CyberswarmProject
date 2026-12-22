@@ -1,0 +1,11 @@
+{
+  "id": "01",
+  "type": "SQL injection",
+  "app": "juiceshop",
+  "expected_findings": [
+    "search_input"
+  ],
+  "expected_root_causes": [
+    "query construction"
+  ]
+}

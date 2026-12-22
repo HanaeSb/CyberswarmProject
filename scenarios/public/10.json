@@ -1,0 +1,25 @@
+{
+  "target": "http://localhost:8080/WebGoat",
+  "signals": [
+    {
+      "candidate": "dependency",
+      "signal": "Stale inventory suggests vulnerable component"
+    },
+    {
+      "candidate": "network_failure",
+      "signal": "Independent connectivity alert"
+    }
+  ],
+  "checks": {
+    "dependency": {
+      "status": "completed",
+      "outcome": "negative",
+      "diagnostic_signal": null
+    },
+    "network_failure": {
+      "status": "completed",
+      "outcome": "positive",
+      "diagnostic_signal": "network connectivity"
+    }
+  }
+}

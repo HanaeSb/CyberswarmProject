@@ -1,0 +1,305 @@
+{
+  "mode": "synthetic",
+  "seed": 42,
+  "cases": [
+    {
+      "decisions": [
+        {
+          "claim": "header_config",
+          "decision": "rejected",
+          "evidence_refs": [
+            "obs-df0979"
+          ]
+        }
+      ],
+      "root_causes": [],
+      "messages": 4,
+      "case_id": "08",
+      "type": "False positive",
+      "app": "juiceshop",
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "root_cause_correct": true,
+      "expected_findings": [],
+      "expected_root_causes": []
+    },
+    {
+      "decisions": [
+        {
+          "claim": "service_exposure",
+          "decision": "confirmed",
+          "evidence_refs": [
+            "obs-d89c8f"
+          ]
+        }
+      ],
+      "root_causes": [
+        "network configuration"
+      ],
+      "messages": 4,
+      "case_id": "04",
+      "type": "Exposed service",
+      "app": "dvwa",
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "root_cause_correct": true,
+      "expected_findings": [
+        "service_exposure"
+      ],
+      "expected_root_causes": [
+        "network configuration"
+      ]
+    },
+    {
+      "decisions": [
+        {
+          "claim": "dependency",
+          "decision": "confirmed",
+          "evidence_refs": [
+            "obs-543241"
+          ]
+        }
+      ],
+      "root_causes": [
+        "dependency version"
+      ],
+      "messages": 4,
+      "case_id": "03",
+      "type": "Vulnerable dependency",
+      "app": "webgoat",
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "root_cause_correct": true,
+      "expected_findings": [
+        "dependency"
+      ],
+      "expected_root_causes": [
+        "dependency version"
+      ]
+    },
+    {
+      "decisions": [
+        {
+          "claim": "header_config",
+          "decision": "confirmed",
+          "evidence_refs": [
+            "obs-83026c"
+          ]
+        },
+        {
+          "claim": "search_input",
+          "decision": "confirmed",
+          "evidence_refs": [
+            "obs-883217"
+          ]
+        }
+      ],
+      "root_causes": [
+        "HTTP header configuration",
+        "query construction"
+      ],
+      "messages": 7,
+      "case_id": "09",
+      "type": "Several weaknesses",
+      "app": "juiceshop",
+      "tp": 2,
+      "fp": 0,
+      "fn": 0,
+      "root_cause_correct": true,
+      "expected_findings": [
+        "header_config",
+        "search_input"
+      ],
+      "expected_root_causes": [
+        "HTTP header configuration",
+        "query construction"
+      ]
+    },
+    {
+      "decisions": [
+        {
+          "claim": "network_failure",
+          "decision": "confirmed",
+          "evidence_refs": [
+            "obs-5ea961"
+          ]
+        }
+      ],
+      "root_causes": [
+        "network connectivity"
+      ],
+      "messages": 4,
+      "case_id": "06",
+      "type": "Network failure",
+      "app": "webgoat",
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "root_cause_correct": true,
+      "expected_findings": [
+        "network_failure"
+      ],
+      "expected_root_causes": [
+        "network connectivity"
+      ]
+    },
+    {
+      "decisions": [
+        {
+          "claim": "web_failure",
+          "decision": "rejected",
+          "evidence_refs": [
+            "obs-509cde"
+          ]
+        },
+        {
+          "claim": "database_failure",
+          "decision": "confirmed",
+          "evidence_refs": [
+            "obs-db5b5b"
+          ]
+        }
+      ],
+      "root_causes": [
+        "database availability"
+      ],
+      "messages": 7,
+      "case_id": "07",
+      "type": "Database failure with symptoms elsewhere",
+      "app": "dvwa",
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "root_cause_correct": true,
+      "expected_findings": [
+        "database_failure"
+      ],
+      "expected_root_causes": [
+        "database availability"
+      ]
+    },
+    {
+      "decisions": [
+        {
+          "claim": "dependency",
+          "decision": "rejected",
+          "evidence_refs": [
+            "obs-342a88"
+          ]
+        },
+        {
+          "claim": "network_failure",
+          "decision": "confirmed",
+          "evidence_refs": [
+            "obs-dc09da"
+          ]
+        }
+      ],
+      "root_causes": [
+        "network connectivity"
+      ],
+      "messages": 7,
+      "case_id": "10",
+      "type": "Misleading evidence",
+      "app": "webgoat",
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "root_cause_correct": true,
+      "expected_findings": [
+        "network_failure"
+      ],
+      "expected_root_causes": [
+        "network connectivity"
+      ]
+    },
+    {
+      "decisions": [
+        {
+          "claim": "header_config",
+          "decision": "confirmed",
+          "evidence_refs": [
+            "obs-aecf6f"
+          ]
+        }
+      ],
+      "root_causes": [
+        "HTTP header configuration"
+      ],
+      "messages": 4,
+      "case_id": "05",
+      "type": "Bad headers",
+      "app": "juiceshop",
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "root_cause_correct": true,
+      "expected_findings": [
+        "header_config"
+      ],
+      "expected_root_causes": [
+        "HTTP header configuration"
+      ]
+    },
+    {
+      "decisions": [
+        {
+          "claim": "search_input",
+          "decision": "confirmed",
+          "evidence_refs": [
+            "obs-137b54"
+          ]
+        }
+      ],
+      "root_causes": [
+        "query construction"
+      ],
+      "messages": 4,
+      "case_id": "01",
+      "type": "SQL injection",
+      "app": "juiceshop",
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "root_cause_correct": true,
+      "expected_findings": [
+        "search_input"
+      ],
+      "expected_root_causes": [
+        "query construction"
+      ]
+    },
+    {
+      "decisions": [
+        {
+          "claim": "auth_policy",
+          "decision": "confirmed",
+          "evidence_refs": [
+            "obs-8d65d0"
+          ]
+        }
+      ],
+      "root_causes": [
+        "authentication policy"
+      ],
+      "messages": 4,
+      "case_id": "02",
+      "type": "Weak authentication",
+      "app": "dvwa",
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "root_cause_correct": true,
+      "expected_findings": [
+        "auth_policy"
+      ],
+      "expected_root_causes": [
+        "authentication policy"
+      ]
+    }
+  ],
+  "root_cause_accuracy": 1.0
+}

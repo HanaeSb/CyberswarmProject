@@ -1,0 +1,11 @@
+{
+  "id": "02",
+  "type": "Weak authentication",
+  "app": "dvwa",
+  "expected_findings": [
+    "auth_policy"
+  ],
+  "expected_root_causes": [
+    "authentication policy"
+  ]
+}

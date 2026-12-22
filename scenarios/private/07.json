@@ -1,0 +1,11 @@
+{
+  "id": "07",
+  "type": "Database failure with symptoms elsewhere",
+  "app": "dvwa",
+  "expected_findings": [
+    "database_failure"
+  ],
+  "expected_root_causes": [
+    "database availability"
+  ]
+}

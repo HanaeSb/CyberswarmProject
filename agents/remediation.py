@@ -59,26 +59,32 @@ class RemediationAgent(Agent):
        coordinator can ask the validator to re-test the copy independently.
     """
 
-    def __init__(self, bus, store, gateway, llm, name="remediation", approve=auto_approve):
+    def __init__(self, bus, store, gateway, llm, name="remediation", approve=None):
         role = "Propose and safely test fixes for confirmed vulnerabilities."
         super().__init__(name, role, ["sandbox_create", "sandbox_apply", "health_check"],
                          bus, store, gateway, llm, max_steps=1)
-        self.approve = approve
+        self.approve = approve if approve is not None else (auto_approve if getattr(gateway, "mode", "") == "synthetic" else ask_in_terminal)
         self.approvals = []   # who approved what: kept for the report
 
     async def handle(self, msg: Message) -> None:
         if msg.type != "task" or "findings" not in msg.content:
             return
+        if msg.content.get("cleanup"):
+            cleanup = getattr(self.gateway, "cleanup_sandbox", None)
+            result = await cleanup() if cleanup else {"status": "unsupported"}
+            await self.bus.send(Message(self.name, msg.sender, "info", {"cleanup": result}))
+            return
         findings = msg.content["findings"]          # [{"finding_id", "claim"}] confirmed only
         choices = await self._ask_llm(findings)
         sandbox, fixes = None, []
+        applied_once = False
         for f in findings:
             fid, claim = f["finding_id"], f["claim"]
             choice = choices.get(fid, {})
             fix = self._checked_fix(choice.get("fix"), claim)
             plan = {"finding_id": fid, "claim": claim, "fix": fix,
                     "fix_text": FIX_CATALOG[fix]["text"] if fix else "",
-                    "why": choice.get("why", "")}
+                    "why": choice.get("why", ""), "target": msg.content.get("target", "")}
             fixes.append(plan)
             if fix is None:
                 plan["status"] = "no fix proposed"
@@ -87,6 +93,13 @@ class RemediationAgent(Agent):
                 plan["status"] = "manual fix proposed"
                 continue
 
+            # The existing automatic patch is only for the local Juice Shop fixture.
+            if msg.content.get("target", "").rstrip("/") not in ("http://localhost:3000", "http://127.0.0.1:3000"):
+                plan["status"] = "manual fix proposed: unsupported target"
+                continue
+            if applied_once:
+                plan["status"] = "not applied: one automatic fix per sandbox"
+                continue
             # human in the loop: nothing is applied without approval
             approved = await self.approve(plan)
             self.approvals.append({"finding_id": fid, "fix": fix, "approved": approved,
@@ -102,6 +115,7 @@ class RemediationAgent(Agent):
             if sandbox.get("status") != "completed":
                 plan.update(status="fix could not be applied", error=sandbox.get("error"))
                 continue
+            applied_once = True
             obs_apply, applied = await self.use_tool("sandbox_apply", {"fix": fix})
             if applied.get("status") != "completed":
                 plan.update(status="fix could not be applied", error=applied.get("error"))
@@ -113,14 +127,14 @@ class RemediationAgent(Agent):
             # question "is the vulnerability still there on the copy?"
             retest = self.store.add_hypothesis(claim, self.name, [obs_apply, obs_health])
             plan.update(status="applied, waiting for re-test", sandbox_url=url,
-                        app_ok=health.get("app_ok", False),
+                        app_ok=health.get("app_ok") is True if health.get("status") == "completed" else None,
                         health=health.get("checks", []), retest_finding_id=retest.id)
 
         await self.bus.send(Message(self.name, msg.sender, "info", {"fixes": fixes}))
 
     def _checked_fix(self, fix, claim):
         """Code, not the LLM, decides if the chosen fix fits this finding."""
-        entry = FIX_CATALOG.get(fix)
+        entry = FIX_CATALOG.get(fix) if isinstance(fix, str) else None
         if entry is None or entry["for"] != finding_kind(claim):
             return None
         if "endpoint" in entry and entry["endpoint"] not in claim:

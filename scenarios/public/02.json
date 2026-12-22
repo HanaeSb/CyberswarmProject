@@ -1,0 +1,16 @@
+{
+  "target": "http://localhost:8081",
+  "signals": [
+    {
+      "candidate": "auth_policy",
+      "signal": "Password policy check flagged weak authentication"
+    }
+  ],
+  "checks": {
+    "auth_policy": {
+      "status": "completed",
+      "outcome": "positive",
+      "diagnostic_signal": "authentication policy"
+    }
+  }
+}

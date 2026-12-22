@@ -74,7 +74,7 @@ class ReportingAgent(Agent):
                 "severity": a.get("severity", "unrated"),
                 "remediation": a.get("remediation", "(no recommendation written)"),
                 "fix_tested": {k: fixes[f.id].get(k) for k in
-                               ("fix", "fix_text", "status", "approved_by", "app_ok", "retest")
+                               ("fix", "fix_text", "status", "approved_by", "app_ok", "retest", "retest_reason", "retest_evidence_refs", "cleanup")
                                } if f.id in fixes else None,
             })
         report = {

@@ -302,6 +302,8 @@ class Coordinator:
     @staticmethod
     def fix_status(retest_decision, app_ok) -> str:
         """A fix succeeds only if the vulnerability is gone AND the app still works."""
+        if app_ok is None:
+            return "unverified: health check inconclusive"
         if not app_ok:
             return "failed: the fix breaks the app"
         if retest_decision == "rejected":      # the validator can no longer reproduce it
@@ -309,6 +311,29 @@ class Coordinator:
         if retest_decision == "confirmed":
             return "failed: still vulnerable"
         return "unverified: the re-test was inconclusive"
+
+    def retest_proof(self, message, fix):
+        """An absence verdict needs fresh, successful, target-specific independent evidence.
+        Do not treat a failed scan, HTTP error, or generic observation as proof of repair.
+        """
+        if message is None or message.type != "verdict" or message.sender in (self.name, self.remediation):
+            return False
+        expected_url = fix["sandbox_url"].rstrip("/") + "/rest/products/search"
+        for ref in message.evidence_refs:
+            obs = self.store.observations.get(ref, {})
+            raw = obs.get("raw", {})
+            if (obs.get("agent") != message.sender or obs.get("tool") != "sqlmap_endpoint"
+                    or raw.get("url", "").split("?", 1)[0] != expected_url
+                    or raw.get("param") != "q" or raw.get("status") != "completed"
+                    or raw.get("http_status") != 200 or raw.get("error")):
+                continue
+            verdict = message.content.get("verdict")
+            line = raw.get("verdict_line", "").lower()
+            if verdict == "rejected" and raw.get("vulnerable") is False and "do not appear to be injectable" in line:
+                return True
+            if verdict == "confirmed" and raw.get("vulnerable") is True and "identified the following injection point" in line:
+                return True
+        return False
 
     async def remediate(self, target) -> list:
         """Send the CONFIRMED findings to the Remediation agent, then ask the
@@ -339,9 +364,21 @@ class Coordinator:
             rid = f["retest_finding_id"]
             votes = {v: by_validator[v].get(rid) for v in self.validators}
             decision, reason = self.decide_many(votes)
+            proof_refs = [r for m in votes.values() if self.retest_proof(m, f)
+                          and m.content.get("verdict") == decision for r in m.evidence_refs]
+            if decision in ("confirmed", "rejected") and not proof_refs:
+                decision, reason = "uncertain", "No conclusive independent re-test evidence for the sandbox endpoint."
+            f["retest_evidence_refs"] = proof_refs
             self.store.add_verdict(rid, self.name, decision, reason)
             f.update(retest=decision, retest_reason=reason,
                      status=self.fix_status(decision, f.get("app_ok")))
+        # Cleanup is delegated to the owning remediation agent after verification.
+        if done:
+            await self.bus.send(Message(self.name, self.remediation, "task", {"findings": [], "cleanup": True}))
+            cleaned = await self._collect(self.remediation, {"info"}, expected=1)
+            cleanup = cleaned[0].content.get("cleanup", {}) if cleaned else {"status":"no response"}
+            for f in self.fixes:
+                f["cleanup"] = cleanup
         return self.fixes
 
     async def stop(self, agents) -> None:

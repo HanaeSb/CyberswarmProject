@@ -1,0 +1,11 @@
+{
+  "id": "06",
+  "type": "Network failure",
+  "app": "webgoat",
+  "expected_findings": [
+    "network_failure"
+  ],
+  "expected_root_causes": [
+    "network connectivity"
+  ]
+}

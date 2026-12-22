@@ -1,0 +1,30 @@
+# Optional training range. Never expose these intentionally vulnerable apps publicly.
+name: cyberswarm
+services:
+  juiceshop:
+    image: ${JUICESHOP_IMAGE:-bkimminich/juice-shop:latest}
+    ports: ['127.0.0.1:3000:3000']
+    networks: [juice]
+  dvwa:
+    image: ${DVWA_IMAGE:-ghcr.io/digininja/dvwa:latest}
+    environment:
+      DB_SERVER: db
+    depends_on: [db]
+    ports: ['127.0.0.1:8081:80']
+    networks: [dvwa]
+  db:
+    image: ${MARIADB_IMAGE:-mariadb:10}
+    environment:
+      MYSQL_ROOT_PASSWORD: dvwa
+      MYSQL_DATABASE: dvwa
+      MYSQL_USER: dvwa
+      MYSQL_PASSWORD: 'p@ssw0rd'
+    networks: [dvwa]
+  webgoat:
+    image: ${WEBGOAT_IMAGE:-webgoat/webgoat:latest}
+    ports: ['127.0.0.1:8080:8080','127.0.0.1:9090:9090']
+    networks: [goat]
+networks:
+  juice: {}
+  dvwa: {}
+  goat: {}

@@ -1,0 +1,25 @@
+{
+  "target": "http://localhost:3000",
+  "signals": [
+    {
+      "candidate": "header_config",
+      "signal": "Response header warning"
+    },
+    {
+      "candidate": "search_input",
+      "signal": "Input handling warning"
+    }
+  ],
+  "checks": {
+    "header_config": {
+      "status": "completed",
+      "outcome": "positive",
+      "diagnostic_signal": "HTTP header configuration"
+    },
+    "search_input": {
+      "status": "completed",
+      "outcome": "positive",
+      "diagnostic_signal": "query construction"
+    }
+  }
+}

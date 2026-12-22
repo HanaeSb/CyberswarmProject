@@ -1,0 +1,16 @@
+{
+  "target": "http://localhost:8080/WebGoat",
+  "signals": [
+    {
+      "candidate": "dependency",
+      "signal": "Inventory flags a fictional outdated component"
+    }
+  ],
+  "checks": {
+    "dependency": {
+      "status": "completed",
+      "outcome": "positive",
+      "diagnostic_signal": "dependency version"
+    }
+  }
+}

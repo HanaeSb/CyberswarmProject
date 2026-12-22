@@ -1,0 +1,16 @@
+{
+  "target": "http://localhost:3000",
+  "signals": [
+    {
+      "candidate": "search_input",
+      "signal": "Search input appears unsafe"
+    }
+  ],
+  "checks": {
+    "search_input": {
+      "status": "completed",
+      "outcome": "positive",
+      "diagnostic_signal": "query construction"
+    }
+  }
+}

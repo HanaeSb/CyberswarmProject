@@ -1,0 +1,16 @@
+{
+  "target": "http://localhost:8081",
+  "signals": [
+    {
+      "candidate": "service_exposure",
+      "signal": "Unexpected service exposure observed"
+    }
+  ],
+  "checks": {
+    "service_exposure": {
+      "status": "completed",
+      "outcome": "positive",
+      "diagnostic_signal": "network configuration"
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "id": "09",
+  "type": "Several weaknesses",
+  "app": "juiceshop",
+  "expected_findings": [
+    "header_config",
+    "search_input"
+  ],
+  "expected_root_causes": [
+    "HTTP header configuration",
+    "query construction"
+  ]
+}

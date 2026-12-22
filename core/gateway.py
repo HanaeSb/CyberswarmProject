@@ -3,6 +3,8 @@ import json
 import re
 import subprocess
 import sys
+import uuid
+import tempfile
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -174,6 +176,8 @@ class ToolGateway:
         from MCPServer import MCPServer  # old/MCPServer.py
         self.server = MCPServer()
         self.old_tools = sys.modules["tools"]   # old/tools.py, for SQLMAP_PATH
+        self._sandbox_id = None
+        self._sandbox_name = SANDBOX_NAME + "-" + uuid.uuid4().hex[:10]
 
     async def call(self, tool: str, params: dict) -> dict:
         params = dict(params)
@@ -324,60 +328,66 @@ class ToolGateway:
     # ---------- Phase 7: Remediation on a throwaway copy ----------
 
     def sandbox_create(self) -> dict:
-        """Start a fresh copy of the lab app on port 3001 (an old copy is removed first)."""
+        """Start an owned, loopback-only disposable copy; never delete unrelated containers."""
         result = {"tool": "sandbox_create", "sandbox_url": SANDBOX_URL}
-        scope = self.server.tools.check_validation_scope(SANDBOX_URL)
+        scope = self.server.call_tool("validate_scope", {"url": SANDBOX_URL})
         if not scope.get("is_allowed"):
-            return {**result, "status": "refused", **scope,
-                    "error": f"add {SANDBOX_URL} and port {SANDBOX_PORT} to old/scope.json"}
-        code, image = _docker("inspect", "-f", "{{.Config.Image}}", LAB_CONTAINER)
-        if code:
-            return {**result, "status": "failed", "error": f"lab container not found: {image}"}
-        _docker("rm", "-f", SANDBOX_NAME)
-        print(f"[Gateway] sandbox_create: starting a copy of {image} on port {SANDBOX_PORT}")
-        code, out = _docker("run", "-d", "--name", SANDBOX_NAME,
-                            "-p", f"{SANDBOX_PORT}:3000", image)
+            return {**result, "status": "refused", "error": "sandbox is outside allowed scope"}
+        if self._sandbox_id:
+            return {**result, "status": "refused", "error": "an owned copy already exists"}
+        code, image = _docker("inspect", "-f", "{{.Image}}", LAB_CONTAINER)
+        if code or not image.startswith("sha256:"):
+            return {**result, "status": "failed", "error": "configured Juice Shop container/image unavailable"}
+        code, out = _docker("run", "-d", "--name", self._sandbox_name,
+                            "--label", "cyberswarm.disposable=true",
+                            "-p", f"127.0.0.1:{SANDBOX_PORT}:3000", image)
         if code:
             return {**result, "status": "failed", "error": out[-300:]}
+        self._sandbox_id = out.splitlines()[-1].strip()
+        if not re.fullmatch(r"[0-9a-f]{12,64}", self._sandbox_id):
+            self._sandbox_id = None
+            return {**result, "status": "failed", "error": "could not establish ownership"}
         up = _wait_until_up(SANDBOX_URL)
-        result.update(status="completed" if up else "failed", image=image)
+        result.update(status="completed" if up else "failed", image=image, sandbox_id=self._sandbox_id)
         if not up:
-            result["error"] = "the copy did not start within 120s"
+            result["error"] = "copy did not start"
         self.server.tools._log_evidence("sandbox_create", result)
         return result
 
     def sandbox_apply(self, fix: str) -> dict:
-        """Patch the search route INSIDE THE COPY with one allowed fix, then restart it.
-        The image is distroless (no shell inside), so we copy the file out, edit it
-        here, copy it back in and restart the container."""
-        import tempfile
+        """Apply a catalogued defensive patch only to the owned disposable copy."""
         result = {"tool": "sandbox_apply", "fix": fix, "sandbox_url": SANDBOX_URL}
-        if fix not in FIXES:
-            return {**result, "status": "refused",
-                    "error": f"unknown fix; allowed: {list(FIXES)}"}
-        local = Path(tempfile.gettempdir()) / "cyberswarm_search.js"
-        code, out = _docker("cp", f"{SANDBOX_NAME}:{SEARCH_JS}", str(local))
-        if code:
-            return {**result, "status": "failed", "error": "cannot read the search code: " + out}
-        source = local.read_text(encoding="utf-8")
-        if VULN_SEARCH_SQL not in source:
-            line = next((l.strip() for l in source.splitlines() if "FROM Products" in l), "")
-            return {**result, "status": "failed",
-                    "error": "the vulnerable query was not found in this Juice Shop version",
-                    "found_instead": line[:300]}
-        local.write_text(source.replace(VULN_SEARCH_SQL, FIXES[fix]), encoding="utf-8")
-        code, out = _docker("cp", str(local), f"{SANDBOX_NAME}:{SEARCH_JS}")
-        if code:
-            return {**result, "status": "failed", "error": "cannot write the fix: " + out}
-        print(f"[Gateway] sandbox_apply: '{fix}' written into the copy, restarting it")
-        _docker("restart", SANDBOX_NAME)
-        up = _wait_until_up(SANDBOX_URL)
-        result.update(status="completed" if up else "failed",
-                      changed_from=VULN_SEARCH_SQL, changed_to=FIXES[fix])
+        if fix not in FIXES or not self._sandbox_id:
+            return {**result, "status": "refused", "error": "unknown fix or no owned sandbox"}
+        with tempfile.TemporaryDirectory(prefix="cyberswarm-") as temp:
+            local = Path(temp) / "search.js"
+            code, out = _docker("cp", f"{self._sandbox_id}:{SEARCH_JS}", str(local))
+            if code:
+                return {**result, "status": "failed", "error": "cannot read copy source"}
+            source = local.read_text(encoding="utf-8")
+            if source.count(VULN_SEARCH_SQL) != 1:
+                return {**result, "status": "failed", "error": "expected source pattern not unique or absent; no patch applied"}
+            local.write_text(source.replace(VULN_SEARCH_SQL, FIXES[fix], 1), encoding="utf-8")
+            code, out = _docker("cp", str(local), f"{self._sandbox_id}:{SEARCH_JS}")
+            if code:
+                return {**result, "status": "failed", "error": "cannot write copy source"}
+        code, out = _docker("restart", self._sandbox_id)
+        up = code == 0 and _wait_until_up(SANDBOX_URL)
+        result.update(status="completed" if up else "failed")
         if not up:
-            result["error"] = "the copy did not restart after the fix"
+            result["error"] = "copy restart failed"
         self.server.tools._log_evidence("sandbox_apply", result)
         return result
+
+    async def cleanup_sandbox(self):
+        """Remove only the container created by this gateway instance."""
+        if not self._sandbox_id:
+            return {"status": "not needed"}
+        code, output = await asyncio.to_thread(_docker, "rm", "-f", self._sandbox_id)
+        if code:
+            return {"status": "failed", "error": output[-300:]}
+        self._sandbox_id = None
+        return {"status": "completed"}
 
     def health_check(self, url: str) -> dict:
         """Does the app still do its job? Home page + a normal search for 'apple'."""

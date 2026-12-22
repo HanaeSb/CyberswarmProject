@@ -1,0 +1,11 @@
+{
+  "id": "04",
+  "type": "Exposed service",
+  "app": "dvwa",
+  "expected_findings": [
+    "service_exposure"
+  ],
+  "expected_root_causes": [
+    "network configuration"
+  ]
+}

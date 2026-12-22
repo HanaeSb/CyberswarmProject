@@ -1,0 +1,25 @@
+{
+  "target": "http://localhost:8081",
+  "signals": [
+    {
+      "candidate": "web_failure",
+      "signal": "HTTP 503 suggests application failure"
+    },
+    {
+      "candidate": "database_failure",
+      "signal": "Database readiness probe fails"
+    }
+  ],
+  "checks": {
+    "web_failure": {
+      "status": "completed",
+      "outcome": "negative",
+      "diagnostic_signal": null
+    },
+    "database_failure": {
+      "status": "completed",
+      "outcome": "positive",
+      "diagnostic_signal": "database availability"
+    }
+  }
+}

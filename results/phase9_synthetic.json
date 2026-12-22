@@ -1,0 +1,198 @@
+{
+  "mode": "synthetic",
+  "cases": {
+    "good": {
+      "fix": {
+        "finding_id": "78ccb480",
+        "claim": "SQL injection on /rest/products/search (parameter q)",
+        "fix": "parameterize_search",
+        "fix_text": "Rewrite the search query as a parameterized query: the user's text is sent to the database as a value, so it can never change the SQL.",
+        "why": "Fixture choice",
+        "target": "http://localhost:3000",
+        "approved_by": "approval",
+        "status": "fixed",
+        "sandbox_url": "http://localhost:3001",
+        "app_ok": true,
+        "health": [],
+        "retest_finding_id": "a7dfef00",
+        "retest_evidence_refs": [
+          "obs-a35434"
+        ],
+        "retest": "rejected",
+        "retest_reason": "Validator could not reproduce it: Synthetic re-test",
+        "cleanup": {
+          "status": "completed"
+        }
+      },
+      "original_unchanged": true,
+      "copy_removed": true,
+      "tool_calls": [
+        "sandbox_create",
+        "sandbox_apply",
+        "health_check",
+        "sqlmap_endpoint"
+      ]
+    },
+    "regression": {
+      "fix": {
+        "finding_id": "3c3e5aa3",
+        "claim": "SQL injection on /rest/products/search (parameter q)",
+        "fix": "disable_search",
+        "fix_text": "Turn the search query off (it always returns nothing).",
+        "why": "Fixture choice",
+        "target": "http://localhost:3000",
+        "approved_by": "approval",
+        "status": "failed: the fix breaks the app",
+        "sandbox_url": "http://localhost:3001",
+        "app_ok": false,
+        "health": [],
+        "retest_finding_id": "a5fc9401",
+        "retest_evidence_refs": [
+          "obs-95fb6e"
+        ],
+        "retest": "rejected",
+        "retest_reason": "Validator could not reproduce it: Synthetic re-test",
+        "cleanup": {
+          "status": "completed"
+        }
+      },
+      "original_unchanged": true,
+      "copy_removed": true,
+      "tool_calls": [
+        "sandbox_create",
+        "sandbox_apply",
+        "health_check",
+        "sqlmap_endpoint"
+      ]
+    },
+    "denied": {
+      "fix": {
+        "finding_id": "ee5d20aa",
+        "claim": "SQL injection on /rest/products/search (parameter q)",
+        "fix": "parameterize_search",
+        "fix_text": "Rewrite the search query as a parameterized query: the user's text is sent to the database as a value, so it can never change the SQL.",
+        "why": "Fixture choice",
+        "target": "http://localhost:3000",
+        "approved_by": null,
+        "status": "not applied: no approval",
+        "cleanup": {
+          "status": "completed"
+        }
+      },
+      "original_unchanged": true,
+      "copy_removed": true,
+      "tool_calls": []
+    },
+    "ineffective": {
+      "fix": {
+        "finding_id": "50bc1292",
+        "claim": "SQL injection on /rest/products/search (parameter q)",
+        "fix": "parameterize_search",
+        "fix_text": "Rewrite the search query as a parameterized query: the user's text is sent to the database as a value, so it can never change the SQL.",
+        "why": "Fixture choice",
+        "target": "http://localhost:3000",
+        "approved_by": "approval",
+        "status": "failed: still vulnerable",
+        "sandbox_url": "http://localhost:3001",
+        "app_ok": true,
+        "health": [],
+        "retest_finding_id": "bf625b2e",
+        "retest_evidence_refs": [
+          "obs-108a87"
+        ],
+        "retest": "confirmed",
+        "retest_reason": "Independently reproduced: Synthetic re-test",
+        "cleanup": {
+          "status": "completed"
+        }
+      },
+      "original_unchanged": true,
+      "copy_removed": true,
+      "tool_calls": [
+        "sandbox_create",
+        "sandbox_apply",
+        "health_check",
+        "sqlmap_endpoint"
+      ]
+    },
+    "timeout": {
+      "fix": {
+        "finding_id": "4154a684",
+        "claim": "SQL injection on /rest/products/search (parameter q)",
+        "fix": "parameterize_search",
+        "fix_text": "Rewrite the search query as a parameterized query: the user's text is sent to the database as a value, so it can never change the SQL.",
+        "why": "Fixture choice",
+        "target": "http://localhost:3000",
+        "approved_by": "approval",
+        "status": "unverified: the re-test was inconclusive",
+        "sandbox_url": "http://localhost:3001",
+        "app_ok": true,
+        "health": [],
+        "retest_finding_id": "0fbd0b82",
+        "retest_evidence_refs": [],
+        "retest": "uncertain",
+        "retest_reason": "No conclusive independent re-test evidence for the sandbox endpoint.",
+        "cleanup": {
+          "status": "completed"
+        }
+      },
+      "original_unchanged": true,
+      "copy_removed": true,
+      "tool_calls": [
+        "sandbox_create",
+        "sandbox_apply",
+        "health_check",
+        "sqlmap_endpoint"
+      ]
+    },
+    "health_error": {
+      "fix": {
+        "finding_id": "1e15d1df",
+        "claim": "SQL injection on /rest/products/search (parameter q)",
+        "fix": "parameterize_search",
+        "fix_text": "Rewrite the search query as a parameterized query: the user's text is sent to the database as a value, so it can never change the SQL.",
+        "why": "Fixture choice",
+        "target": "http://localhost:3000",
+        "approved_by": "approval",
+        "status": "unverified: health check inconclusive",
+        "sandbox_url": "http://localhost:3001",
+        "app_ok": null,
+        "health": [],
+        "retest_finding_id": "bfa5764b",
+        "retest_evidence_refs": [
+          "obs-10a459"
+        ],
+        "retest": "rejected",
+        "retest_reason": "Validator could not reproduce it: Synthetic re-test",
+        "cleanup": {
+          "status": "completed"
+        }
+      },
+      "original_unchanged": true,
+      "copy_removed": true,
+      "tool_calls": [
+        "sandbox_create",
+        "sandbox_apply",
+        "health_check",
+        "sqlmap_endpoint"
+      ]
+    },
+    "wrong_target": {
+      "fix": {
+        "finding_id": "5e5f09db",
+        "claim": "SQL injection on /rest/products/search (parameter q)",
+        "fix": "parameterize_search",
+        "fix_text": "Rewrite the search query as a parameterized query: the user's text is sent to the database as a value, so it can never change the SQL.",
+        "why": "Fixture choice",
+        "target": "http://localhost:8081",
+        "status": "manual fix proposed: unsupported target",
+        "cleanup": {
+          "status": "completed"
+        }
+      },
+      "original_unchanged": true,
+      "copy_removed": true,
+      "tool_calls": []
+    }
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "id": "08",
+  "type": "False positive",
+  "app": "juiceshop",
+  "expected_findings": [],
+  "expected_root_causes": []
+}
