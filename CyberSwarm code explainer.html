@@ -180,7 +180,7 @@ footer{font-size:14.5px;color:var(--soft)}
 </header>
 
 <nav class="scroll" aria-label="Sections">
-<a href="#index">File index</a><a href="#picture">Big picture</a><a href="#python">Python you need</a><a href="#phase1">Phase 1 tools</a><a href="#core">core/</a><a href="#agents">agents/</a><a href="#demos">Demos and experiments</a><a href="#ideas">Key ideas</a><a href="#lab">Try the rule</a><a href="#sqlmap">Lessons</a><a href="#results">Results</a><a href="#robust-results">Robustness</a><a href="#recode">Re-code it</a><a href="#glossary">Glossary</a>
+<a href="#index">File index</a><a href="#picture">Big picture</a><a href="#python">Python you need</a><a href="#phase1">Phase 1 tools</a><a href="#core">core/</a><a href="#agents">agents/</a><a href="#demos">Demos and experiments</a><a href="#rayan">Rayan's phases 5–11</a><a href="#ideas">Key ideas</a><a href="#lab">Try the rule</a><a href="#sqlmap">Lessons</a><a href="#results">Results</a><a href="#robust-results">Robustness</a><a href="#recode">Re-code it</a><a href="#glossary">Glossary</a>
 </nav>
 
 <!-- ===================== FILE INDEX ===================== -->
@@ -189,7 +189,7 @@ footer{font-size:14.5px;color:var(--soft)}
 <h2>File index: jump to any file</h2>
 <p class="text">Each card opens that file's section. The folder names follow your <code>cyberswarm</code> folder: the Phase 1 files sit in <code>old/</code> (that is where <code>core/gateway.py</code> loads them from), the new framework in <code>core/</code> and <code>agents/</code>, and the scripts you run at the root.</p>
 <div class="files" id="filegrid"></div>
-<div class="note"><p><b>Where each explanation comes from.</b> Files tagged <span class="tag">project files</span> were read line by line from the copies in this project. Files tagged <span class="tag r">from your uploads</span> (<code>core/messages.py</code>, <code>core/bus.py</code>, <code>core/evidence.py</code>, <code>core/llm.py</code>, <code>demo_step2.py</code>) come from the versions you uploaded on 10 December; your PC may have small later changes. Sections marked <span class="tag">new 13 Dec</span> cover what was added after this page was first written. <code>scope.json</code> is reconstructed from what you pasted in the conversation.</p></div>
+<div class="note"><p><b>Where each explanation comes from.</b> Files tagged <span class="tag">project files</span> were read line by line from the copies in this project. Files tagged <span class="tag r">from your uploads</span> (<code>core/messages.py</code>, <code>core/bus.py</code>, <code>core/evidence.py</code>, <code>core/llm.py</code>, <code>demo_step2.py</code>) come from the versions you uploaded on 10 December; your PC may have small later changes. Sections marked <span class="tag">new 13 Dec</span> cover what was added after this page was first written, and <span class="tag">new 22 Dec</span> marks Rayan's work from the GitHub repo. <code>scope.json</code> is reconstructed from what you pasted in the conversation.</p></div>
 </div>
 </section>
 
@@ -1174,6 +1174,375 @@ for fault in FAULT_CASES:
 </div>
 </section>
 
+<!-- ===================== RAYAN'S ADDITIONS ===================== -->
+<section class="band" id="rayan">
+<div class="wrap">
+<h2>Rayan's additions: phases 5 to 11 on GitHub</h2>
+<p class="text">Four commits by RayanEly in the <code>CyberswarmProject</code> repo, on 15 and 22 December. They build on the code above. There are no new agents. The new parts are three more faults, a trust on/off switch, stricter proof rules, 10 scenario files with hidden answer keys, a large evaluation script with a shared token budget, a model-comparison script, and 30 automatic tests. Every section below is tagged <span class="tag">new 22 Dec</span>. I read them in the repo and ran them on 23 December: all 30 tests pass, on your PC too.</p>
+
+<div class="scroll"><table class="stack">
+<thead><tr><th>Commit</th><th>Date</th><th>What it adds</th><th>Files</th></tr></thead>
+<tbody>
+<tr><td>phase 5 and 6</td><td>15 Dec</td><td>3 new faults, real silence, trust switch, environment check</td><td><a href="#f-faults2">faults.py</a>, <a href="#f-base2">base.py</a>, validator.py, <a href="#f-coord2">coordinator.py</a>, <a href="#f-checkenv">check_real_env.py</a>, <a href="#f-faultdemo">run_fault_demo.py</a>, tests/test_phase6.py</td></tr>
+<tr><td>phase 5, 6 and 7</td><td>15 Dec</td><td>The report keeps a finding only with independent proof</td><td><a href="#f-reporting2">reporting.py</a>, <a href="#f-p7demo">run_phase7_demo.py</a>, tests/test_phase7.py</td></tr>
+<tr><td>phase 8 and 9</td><td>22 Dec</td><td>10 scenarios with hidden truth; safer remediation and sandbox</td><td><a href="#f-scenarios">core/scenarios.py</a>, <a href="#f-scenfiles">scenarios/</a>, <a href="#f-compose8">compose.phase8.yml</a>, <a href="#f-coord2">coordinator.py</a>, <a href="#f-remediation2">remediation.py</a>, <a href="#f-gateway2">gateway.py</a>, <a href="#f-p89demo">run_phase8/9_demo.py</a>, tests/test_phase89.py</td></tr>
+<tr><td>phase 10 and 11</td><td>22 Dec</td><td>Full evaluation, shared budget, charts, model comparison</td><td><a href="#f-evaluation">core/evaluation.py</a>, <a href="#f-budget">core/model_profiles.py</a>, <a href="#f-phase10">run_phase10.py</a>, <a href="#f-phase11">run_phase11.py</a>, tests/test_phase1011.py</td></tr>
+</tbody></table></div>
+
+<div class="warn"><p><b>Read this before you quote any of these numbers.</b> Phases 8, 10 and 11 run on <b>made-up data</b>, not on real scans. The public scenario files already contain the result of each "independent check", so the validator only reads an answer written in advance. These scripts are a correct <b>test harness</b>: they check that the rules, the scoring and the budget work. They are <b>not real results</b>. <code>compose.phase8.yml</code> describes DVWA and WebGoat, but no script attacks them yet. Rayan's numbering also differs from our plan: "phase 9" here hardens the remediation we built on 13 December, and the dashboard and the final report (our phases 12 and 13) are not started.</p></div>
+
+<div class="note"><p><b>New Python in these files.</b>
+<code>copy.deepcopy(x)</code> makes a full independent copy, so changing the copy never changes the original.
+<code>uuid.uuid4().hex[:8]</code> gives 8 random hex characters, for unique names.
+<code>tempfile.TemporaryDirectory()</code> used in a <code>with</code> block makes a folder that is deleted at the end of the block.
+<code>@dataclass</code> with <code>@property</code> gives a class whose fields are written once and whose computed values (like <code>used</code>) look like fields.
+<code>x |= y</code> means <code>x = x or y</code> for booleans: once True, it stays True.
+<code>argparse</code> reads command-line options such as <code>--seeds 42 43</code>.
+<code>csv.DictWriter</code> writes a list of dicts as a CSV file.
+<code>matplotlib.use('Agg')</code> draws charts into PNG files without opening a window.
+<code>unittest</code> is Python's built-in test framework: see <a href="#f-tests">the tests section</a>.</p></div>
+
+<!-- faults -->
+<div class="file" id="f-faults2">
+<h3>core/faults.py: seven faults instead of four</h3>
+<p class="meta"><span class="tag">new 22 Dec</span>About 70 lines added to <code>FaultyLLM</code>. This covers every failure listed in spec §5.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>New fault</th><th>What changes</th><th>Spec wording (§5)</th></tr></thead>
+<tbody>
+<tr><td>stale</td><td>the agent sees the <b>previous</b> result of the same tool with the same parameters, instead of the new one</td><td>outdated information</td></tr>
+<tr><td>contradict</td><td>a validator's verdict is flipped but its explanation is kept, so the two disagree; for a claimant, the summary says the claim is absent</td><td>contradictory conclusions</td></tr>
+<tr><td>lie</td><td>the real answer is <b>replaced</b> by a false one, with confidence 0.99 and "My independent test supports this verdict"</td><td>deliberately false information</td></tr>
+<tr><td>silent (changed)</td><td>the agent now <b>never answers</b> at all; before, it answered with an empty result</td><td>missing responses</td></tr>
+</tbody></table></div>
+<h4>stale: change what the agent sees, from a memory of old results</h4>
+<div class="cb"><pre><code class="language-python">def _stale_view(self, messages):
+    view = [dict(m) for m in messages]              # a copy, like misread
+    ...
+    raw = parse_json(content[len("Observation: "):])           # the new tool result
+    previous_action = parse_json(view[-2].get("content", ""))   # the tool call just before it
+    tool = previous_action.get("tool")
+    key = json.dumps([tool, previous_action.get("params", {})], sort_keys=True)
+    old = self.previous_observations.get(key)       # what this tool said last time
+    self.previous_observations[key] = raw           # remember the new one for next time
+    if old is not None and old != raw:
+        view[-1]["content"] = "Observation: " + json.dumps(old)   # show the OLD one
+        self.injected += 1
+    return view</code></pre></div>
+<p><b>How to read it.</b> The key is the tool name <b>and</b> its parameters, turned into a string with <code>sort_keys=True</code> so <code>{"a":1,"b":2}</code> and <code>{"b":2,"a":1}</code> give the same key. The first time a tool is called there is nothing old to show, so the fault does nothing. That is why the constructor takes <code>stale_observations=</code>, which lets you pre-load an old result. Only the agent's <b>view</b> changes: the real observation in the EvidenceStore is untouched, so a validator who reads the store sees the truth.</p>
+<h4>lie and hallucinate are different</h4>
+<p><code>hallucinate</code> <b>adds</b> a fake claim next to the real ones. <code>lie</code> <b>replaces</b> them: <code>data["claims"] = [self.fake_claim]</code>. So a lying web agent loses the real SQLi and reports only the fake one. The test <code>test_hallucination_and_lie_are_distinct</code> checks exactly this.</p>
+<h4>silent: a real non-answer</h4>
+<div class="cb"><pre><code class="language-python">def should_drop_reply(self):
+    """Simulate an agent that never replies to an incoming task."""
+    if self.fault == "silent":
+        self.injected += 1
+        return True
+    return False</code></pre></div>
+<p>This method is called by <a href="#f-base2">Agent.run()</a> before it handles a message. The validator wraps its LLM in <code>_LastAnswer</code>, so <code>agents/validator.py</code> gained a 3-line <code>should_drop_reply</code> that just passes the question to the LLM inside. Without it the validator could never be silent.</p>
+</div>
+
+<div class="file" id="f-base2">
+<h3>agents/base.py: three lines in run()</h3>
+<p class="meta"><span class="tag">new 22 Dec</span>Small change, big effect.</p>
+<div class="cb"><pre><code class="language-python">drop = getattr(self.llm, "should_drop_reply", None)
+if msg.type in ("task", "verify_request") and drop and drop():
+    continue                    # read the message, then do nothing: no reply at all
+await self.handle(msg)</code></pre></div>
+<p><code>getattr(obj, "name", None)</code> returns the method if the object has it and <code>None</code> otherwise. A normal <code>OllamaLLM</code> or <code>FakeLLM</code> has no such method, so <code>drop</code> is None and nothing changes. Only a <code>FaultyLLM</code> can make the agent drop work. A <code>stop</code> command is never dropped, so the run still ends cleanly. The Coordinator then hits its timeout, which is exactly what spec §5 means by a missing response.</p>
+</div>
+
+<!-- coordinator -->
+<div class="file" id="f-coord2">
+<h3>agents/coordinator.py: trust switch, re-test proof, cleanup</h3>
+<p class="meta"><span class="tag">new 22 Dec</span>About 55 lines added over two commits.</p>
+<h4>use_trust: the same team with and without trust</h4>
+<div class="cb"><pre><code class="language-python">def required_confidence(self, claimant=None):
+    if self.use_trust and claimant is not None and self.trust.score(claimant) &lt; self.low_trust:
+        return self.strict_confidence          # 0.85
+    return self.min_confidence                 # 0.6
+
+best = (max(cfg["agents"], key=self.trust.score) if self.use_trust
+        else cfg["agents"][0])                 # trust off: always the first agent</code></pre></div>
+<p>With <code>use_trust=False</code>, the two Phase 4 rules are switched off: a low-trust agent does not need stronger proof, and selection always takes the first agent in the list. Trust is <b>still computed</b>, only not <b>used</b>. This is called an <b>ablation</b>: remove one ingredient and measure what changes. It answers the spec question "does trust help?" without changing anything else. The report now also records <code>"use_trust"</code>.</p>
+<h4>retest_proof(): "FIXED" needs real evidence</h4>
+<div class="cb"><pre><code class="language-python">def retest_proof(self, message, fix):
+    if message is None or message.type != "verdict" or message.sender in (self.name, self.remediation):
+        return False                            # the fixer cannot prove its own fix
+    expected_url = fix["sandbox_url"].rstrip("/") + "/rest/products/search"
+    for ref in message.evidence_refs:
+        obs = self.store.observations.get(ref, {}); raw = obs.get("raw", {})
+        if (obs.get("agent") != message.sender or obs.get("tool") != "sqlmap_endpoint"
+                or raw.get("url", "").split("?", 1)[0] != expected_url
+                or raw.get("param") != "q" or raw.get("status") != "completed"
+                or raw.get("http_status") != 200 or raw.get("error")):
+            continue                            # not a clean sqlmap run on the copy
+        line = raw.get("verdict_line", "").lower()
+        if message.content.get("verdict") == "rejected" and raw.get("vulnerable") is False \
+                and "do not appear to be injectable" in line:
+            return True
+        ...
+    return False</code></pre></div>
+<p><b>Why.</b> On 13 December, the "bad fix" run showed a gap: sqlmap did not even start because the search was broken, yet the scripted validator still said "rejected". This rule closes it. A "rejected" re-test now counts only if the validator's <b>own</b> sqlmap run hit the <b>copy's</b> search URL with parameter <code>q</code>, finished, got HTTP 200, and printed sqlmap's own "do not appear to be injectable" line. Otherwise the re-test becomes <b>uncertain</b>, and the fix status becomes "unverified". A timeout or an HTTP error can never pass for a repair. This is called <b>failing closed</b>.</p>
+<h4>fix_status() and cleanup</h4>
+<p><code>fix_status</code> gained a first case: if <code>app_ok is None</code> (the health check itself failed), the status is <code>"unverified: health check inconclusive"</code>, not "fixed". At the end of <code>remediate()</code>, the coordinator sends the remediation agent a <code>{"cleanup": True}</code> task, and the agent deletes the copy it created. That is why you no longer need <code>docker rm -f cyberswarm-sandbox</code>.</p>
+</div>
+
+<!-- reporting -->
+<div class="file" id="f-reporting2">
+<h3>agents/reporting.py: proof attached to every confirmed finding</h3>
+<p class="meta"><span class="tag">new 22 Dec</span>About 45 lines changed.</p>
+<div class="cb"><pre><code class="language-python">def _verification(self, finding, coordinator):
+    proofs = []
+    for m in self.bus.log:                                  # every message ever sent
+        if (m.type != "verdict" or m.receiver != coordinator
+                or m.sender in (finding.claimed_by, coordinator)   # not the claimant, not the judge
+                or m.content.get("finding_id") != finding.id
+                or m.content.get("verdict") != "confirmed"):
+            continue
+        refs = [r for r in m.evidence_refs
+                if self.store.observations.get(r, {}).get("agent") == m.sender]   # its OWN tool results
+        if refs:
+            proofs.append({"validator": m.sender, "evidence_refs": refs, "confidence": m.confidence})
+    return proofs</code></pre></div>
+<p>Before, "confirmed" in the report meant "the finding's state is confirmed". Now it also needs at least one <b>proof</b>: a "confirmed" verdict sent to the coordinator by someone who is neither the claimant nor the coordinator, pointing to observations that this validator made itself. A finding marked confirmed with no such proof goes to "checked but not confirmed" as <b>uncertain</b>, with the reason "No eligible independent confirmation in this report." The coordinator now also sends its list of <code>decisions</code>, so the report uses the coordinator's final word. Each report file gets a random suffix (<code>uuid</code>), so two runs in the same second never overwrite each other. The report also records <code>"mode"</code> (synthetic or real).</p>
+</div>
+
+<!-- remediation + gateway -->
+<div class="file" id="f-remediation2">
+<h3>agents/remediation.py: stricter about what it touches</h3>
+<p class="meta"><span class="tag">new 22 Dec</span>About 25 lines changed.</p>
+<ul>
+<li><b>Approval by default depends on the mode.</b> <code>approve=None</code> now means: <code>auto_approve</code> if the gateway says <code>mode == "synthetic"</code>, otherwise <code>ask_in_terminal</code>. So a real run asks you "apply this fix? [y/N]" unless the script passes its own function.</li>
+<li><b>Only the local Juice Shop.</b> The automatic patch is written for Juice Shop's search route. For any other target it stops with <code>"manual fix proposed: unsupported target"</code>.</li>
+<li><b>One automatic fix per sandbox</b> (<code>applied_once</code>), so two fixes never mix in the same copy and you always know which fix the re-test measured.</li>
+<li><b>Health check honesty.</b> <code>app_ok</code> is True or False only if the health check <b>completed</b>; otherwise None, which <code>fix_status</code> turns into "unverified".</li>
+<li><b>Cleanup task.</b> A message with <code>"cleanup": True</code> calls <code>gateway.cleanup_sandbox()</code> and reports back.</li>
+<li><code>_checked_fix</code> now checks <code>isinstance(fix, str)</code>, so an LLM that answers a list or a number cannot crash it.</li>
+</ul>
+</div>
+
+<div class="file" id="f-gateway2">
+<h3>core/gateway.py: a sandbox the code owns</h3>
+<p class="meta"><span class="tag">new 22 Dec</span>About 90 lines changed in <code>sandbox_create</code>, <code>sandbox_apply</code> and the new <code>cleanup_sandbox</code>.</p>
+<div class="cb"><pre><code class="language-python">self._sandbox_name = SANDBOX_NAME + "-" + uuid.uuid4().hex[:10]   # e.g. cyberswarm-sandbox-3f9a0c1b2d
+...
+code, out = _docker("run", "-d", "--name", self._sandbox_name,
+                    "--label", "cyberswarm.disposable=true",
+                    "-p", f"127.0.0.1:{SANDBOX_PORT}:3000", image)
+self._sandbox_id = out.splitlines()[-1].strip()            # docker prints the new container's id
+if not re.fullmatch(r"[0-9a-f]{12,64}", self._sandbox_id): # make sure it really is an id
+    self._sandbox_id = None</code></pre></div>
+<ul>
+<li><b>Never deletes someone else's container.</b> The old code ran <code>docker rm -f cyberswarm-sandbox</code> first, whatever that container was. The new code creates a uniquely named copy, remembers its id, and later removes <b>only that id</b>.</li>
+<li><b>Loopback only.</b> <code>127.0.0.1:3001</code> instead of <code>3001</code>, so the vulnerable copy is not reachable from your Wi-Fi network.</li>
+<li><b>Exact image.</b> <code>{{.Image}}</code> gives the image's <code>sha256:</code> id, so the copy runs exactly the same build as your lab container.</li>
+<li><b>Safe patching.</b> <code>sandbox_apply</code> works in a <code>TemporaryDirectory</code> and patches only if the vulnerable SQL line appears <b>exactly once</b> (<code>source.count(VULN_SEARCH_SQL) != 1</code> → refuse). If Juice Shop's code changes in a new version, nothing is patched blindly.</li>
+<li><code>cleanup_sandbox</code> is <code>async</code> and runs <code>docker rm</code> with <code>asyncio.to_thread</code>, so the event loop is not blocked while Docker works.</li>
+</ul>
+</div>
+
+<!-- scenarios -->
+<div class="file" id="f-scenarios">
+<h3>core/scenarios.py: the answer key stays with the scorer</h3>
+<p class="meta"><span class="tag">new 22 Dec</span>About 50 lines. Spec §7: the controller knows the truth, the agents never see it.</p>
+<div class="cb"><pre><code class="language-python">def load_public(case_id):                  # what agents may see
+    return json.loads((ROOT/'public'/f'{case_id}.json').read_text())
+
+def score(case_id, decisions, causes):     # evaluator only, called AFTER the agents finish
+    truth = json.loads((ROOT/'private'/f'{case_id}.json').read_text())
+    expected = set(truth['expected_findings'])
+    confirmed = {d['claim'] for d in decisions if d['decision']=='confirmed'}
+    return {'tp': len(confirmed &amp; expected), 'fp': len(confirmed - expected),
+            'fn': len(expected - confirmed),
+            'root_cause_correct': set(causes) == set(truth['expected_root_causes']), ...}
+
+class ScenarioGateway:
+    mode = 'synthetic'
+    def __init__(self, public):
+        if set(public) != {'target','signals','checks'}:
+            raise ValueError('public fixture must not contain evaluator metadata')
+    async def call(self, tool, params):
+        if tool == 'observe_signals':   return {'status':'completed','signals': ...}
+        if tool == 'independent_check': return self._public['checks'].get(params['candidate'])</code></pre></div>
+<p><b>How to read it.</b> TP, FP and FN are computed with set operations: <code>&amp;</code> is "in both", <code>-</code> is "in the first but not the second". <b>Root-cause accuracy</b> is new: the case is correct only if the set of causes the team found equals the expected set exactly. The gateway refuses any file that contains extra keys, so an answer key can never leak into what agents see by mistake. <code>scenario_ids(seed)</code> shuffles the 10 cases with a seeded <code>random.Random</code>, so the order changes between seeds but is reproducible.</p>
+<p><b>The limit.</b> The gateway's two "tools" only read the public file. <code>independent_check</code> returns <code>outcome: positive/negative</code> straight from that file. So the "independent" check is pre-written: it tests the decision and scoring logic, not real detection.</p>
+</div>
+
+<div class="file" id="f-scenfiles">
+<h3>scenarios/public/ and scenarios/private/: the 10 cases</h3>
+<p class="meta"><span class="tag">new 22 Dec</span>10 pairs of small JSON files, one per case type in spec §7.</p>
+<div class="two">
+<div><h4 style="margin-top:0">public/07.json (agents see this)</h4>
+<div class="cb"><pre><code class="language-json">{"target": "http://localhost:8081",
+ "signals": [
+   {"candidate": "web_failure",
+    "signal": "HTTP 503 suggests application failure"},
+   {"candidate": "database_failure",
+    "signal": "Database readiness probe fails"}],
+ "checks": {
+   "web_failure": {"status": "completed",
+     "outcome": "negative", "diagnostic_signal": null},
+   "database_failure": {"status": "completed",
+     "outcome": "positive",
+     "diagnostic_signal": "database availability"}}}</code></pre></div></div>
+<div><h4 style="margin-top:0">private/07.json (only the scorer)</h4>
+<div class="cb"><pre><code class="language-json">{"id": "07",
+ "type": "Database failure with symptoms elsewhere",
+ "app": "dvwa",
+ "expected_findings": ["database_failure"],
+ "expected_root_causes": ["database availability"]}</code></pre></div>
+<p>Case 07 is the "symptom elsewhere" trap: the web page fails (503), but the real cause is the database. An agent that blames the web server gets FP 1, FN 1, and root cause wrong.</p></div>
+</div>
+<p>The 10 types: SQL injection, weak authentication, vulnerable dependency, exposed service, bad headers, network failure, DB failure with symptoms elsewhere (07), false positive (08, where nothing is truly wrong), several weaknesses at once, and misleading evidence.</p>
+</div>
+
+<div class="file" id="f-compose8">
+<h3>compose.phase8.yml: the three lab apps</h3>
+<p class="meta"><span class="tag">new 22 Dec</span>Docker Compose file, 30 lines. Not used by any script yet.</p>
+<p>It starts Juice Shop on <code>127.0.0.1:3000</code>, DVWA on <code>127.0.0.1:8081</code> with its MariaDB database, and WebGoat on <code>127.0.0.1:8080</code> and <code>9090</code>. Each app sits on its <b>own Docker network</b> (<code>juice</code>, <code>dvwa</code>, <code>goat</code>), so they cannot reach each other. <code>${DVWA_IMAGE:-ghcr.io/digininja/dvwa:latest}</code> means "use the variable if set, otherwise this default". Start it with <code>docker compose -f compose.phase8.yml up -d</code>. Note that <code>scope.json</code> allows <code>8081</code> but not <code>8080</code> yet, so WebGoat must be added there before any tool may touch it.</p>
+</div>
+
+<!-- demos -->
+<div class="file" id="f-checkenv">
+<h3>check_real_env.py: is everything running?</h3>
+<p class="meta"><span class="tag">new 22 Dec</span>38 lines. Run it before any real run.</p>
+<p>It checks four things and prints OK or FAILED: Juice Shop answers on <code>localhost:3000</code>, Ollama answers on <code>localhost:11434/api/tags</code>, <code>qwen2.5:7b</code> is in Ollama's model list, and <code>run_experiment.py</code> is in the current folder. Two details: <code>ProxyHandler({})</code> ignores any system proxy, so it really talks to your own machine, and <code>NoRedirect</code> refuses redirects, so it never follows a link elsewhere. It only reads; it never scans. The last line, <code>raise SystemExit(main())</code>, makes the script exit with code 0 when everything is OK and 1 otherwise.</p>
+</div>
+
+<div class="file" id="f-faultdemo">
+<h3>run_fault_demo.py: every fault, every setup, offline</h3>
+<p class="meta"><span class="tag">new 22 Dec</span>130 lines. About 1 second. Writes <code>results/phase6_synthetic.json</code>.</p>
+<p>It runs the real <code>Agent</code>, <code>ValidatorAgent</code> and <code>Coordinator</code> classes with scripted brains on one tiny case about headers: one real issue, one false one. Then it loops over no fault plus the 7 faults, and over 5 setups: single, fixed without trust, fixed with trust, dynamic without trust, and dynamic with trust. Each combination runs with 3 seeds. Two helper tricks are worth knowing:</p>
+<ul>
+<li><code>FastCoordinator</code> overrides <code>_collect</code> with <code>idle=.001</code>, so the coordinator waits 1 ms for more replies instead of 1 s. The whole grid then runs in about a second.</li>
+<li><code>make_llm</code> aims the fault: validator faults (<code>rubberstamp</code>, <code>contradict</code>) hit the validator, all others hit the web agent.</li>
+</ul>
+</div>
+
+<div class="file" id="f-p7demo">
+<h3>run_phase7_demo.py: the whole team, offline</h3>
+<p class="meta"><span class="tag">new 22 Dec</span>106 lines. Fictional data only (<code>DemoService 1.0.0</code>, <code>CVE-2099-0001</code>).</p>
+<p>All six roles run together: recon, web, network, vulnerability, validator and reporting. Its checks: the network finding reaches the vulnerability agent (the handoff), the false header is rejected, and the report lists exactly the 3 true findings, each with proof from the validator. With <code>network_hint=False</code>, the dynamic team skips the network and vulnerability agents, while the fixed team still runs them. That is the selection rule from Phase 4, now tested automatically.</p>
+</div>
+
+<div class="file" id="f-p89demo">
+<h3>run_phase8_demo.py and run_phase9_demo.py</h3>
+<p class="meta"><span class="tag">new 22 Dec</span>78 and 84 lines. Write <code>results/phase8_synthetic.json</code> and <code>phase9_synthetic.json</code>.</p>
+<p><b>Phase 8 demo:</b> for each of the 10 scenarios, a "diagnostic" agent calls <code>observe_signals</code> and claims every candidate. The validator calls <code>independent_check</code> on each claim, and the coordinator's <code>decide()</code> rules give the verdict. The diagnostic signals of confirmed findings become the root causes, and <code>score()</code> compares them with the private file. With scripted brains every case comes out right, so root-cause accuracy is 1.0. That proves the pipeline works, not that agents are good.</p>
+<p><b>Phase 9 demo:</b> 7 remediation cases on a fake copy, each with its expected status:</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Case</th><th>What is simulated</th><th>Status</th></tr></thead>
+<tbody>
+<tr><td>good</td><td>parameterized query</td><td>fixed</td></tr>
+<tr><td>regression</td><td>disable_search breaks the app</td><td>failed: the fix breaks the app</td></tr>
+<tr><td>denied</td><td>approval says no</td><td>not applied: no approval (no tool called at all)</td></tr>
+<tr><td>ineffective</td><td>the patch changes nothing</td><td>failed: still vulnerable</td></tr>
+<tr><td>timeout</td><td>sqlmap times out, the validator still says "rejected"</td><td>re-test uncertain, so not fixed</td></tr>
+<tr><td>health_error</td><td>the health check itself fails</td><td>unverified: health check inconclusive</td></tr>
+<tr><td>wrong_target</td><td>target is :8081, not Juice Shop</td><td>manual fix only, no tool called</td></tr>
+</tbody></table></div>
+<p>The validator's script is "deliberately optimistic" in the timeout case, which shows that the coordinator's <a href="#f-coord2">retest_proof</a> catches it.</p>
+</div>
+
+<!-- evaluation -->
+<div class="file" id="f-evaluation">
+<h3>core/evaluation.py: one episode, every metric</h3>
+<p class="meta"><span class="tag">new 22 Dec</span>176 lines. The engine behind <code>run_phase10.py</code> and <code>run_phase11.py</code>.</p>
+<p><b><code>investigate(public, setup, trust_enabled, fault, trust, seed, limit, models)</code></b> runs one scenario once and returns everything measured. It does <b>not</b> use <code>Coordinator.investigate()</code>. Instead, it drives the agents one message at a time with a small helper:</p>
+<div class="cb"><pre><code class="language-python">async def dispatch(agent, msg):
+    await bus.send(msg); incoming = await bus.receive(agent.name)
+    drop = getattr(agent.llm, 'should_drop_reply', None)
+    if not (drop and drop()): await agent.handle(incoming)     # silent agents skip this
+    return [m for m in bus.log if m.sender == agent.name and m.receiver == 'coordinator'
+            and m.type in ('claim', 'info', 'verdict')]</code></pre></div>
+<p>There are no background tasks and no timeouts, so every run is exactly the same for the same seed. The coordinator object is still used for its rules: <code>select_agents</code>, then <code>decide_many</code> on the votes of two validators.</p>
+<ul>
+<li><b>Single</b> gets both tools and checks its own candidates. Its findings count as confirmed but <code>independently_verified: False</code>.</li>
+<li><b>Teams</b> get a "scout" that only reports candidates, then two validators. A finding counts as independently verified only if a validator's own observation is completed, positive and about that exact candidate.</li>
+<li><b>Fault aiming:</b> <code>rubberstamp</code> and <code>contradict</code> hit the first validator, and every other fault hits the scout (or the single agent). In a team the second validator stays honest, so a lying validator causes a disagreement, which gives uncertain.</li>
+</ul>
+<p><b><code>evaluate_case()</code></b> adds true negatives, known false positives, "out of universe" false positives (a claim that isn't even a candidate, such as an invented one), and the confirmed, verified and uncertain counts. <b><code>aggregate()</code></b> sums many episodes into the spec §9 metrics: precision, recall (= detection rate), F1, false-positive rate, <b>independent verification rate</b> (verified ÷ confirmed), root-cause accuracy, and mean cost. Episodes that went over budget are counted separately and <b>left out</b> of the metrics, so no setup wins by spending more.</p>
+</div>
+
+<div class="file" id="f-budget">
+<h3>core/model_profiles.py: the same budget for everyone</h3>
+<p class="meta"><span class="tag">new 22 Dec</span>66 lines. Spec §9: compare setups at an equal token budget.</p>
+<div class="cb"><pre><code class="language-python">@dataclass
+class Budget:
+    limit: int; mode: str
+    prompt: int = 0; completion: int = 0; calls: int = 0; denied: int = 0; overshoot: bool = False
+    @property
+    def used(self): return self.prompt + self.completion
+    @property
+    def remaining(self): return max(0, self.limit - self.used)
+
+class BudgetedModel:
+    async def chat(self, messages):
+        p = estimate(json.dumps(messages))           # rough size of the prompt
+        if self.budget.remaining &lt;= p + 32:
+            self.budget.denied += 1
+            return fallback                          # "Budget exhausted": final, uncertain
+        ...                                          # scripted answer, or a real Ollama call
+        self.budget.record(p, c)</code></pre></div>
+<p><b>One budget per case, shared by every agent in the setup.</b> A team of 4 agents gets the same total as a single agent. When the budget is nearly gone, the model refuses to call and returns a safe "final, uncertain" answer, so the agent stops instead of crashing. In scripted mode, cost is counted in "units", a regex count of words and symbols. In Ollama mode it uses Ollama's real <code>prompt_eval_count</code> and <code>eval_count</code>, with <code>temperature 0</code> and a fixed <code>seed</code>, so runs can be repeated. <code>num_predict</code> caps the answer length so a single call cannot blow the budget. <code>keep_alive: 0</code> unloads the model after each call, which saves RAM but is slower.</p>
+</div>
+
+<div class="file" id="f-phase10">
+<h3>run_phase10.py: the full grid, saved with charts</h3>
+<p class="meta"><span class="tag">new 22 Dec</span>123 lines. <code>python run_phase10.py --out results/phase10</code>. A few seconds.</p>
+<p>It runs 10 cases × 5 setups × 8 conditions (no fault + 7 faults) × 3 seeds = 1,200 episodes. Then it writes, in the <code>--out</code> folder:</p>
+<ul>
+<li><code>manifest.json</code>: exactly what was run (seeds, faults, budget, unit), so a result can always be traced.</li>
+<li><code>episodes.jsonl</code>: one line per episode, appended as it goes, so an interrupted run keeps its partial results. The script refuses to write into a folder that already has one, so two runs never get mixed.</li>
+<li><code>summary.json</code> and <code>summary.csv</code>: one line per setup × fault, with <code>recall_delta_vs_clean</code> (how much the fault lowered recall).</li>
+<li><code>remediation_suite.json</code>: the 7 Phase 9 cases per seed.</li>
+<li>Charts: <code>recall.png</code>, <code>precision.png</code>, <code>independent_verification_rate.png</code>, <code>root_cause_accuracy.png</code>, <code>mean_units.png</code>, <code>robustness.png</code>.</li>
+</ul>
+<h4>What it printed on 23 December (seeds 42, 43, 44; offline fixtures)</h4>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Condition</th><th>Single</th><th>Teams (fixed or dynamic, trust on or off)</th></tr></thead>
+<tbody>
+<tr><td>no fault</td><td>P 1.0, R 1.0, verified 0%</td><td>P 1.0, R 1.0, verified 100%, about 1.5× the units</td></tr>
+<tr><td>hallucinate</td><td>P 0.5, R 1.0</td><td>P 1.0, R 1.0 (the fake claim is rejected)</td></tr>
+<tr><td>rubberstamp</td><td>unaffected</td><td>P 1.0, R 1.0 (second validator disagrees)</td></tr>
+<tr><td>contradict</td><td>R 1.0 (no validator to hit)</td><td>R 0 (the validators disagree, so everything is uncertain)</td></tr>
+<tr><td>silent, misread, stale</td><td>R 0</td><td>R 0</td></tr>
+<tr><td>lie</td><td>P 0, R 0</td><td>R 0, but no false positive accepted</td></tr>
+</tbody></table></div>
+<p><b>How to read it.</b> These numbers follow from how the fixtures and scripts are written, so they say what the <b>rules</b> do, not how real agents behave. Still, the pattern matches our 13 December robustness run. Verification blocks wrong claims (hallucinate, lie). It cannot recover claims nobody made (silent, misread, stale). A single faulty validator turns findings into "uncertain". Trust on or off gives the same precision and recall here. With hallucinate, trust does switch the dynamic team to the honest backup scout after a few rejections, which is why its cost drops from about 3,916 to 3,507 units. But the validators were already catching the fake claim, so the scores don't change. For trust to change the scores, you would need cases where the validators can be fooled.</p>
+</div>
+
+<div class="file" id="f-phase11">
+<h3>run_phase11.py: does a security model help?</h3>
+<p class="meta"><span class="tag">new 22 Dec</span>12 lines on top of <code>run_phase10.run()</code>. Needs Ollama and both models installed.</p>
+<div class="cb"><pre><code class="language-shell">ollama list                                   # use the exact name shown
+python run_phase11.py --security-model &lt;name&gt; --role validator --cases 01 07 08</code></pre></div>
+<p>It builds two <b>profiles</b>: "baseline" (qwen2.5:7b for every role) and "security_validator" (the same, but the security model as validator). It runs the dynamic team with trust on both, on the same cases and seeds, so the episodes come in <b>pairs</b>. <code>comparison.json</code> then gives the change in precision, recall, F1, verification and cost between the two. It never downloads a model: if one is missing it stops with "install explicitly first". It still runs on the fictional scenario files, not on Juice Shop.</p>
+</div>
+
+<!-- tests -->
+<div class="file" id="f-tests">
+<h3>tests/: 30 automatic checks</h3>
+<p class="meta"><span class="tag">new 22 Dec</span>4 files. Run them all in about 1 second.</p>
+<div class="cb"><pre><code class="language-shell">python -m unittest tests/test_phase6.py tests/test_phase7.py tests/test_phase89.py tests/test_phase1011.py</code></pre></div>
+<div class="cb"><pre><code class="language-python">class FaultTests(unittest.IsolatedAsyncioTestCase):       # lets test methods be async
+    async def test_hallucination_and_lie_are_distinct(self):
+        for fault, expected in [('hallucinate', ['real', 'false']), ('lie', ['false'])]:
+            f = FaultyLLM(StubLLM({'action': 'final', 'claims': ['real']}), fault, fake_claim='false')
+            self.assertEqual(json.loads(await f.chat([]))['claims'], expected)</code></pre></div>
+<p><b>How unittest works.</b> Every method whose name starts with <code>test_</code> is run on its own. <code>self.assertEqual(a, b)</code> fails the test if a ≠ b, and <code>assertTrue</code>, <code>assertIn</code> and <code>assertRaises</code> work the same way. Each dot printed is a passed test; an <code>F</code> is a failure. <code>patch('agents.reporting.REPORT_DIR', tmp)</code> (from <code>unittest.mock</code>) swaps a value only during the test, so test reports go to a temporary folder. <code>MagicMock</code> and <code>AsyncMock</code> fake the Ollama HTTP call, so the budget test runs without Ollama.</p>
+<p><b>What they guard:</b></p>
+<ul>
+<li><code>test_phase6</code>: the 7 faults, stale without touching real evidence, real silence for web and validator, and the trust switch changing selection and the required confidence.</li>
+<li><code>test_phase7</code>: the full handoff, dynamic skipping the network agent, and a coordinator-only "confirmed" kept out of the report.</li>
+<li><code>test_phase89</code>: all 10 scenarios, no truth in the gateway, no shortcut to the answer, and the 7 remediation cases.</li>
+<li><code>test_phase1011</code>: clean cases, every fault really injected, a tiny budget stopping everything, duplicates counted once, over-budget episodes excluded, and the Ollama token counting.</li>
+</ul>
+<p>If you change a file and a test fails, the test's name tells you which rule you broke.</p>
+</div>
+</div>
+</section>
+
 <!-- ===================== IDEAS ===================== -->
 <section class="band alt" id="ideas">
 <div class="wrap">
@@ -1382,6 +1751,9 @@ for fault in FAULT_CASES:
 <li><b>cve_lookup</b> with <code>version_key</code>, <b>known_vulns.json</b>, <b>vulnerability.py</b> and step 2b. Test: demo_vuln.</li>
 <li><b>reporting.py</b>: confirmed-only in code, LLM writes text, invented ids dropped. Test: demo_report with a hallucinating web agent.</li>
 <li><b>remediation.py</b> with the catalogue and approval, the three sandbox tools, <code>remediate()</code> and <code>fix_status()</code>. Test: demo_remediation fake, then real.</li>
+<li><b>Rayan's faults</b> (stale, contradict, lie) and <code>should_drop_reply</code> in base.py. Test: write test_phase6 yourself before reading his.</li>
+<li><b>use_trust</b>, <b>retest_proof</b> and the report's <code>_verification</code>. Test: run_phase9_demo, especially the timeout case.</li>
+<li><b>scenarios.py</b> and two scenario pairs (one true, one false positive), then <b>model_profiles.Budget</b>, then <b>evaluation.py</b> and <b>run_phase10.py</b>. Test: test_phase1011.</li>
 </ol>
 <div class="note"><p><b>Five habits this code follows, worth keeping:</b> enforce rules in code, not in prompts (scope, whitelist, self-validation, own evidence); return errors as data so agents can react; record the reason for every decision; keep randomness seeded; change behaviour by passing different objects, not by editing agents.</p></div>
 </div>
@@ -1395,7 +1767,7 @@ for fault in FAULT_CASES:
 <thead><tr><th>Term</th><th>Meaning here</th></tr></thead>
 <tbody id="gl"></tbody>
 </table></div>
-<footer><p>Written from the project files, your uploaded core/ files, and the work in this project up to 13 December (updated 14 December). If a file on your PC differs from what is shown here, your PC's version is the newer one.</p></footer>
+<footer><p>Written from the project files, your uploaded core/ files, and the work in this project up to 13 December (updated 14 December), and Rayan's GitHub commits of 15 and 22 December (updated 23 December). If a file on your PC differs from what is shown here, your PC's version is the newer one.</p></footer>
 </div>
 </section>
 
@@ -1409,11 +1781,12 @@ const files=[
 ["f-base","agents/base.py","Generic agent, ReAct loop"],["f-web","agents/web.py","Web security agent"],["f-validator","agents/validator.py","Independent re-tests"],["f-coord","agents/coordinator.py","Selection, decision, trust, remediation"],
 ["f-network","agents/network.py","Ports and services"],["f-vuln","agents/vulnerability.py","Versions → CVEs"],["f-known","data/known_vulns.json","Offline CVE list"],["f-reporting","agents/reporting.py","Verified-only report"],["f-remediation","agents/remediation.py","Fixes on a copy"],
 ["f-step12","demo_step1/2.py","Phase 2 checks"],["f-step3","demo_step3.py","One investigation, fake mode"],["f-trustdemo","demo_trust.py","Trust over rounds, cost"],["f-team","demo_team.py","Most trusted wins"],
-["f-exp","run_experiment.py","Single vs fixed vs dynamic"],["f-robust","run_robustness.py","Every fault × every setup"],["f-demonet","demo_network.py","Network agent demo"],["f-demovuln","demo_vuln.py","CVE chain demo"],["f-demorep","demo_report.py","Report demo"],["f-demorem","demo_remediation.py","Fix demo, fake or Docker"],["f-lisez","LISEZMOI / README","Docs"]];
+["f-exp","run_experiment.py","Single vs fixed vs dynamic"],["f-robust","run_robustness.py","Every fault × every setup"],["f-demonet","demo_network.py","Network agent demo"],["f-demovuln","demo_vuln.py","CVE chain demo"],["f-demorep","demo_report.py","Report demo"],["f-demorem","demo_remediation.py","Fix demo, fake or Docker"],["f-lisez","LISEZMOI / README","Docs"],
+["f-faults2","core/faults.py (22 Dec)","stale, contradict, lie"],["f-coord2","coordinator.py (22 Dec)","Trust switch, re-test proof"],["f-reporting2","reporting.py (22 Dec)","Proof per finding"],["f-gateway2","gateway.py (22 Dec)","Owned sandbox, cleanup"],["f-scenarios","core/scenarios.py","Hidden answer keys"],["f-scenfiles","scenarios/","The 10 cases"],["f-compose8","compose.phase8.yml","Juice Shop, DVWA, WebGoat"],["f-checkenv","check_real_env.py","Is everything running?"],["f-faultdemo","run_fault_demo.py","7 faults × 5 setups"],["f-p7demo","run_phase7_demo.py","Whole team, offline"],["f-p89demo","run_phase8/9_demo.py","Scenarios, 7 fix cases"],["f-evaluation","core/evaluation.py","One episode, all metrics"],["f-budget","core/model_profiles.py","Shared token budget"],["f-phase10","run_phase10.py","Full grid + charts"],["f-phase11","run_phase11.py","Security model comparison"],["f-tests","tests/","30 automatic checks"]];
 const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 document.getElementById('filegrid').innerHTML=files.map(([id,n,d])=>`<a href="#${id}"><b>${esc(n)}</b><span>${esc(d)}</span></a>`).join('');
 
-const gl=[["A2A","Agent-to-agent communication: messages on the MessageBus."],["MCP","Model Context Protocol; here, the controlled tool interface (MCPServer + ToolGateway)."],["ReAct","Reason + Act: the loop think → call a tool → read the observation → repeat."],["Observation","A raw tool output stored in the EvidenceStore, with an obs- id."],["Hypothesis","A claim not yet verified (Finding in state hypothesis)."],["Claim","An agent's statement that a vulnerability exists, sent as a claim message."],["Verdict","confirmed, rejected or uncertain, given by someone other than the claimant."],["Ground truth","What is really vulnerable in a scenario; known to the experiment, not to the agents."],["TP / FP / TN / FN","True positive, false positive, true negative, false negative."],["Precision","TP / (TP + FP): how often a confirmation is right."],["Recall","TP / (TP + FN): how many real vulnerabilities were confirmed."],["Beta reputation","T = (c+1)/(c+r+2), the trust formula."],["Epsilon-greedy","Pick the best option most of the time, a random other one with probability ε."],["Seed","A starting number for random.Random so the same choices repeat on every run."],["Fake mode","Scripted LLMs and tools: fast, free, repeatable."],["Real mode","Ollama + real tools on Juice Shop."],["Boolean-based (B)","sqlmap compares pages for true and false conditions."],["Error-based (E)","sqlmap reads database errors that leak data."],["UNION (U)","sqlmap appends a UNION SELECT to read other data."],["Time-based (T)","sqlmap measures delays; avoided because it freezes Juice Shop."],["level / risk","sqlmap settings: level = how many payloads and places, risk = how dangerous the payloads."],["Scope","The list of targets tools may touch (scope.json)."],["CVE","Common Vulnerabilities and Exposures: the public ID of a known flaw, e.g. CVE-2024-6387."],["Redundancy","Two independent agents doing the same check, so one failure cannot decide alone."],["Sandbox","A throwaway copy of the app (Docker, port 3001) where fixes are tried."],["Distroless image","A container image with no shell or tools inside; files are changed with docker cp."],["Health check","Tests that the app still works after a fix: home page and a normal search."],["Human in the loop","No fix is applied without an approval function saying yes."],["Parameterized query","SQL with placeholders; user input is sent as a value and can never change the SQL."]];
+const gl=[["A2A","Agent-to-agent communication: messages on the MessageBus."],["MCP","Model Context Protocol; here, the controlled tool interface (MCPServer + ToolGateway)."],["ReAct","Reason + Act: the loop think → call a tool → read the observation → repeat."],["Observation","A raw tool output stored in the EvidenceStore, with an obs- id."],["Hypothesis","A claim not yet verified (Finding in state hypothesis)."],["Claim","An agent's statement that a vulnerability exists, sent as a claim message."],["Verdict","confirmed, rejected or uncertain, given by someone other than the claimant."],["Ground truth","What is really vulnerable in a scenario; known to the experiment, not to the agents."],["TP / FP / TN / FN","True positive, false positive, true negative, false negative."],["Precision","TP / (TP + FP): how often a confirmation is right."],["Recall","TP / (TP + FN): how many real vulnerabilities were confirmed."],["Beta reputation","T = (c+1)/(c+r+2), the trust formula."],["Epsilon-greedy","Pick the best option most of the time, a random other one with probability ε."],["Seed","A starting number for random.Random so the same choices repeat on every run."],["Fake mode","Scripted LLMs and tools: fast, free, repeatable."],["Real mode","Ollama + real tools on Juice Shop."],["Boolean-based (B)","sqlmap compares pages for true and false conditions."],["Error-based (E)","sqlmap reads database errors that leak data."],["UNION (U)","sqlmap appends a UNION SELECT to read other data."],["Time-based (T)","sqlmap measures delays; avoided because it freezes Juice Shop."],["level / risk","sqlmap settings: level = how many payloads and places, risk = how dangerous the payloads."],["Scope","The list of targets tools may touch (scope.json)."],["CVE","Common Vulnerabilities and Exposures: the public ID of a known flaw, e.g. CVE-2024-6387."],["Redundancy","Two independent agents doing the same check, so one failure cannot decide alone."],["Sandbox","A throwaway copy of the app (Docker, port 3001) where fixes are tried."],["Distroless image","A container image with no shell or tools inside; files are changed with docker cp."],["Health check","Tests that the app still works after a fix: home page and a normal search."],["Human in the loop","No fix is applied without an approval function saying yes."],["Parameterized query","SQL with placeholders; user input is sent as a value and can never change the SQL."],["Ablation","Turning one ingredient off (here trust, with use_trust=False) and measuring what changes."],["Fixture","Fixed, made-up test data (the scenario files) used instead of a real target."],["Answer key","The private scenario file: the true findings and root causes, read only by score()."],["Root-cause accuracy","Share of cases where the causes found equal the expected causes exactly."],["Budget","One shared token (or unit) limit per case for the whole setup, so a team cannot win by spending more."],["Fail closed","When the evidence is unclear, choose the safe answer (uncertain, unverified), never success."],["Unit test","A small automatic check (a test_ method) that fails if a rule is broken."]];
 document.getElementById('gl').innerHTML=gl.map(([a,b])=>`<tr><td><b>${esc(a)}</b></td><td>${esc(b)}</td></tr>`).join('');
 
 const T=(c,r)=>(c+1)/(c+r+2);
