@@ -1,0 +1,7 @@
+{
+  "host": "localhost",
+  "timestamp": "2026-12-26T21:24:16.501690",
+  "url": "http://localhost:8081/vulnerabilities/xss_r/",
+  "is_allowed": true,
+  "message": "Target localhost is within allowed scope"
+}

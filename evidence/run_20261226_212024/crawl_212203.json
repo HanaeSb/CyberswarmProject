@@ -1,0 +1,121 @@
+{
+  "tool": "crawl",
+  "url": "http://localhost:8081",
+  "status": "completed",
+  "pages_crawled": 25,
+  "inputs_found": 17,
+  "candidates": [
+    {
+      "path": "/vulnerabilities/fi/",
+      "param": "page",
+      "method": "GET"
+    },
+    {
+      "path": "/instructions.php",
+      "param": "doc",
+      "method": "GET"
+    },
+    {
+      "path": "/vulnerabilities/brute/",
+      "param": "username",
+      "method": "GET"
+    },
+    {
+      "path": "/vulnerabilities/brute/",
+      "param": "password",
+      "method": "GET"
+    },
+    {
+      "path": "/vulnerabilities/exec/",
+      "param": "ip",
+      "method": "POST"
+    },
+    {
+      "path": "/vulnerabilities/csrf/",
+      "param": "password_new",
+      "method": "GET"
+    },
+    {
+      "path": "/vulnerabilities/csrf/",
+      "param": "password_conf",
+      "method": "GET"
+    },
+    {
+      "path": "/vulnerabilities/upload/",
+      "param": "uploaded",
+      "method": "POST"
+    },
+    {
+      "path": "/vulnerabilities/captcha/",
+      "param": "password_new",
+      "method": "POST"
+    },
+    {
+      "path": "/vulnerabilities/captcha/",
+      "param": "password_conf",
+      "method": "POST"
+    },
+    {
+      "path": "/vulnerabilities/sqli/",
+      "param": "id",
+      "method": "GET"
+    },
+    {
+      "path": "/vulnerabilities/sqli_blind/",
+      "param": "id",
+      "method": "GET"
+    },
+    {
+      "path": "/vulnerabilities/xss_r/",
+      "param": "name",
+      "method": "GET"
+    },
+    {
+      "path": "/vulnerabilities/xss_s/",
+      "param": "txtName",
+      "method": "POST"
+    },
+    {
+      "path": "/vulnerabilities/xss_s/",
+      "param": "mtxMessage",
+      "method": "POST"
+    },
+    {
+      "path": "/vulnerabilities/csp/",
+      "param": "include",
+      "method": "POST"
+    },
+    {
+      "path": "/vulnerabilities/javascript/",
+      "param": "phrase",
+      "method": "POST"
+    }
+  ],
+  "pages": [
+    "http://localhost:8081/",
+    "http://localhost:8081/instructions.php",
+    "http://localhost:8081/vulnerabilities/brute/",
+    "http://localhost:8081/vulnerabilities/exec/",
+    "http://localhost:8081/vulnerabilities/csrf/",
+    "http://localhost:8081/vulnerabilities/fi/?page=include.php",
+    "http://localhost:8081/vulnerabilities/upload/",
+    "http://localhost:8081/vulnerabilities/captcha/",
+    "http://localhost:8081/vulnerabilities/sqli/",
+    "http://localhost:8081/vulnerabilities/sqli_blind/",
+    "http://localhost:8081/vulnerabilities/weak_id/",
+    "http://localhost:8081/vulnerabilities/xss_d/",
+    "http://localhost:8081/vulnerabilities/xss_r/",
+    "http://localhost:8081/vulnerabilities/xss_s/",
+    "http://localhost:8081/vulnerabilities/csp/",
+    "http://localhost:8081/vulnerabilities/javascript/",
+    "http://localhost:8081/about.php",
+    "http://localhost:8081/instructions.php?doc=readme",
+    "http://localhost:8081/instructions.php?doc=PDF",
+    "http://localhost:8081/instructions.php?doc=changelog",
+    "http://localhost:8081/instructions.php?doc=copying",
+    "http://localhost:8081/instructions.php?doc=PHPIDS-license",
+    "http://localhost:8081/vulnerabilities/fi/?page=file1.php",
+    "http://localhost:8081/vulnerabilities/fi/?page=file2.php",
+    "http://localhost:8081/vulnerabilities/fi/?page=file3.php"
+  ]
+}

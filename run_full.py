@@ -41,8 +41,8 @@ from agents.coordinator import Coordinator
 
 DEFAULT_TARGET = "http://localhost:3000"
 RESULTS_DIR = Path("results")
-RECON_ROLE = ("Map the target: use discover to find exposed endpoints and nmap_ports to "
-              "find open ports. Each claim is ONE exposed endpoint or ONE open port, e.g. "
+RECON_ROLE = ("Map the target: use crawl to explore the web app and list its pages, forms "
+              "and parameters, and nmap_ports to find open ports. Each claim is ONE exposed endpoint or ONE open port, e.g. "
               "'Endpoint /rest/products/search is exposed' or 'Port 3306 (mysql) is open'. "
               "Call each tool at most once, then give your final answer.")
 
@@ -71,7 +71,9 @@ async def main(args):
     llms = make_llms(args)
     approve = auto_approve if (args.auto or args.scripted) else ask_in_terminal
 
-    recon = Agent("recon", RECON_ROLE, ["validate_scope", "discover", "nmap_ports"],
+    if args.known_endpoints:
+        gateway.discovery = "known"   # comparison: use the built-in list of vulnerable URLs
+    recon = Agent("recon", RECON_ROLE, ["validate_scope", "discover", "crawl", "nmap_ports"],
                   bus, store, gateway, llms["recon"], max_steps=4)
     workers = [
         recon,
@@ -136,7 +138,7 @@ async def main(args):
     path = RESULTS_DIR / f"full_{datetime.now():%Y%m%d_%H%M%S}.json"
     path.write_text(json.dumps({
         "settings": {"target": TARGET, "brains": "scripted" if args.scripted else args.model,
-                     "approval": approve.__name__},
+                     "approval": approve.__name__, "discovery": gateway.discovery},
         "selection": report["selection"], "decisions": report["findings"],
         "remediation": report.get("remediation", []),
         "report_file": report.get("report_file"), "pdf_file": report.get("pdf_file"),
@@ -158,4 +160,7 @@ if __name__ == "__main__":
     p.add_argument("--model", default="qwen2.5:7b")
     p.add_argument("--target", default=DEFAULT_TARGET,
                    help="app URL, e.g. http://localhost:8081 for DVWA")
+    p.add_argument("--known-endpoints", action="store_true",
+                   help="use the built-in list of vulnerable URLs instead of crawling "
+                        "(for the 'told where to look' comparison)")
     asyncio.run(main(p.parse_args()))

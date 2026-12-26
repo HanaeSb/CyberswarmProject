@@ -6,7 +6,7 @@ import sys
 import uuid
 import tempfile
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import urlparse, urljoin, parse_qs
 
 import requests
 
@@ -100,6 +100,12 @@ EXTRA_TOOLS = [{
                     'params: {"url": "<target>", "ports": "<optional, e.g. 22,3306>"}'),
     "parameters": {"url": "string", "ports": "string"},
 }, {
+    "name": "crawl",
+    "description": ("Explore the web app like a visitor (logging in first if needed) and "
+                    "list the pages, forms and URL parameters found, i.e. the inputs that "
+                    'could be tested. params: {"url": "<target>"}'),
+    "parameters": {"url": "string"},
+}, {
     "name": "sqlmap_endpoint",
     "description": ("Run sqlmap on ONE exact endpoint and parameter, to re-test a claim. "
                     'params: {"url": "<full endpoint url>", "param": "<parameter name>"}'),
@@ -178,7 +184,8 @@ class ToolGateway:
         self.old_tools = sys.modules["tools"]   # old/tools.py, for SQLMAP_PATH
         self._sandbox_id = None
         self._sandbox_name = SANDBOX_NAME + "-" + uuid.uuid4().hex[:10]
-        self._auth_cache = {}   # host -> (cookie_str, extra_params): DVWA/WebGoat login
+        self._auth_cache = {}   # host -> cookie_str: DVWA/WebGoat login
+        self.discovery = "crawl"   # "crawl" (find inputs) or "known" (profile list)
 
     async def call(self, tool: str, params: dict) -> dict:
         params = dict(params)
@@ -198,6 +205,8 @@ class ToolGateway:
             return await asyncio.to_thread(self.health_check, params.get("url", SANDBOX_URL))
         if tool == "sqlmap_checkup":   # fixed version, see sqlmap_scan below
             return await asyncio.to_thread(self.sqlmap_scan, params.get("url", ""))
+        if tool == "crawl":
+            return await asyncio.to_thread(self.crawl, params.get("url", ""))
         if tool in ROOT_URL_TOOLS and "url" in params:
             asked = params["url"]
             params["url"] = site_root(asked)
@@ -243,6 +252,8 @@ class ToolGateway:
 
     # ---------- Step 1 (final runs): a sqlmap_checkup that really tests ----------
 
+    SCAN_MAX_ENDPOINTS = 12  # cap on how many discovered inputs sqlmap tests in one scan
+
     def sqlmap_scan(self, url: str) -> dict:
         """Replaces the old sqlmap_checkup for the agents. The old tool had two bugs:
         - it said "vulnerable" whenever sqlmap's log contained words like
@@ -269,28 +280,21 @@ class ToolGateway:
         except requests.RequestException as e:
             return {**result, "status": "failed", "vulnerable": None,
                     "error": f"target not reachable ({type(e).__name__}): is the app running?"}
-        # For each documented GET endpoint, find the parameter to test: either the
-        # explicit "param" field (Juice Shop) or the first query parameter in the
-        # url_suffix that is not a submit button (DVWA: /sqli/?id=1&Submit=Submit).
-        from urllib.parse import parse_qs
-        endpoints = []
-        for ep in self.server.tools._get_sqli_endpoints(root):
-            if ep["method"] != "GET":
-                continue
-            param = ep.get("param")
-            if not param:
-                q = [k for k in parse_qs(urlparse(ep["url_suffix"]).query)
-                     if k.lower() not in ("submit", "login")]
-                param = q[0] if q else None
-            if param:
-                endpoints.append((urlparse(ep["url_suffix"]).path, param))
+        # the GET inputs to test: discovered by the crawler, or the profile list when
+        # discovery == "known" (kept only for the "told where to look" comparison)
+        endpoints = self._scan_candidates(root)
         tests = []
-        for path, param in endpoints[:3]:
+        for path, param in endpoints[:self.SCAN_MAX_ENDPOINTS]:
             r = self.sqlmap_endpoint(root + path, param)
             tests.append({k: r.get(k) for k in ("url", "param", "status", "vulnerable",
                                                 "verdict_line", "payloads", "note")
                           if r.get(k) not in (None, "", [])})
         vulnerable = any(t.get("vulnerable") for t in tests)
+        result["endpoints_found"] = len(endpoints)
+        result["discovery"] = self.discovery
+        if len(endpoints) > self.SCAN_MAX_ENDPOINTS:
+            result["note_limit"] = (f"{len(endpoints)} inputs found, only the first "
+                                    f"{self.SCAN_MAX_ENDPOINTS} were tested (budget)")
         # Short list first, so the LLM cannot overlook the second or third endpoint
         result["vulnerable_endpoints"] = [
             f"{urlparse(t['url']).path} (parameter {t.get('param')})"
@@ -304,6 +308,152 @@ class ToolGateway:
         return result
 
     # ---------- Phase 6: re-test one exact endpoint ----------
+
+    # ---------- Discovery (spec 7): find inputs instead of using a built-in list ----------
+
+    # pages that must never be requested while crawling: they log us out, reset the
+    # database, or change a password/setting, which would break the run.
+    CRAWL_SKIP = ("logout", "setup.php", "/security.php", "password", "/reset",
+                  "signout", "sign-out", "/api/feedbacks", "phpinfo")
+    CRAWL_MAX_PAGES = 40
+    CRAWL_MAX_DEPTH = 3
+
+    def _session(self, url: str):
+        """A requests session carrying the app's login cookies (empty for Juice Shop)."""
+        sess = requests.Session()
+        cookie = self._auth(url)
+        for part in cookie.split("; "):
+            if "=" in part:
+                k, _, v = part.partition("=")
+                sess.cookies.set(k, v)
+        return sess
+
+    def _same_host(self, a: str, b: str) -> bool:
+        pa, pb = urlparse(a), urlparse(b)
+        return (pa.scheme, pa.netloc) == (pb.scheme, pb.netloc)
+
+    def _candidates_from(self, page_url: str, html: str) -> list:
+        """Injectable inputs on one page: URL query parameters and form fields.
+        Returns [{"path", "param", "method"}]."""
+        from html.parser import HTMLParser
+        out = []
+        base = site_root(page_url)
+
+        # 1. links that carry query parameters: .../x?id=1&Submit=Submit
+        for href in re.findall(r'href=["\']([^"\']+)', html):
+            full = urljoin(page_url, href)
+            if not self._same_host(base, full):
+                continue
+            q = parse_qs(urlparse(full).query)
+            for param in q:
+                if param.lower() not in ("submit", "login", "token", "user_token"):
+                    out.append({"path": urlparse(full).path, "param": param, "method": "GET"})
+
+        # 2. forms and their text inputs
+        class Forms(HTMLParser):
+            def __init__(self): super().__init__(); self.forms=[]; self.cur=None
+            def handle_starttag(self, tag, attrs):
+                a = dict(attrs)
+                if tag == "form":
+                    self.cur = {"action": a.get("action", ""),
+                                "method": (a.get("method") or "GET").upper(), "inputs": []}
+                elif tag in ("input", "textarea") and self.cur is not None:
+                    if a.get("type", "text").lower() not in ("submit", "hidden", "button") and a.get("name"):
+                        self.cur["inputs"].append(a["name"])
+                elif tag == "form" and self.cur:
+                    pass
+            def handle_endtag(self, tag):
+                if tag == "form" and self.cur is not None:
+                    self.forms.append(self.cur); self.cur = None
+        fp = Forms(); fp.feed(html)
+        for form in fp.forms:
+            action = urljoin(page_url, form["action"] or page_url)
+            if not self._same_host(base, action):
+                continue
+            for name in form["inputs"]:
+                if name.lower() not in ("token", "user_token"):
+                    out.append({"path": urlparse(action).path, "param": name,
+                                "method": form["method"]})
+        return out
+
+    def _candidates_from_js(self, base: str, html: str, sess) -> list:
+        """Juice Shop builds pages in the browser, so its API paths live in the JS
+        bundles, not the HTML. Read each script and pull out /rest/.. and /api/.. paths."""
+        out = []
+        for src in re.findall(r'<script[^>]+src=["\']([^"\']+)', html):
+            js_url = urljoin(base + "/", src)
+            if not self._same_host(base, js_url):
+                continue
+            try:
+                js = sess.get(js_url, timeout=10).text
+            except requests.RequestException:
+                continue
+            for path in set(re.findall(r'(/(?:rest|api)/[A-Za-z0-9/_-]+)', js)):
+                if "search" in path.lower():
+                    out.append({"path": path, "param": "q", "method": "GET"})
+        return out
+
+    def crawl(self, url: str) -> dict:
+        """Explore the app (after login) and list the inputs that could be tested.
+        Bounded: at most CRAWL_MAX_PAGES pages, depth CRAWL_MAX_DEPTH, same host only."""
+        root = site_root(url)
+        result = {"tool": "crawl", "url": root}
+        scope = self.server.tools.check_validation_scope(root)
+        if not scope.get("is_allowed"):
+            return {**result, "status": "refused", **scope}
+        sess = self._session(root)
+        seen, queue, pages, candidates = set(), [(root + "/", 0)], [], []
+        while queue and len(pages) < self.CRAWL_MAX_PAGES:
+            page_url, depth = queue.pop(0)
+            key = page_url.split("#")[0]
+            if key in seen or any(s in key.lower() for s in self.CRAWL_SKIP):
+                continue
+            seen.add(key)
+            try:
+                r = sess.get(page_url, timeout=10)
+            except requests.RequestException:
+                continue
+            if r.status_code >= 400 or "text/html" not in r.headers.get("content-type", ""):
+                # still mine non-HTML (e.g. JSON) for nothing; just skip
+                if "javascript" not in r.headers.get("content-type", ""):
+                    continue
+            pages.append({"url": page_url, "status": r.status_code})
+            html = r.text
+            candidates += self._candidates_from(page_url, html)
+            if page_url.rstrip("/") == root:
+                candidates += self._candidates_from_js(root, html, sess)
+            if depth < self.CRAWL_MAX_DEPTH:
+                for href in re.findall(r'href=["\']([^"\']+)', html):
+                    full = urljoin(page_url, href).split("#")[0]
+                    if self._same_host(root, full) and full not in seen:
+                        queue.append((full, depth + 1))
+        # de-duplicate candidates on (path, param, method)
+        uniq = {(c["path"], c["param"], c["method"]): c for c in candidates}
+        result.update(status="completed", pages_crawled=len(pages),
+                      inputs_found=len(uniq), candidates=list(uniq.values()),
+                      pages=[p["url"] for p in pages])
+        self.server.tools._log_evidence("crawl", result)
+        return result
+
+    def _scan_candidates(self, root: str) -> list:
+        """The GET inputs to hand to sqlmap: from the crawler (default) or, when
+        discovery == "known", from the app profile's built-in list (for comparison)."""
+        if self.discovery == "known":
+            from urllib.parse import parse_qs as _pq
+            out = []
+            for ep in self.server.tools._get_sqli_endpoints(root):
+                if ep["method"] != "GET":
+                    continue
+                param = ep.get("param")
+                if not param:
+                    q = [k for k in _pq(urlparse(ep["url_suffix"]).query)
+                         if k.lower() not in ("submit", "login")]
+                    param = q[0] if q else None
+                if param:
+                    out.append((urlparse(ep["url_suffix"]).path, param))
+            return out
+        found = self.crawl(root).get("candidates", [])
+        return [(c["path"], c["param"]) for c in found if c["method"] == "GET"]
 
     # ---------- Cyber-range (spec 7): some apps need a login before any scan ----------
 

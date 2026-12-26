@@ -18,6 +18,10 @@ FIX_CATALOG = {
     "disable_search": {
         "for": "sql injection", "endpoint": "/rest/products/search", "auto": True,
         "text": "Turn the search query off (it always returns nothing)."},
+    "set_cookie_flags": {
+        "for": "cookie", "auto": False,
+        "text": "Set the Secure, HttpOnly and SameSite flags on the session cookie "
+                "(in PHP, session.cookie_secure / cookie_httponly / cookie_samesite)."},
     "close_port": {
         "for": "port", "auto": False,
         "text": "Stop publishing this port (remove it from the 'ports' of docker-compose, "
@@ -40,6 +44,8 @@ def finding_kind(claim: str) -> str:
         return "cve"
     if "header" in low:   # before "port": "Strict-TransPORT-Security" contains "port"
         return "header"
+    if "cookie" in low:
+        return "cookie"
     if "port" in low:
         return "port"
     return "other"
