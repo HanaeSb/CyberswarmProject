@@ -178,6 +178,7 @@ class ToolGateway:
         self.old_tools = sys.modules["tools"]   # old/tools.py, for SQLMAP_PATH
         self._sandbox_id = None
         self._sandbox_name = SANDBOX_NAME + "-" + uuid.uuid4().hex[:10]
+        self._auth_cache = {}   # host -> (cookie_str, extra_params): DVWA/WebGoat login
 
     async def call(self, tool: str, params: dict) -> dict:
         params = dict(params)
@@ -195,6 +196,8 @@ class ToolGateway:
             return await asyncio.to_thread(self.sandbox_apply, params.get("fix", ""))
         if tool == "health_check":
             return await asyncio.to_thread(self.health_check, params.get("url", SANDBOX_URL))
+        if tool == "sqlmap_checkup":   # fixed version, see sqlmap_scan below
+            return await asyncio.to_thread(self.sqlmap_scan, params.get("url", ""))
         if tool in ROOT_URL_TOOLS and "url" in params:
             asked = params["url"]
             params["url"] = site_root(asked)
@@ -238,7 +241,139 @@ class ToolGateway:
         self.server.tools._log_evidence("nmap_ports", result)
         return result
 
+    # ---------- Step 1 (final runs): a sqlmap_checkup that really tests ----------
+
+    def sqlmap_scan(self, url: str) -> dict:
+        """Replaces the old sqlmap_checkup for the agents. The old tool had two bugs:
+        - it said "vulnerable" whenever sqlmap's log contained words like
+          "sql injection", which sqlmap prints for every test (even on a safe site);
+        - it sent the search parameter as a POST body (--data "q=test"), so the real
+          GET search was never tested.
+        Here: the same candidate endpoints (from the app profile), each tested with
+        sqlmap_endpoint, which reads sqlmap's verdict strictly."""
+        root = site_root(url)
+        result = {"tool": "sqlmap_check", "url": root}
+        scope = self.server.tools.check_validation_scope(root)
+        if not scope.get("is_allowed"):
+            return {**result, "status": "refused", **scope}
+        # Re-detect the app for THIS target: the old tools cache app_profile, so a
+        # second target in the same process would otherwise reuse the first one's.
+        from tools import _detect_app_profile
+        try:
+            self.server.tools.app_profile = _detect_app_profile(root)
+        except Exception:
+            self.server.tools.app_profile = None
+        # A target that does not answer is NOT "not vulnerable": say the test failed
+        try:
+            requests.get(root, timeout=5)
+        except requests.RequestException as e:
+            return {**result, "status": "failed", "vulnerable": None,
+                    "error": f"target not reachable ({type(e).__name__}): is the app running?"}
+        # For each documented GET endpoint, find the parameter to test: either the
+        # explicit "param" field (Juice Shop) or the first query parameter in the
+        # url_suffix that is not a submit button (DVWA: /sqli/?id=1&Submit=Submit).
+        from urllib.parse import parse_qs
+        endpoints = []
+        for ep in self.server.tools._get_sqli_endpoints(root):
+            if ep["method"] != "GET":
+                continue
+            param = ep.get("param")
+            if not param:
+                q = [k for k in parse_qs(urlparse(ep["url_suffix"]).query)
+                     if k.lower() not in ("submit", "login")]
+                param = q[0] if q else None
+            if param:
+                endpoints.append((urlparse(ep["url_suffix"]).path, param))
+        tests = []
+        for path, param in endpoints[:3]:
+            r = self.sqlmap_endpoint(root + path, param)
+            tests.append({k: r.get(k) for k in ("url", "param", "status", "vulnerable",
+                                                "verdict_line", "payloads", "note")
+                          if r.get(k) not in (None, "", [])})
+        vulnerable = any(t.get("vulnerable") for t in tests)
+        # Short list first, so the LLM cannot overlook the second or third endpoint
+        result["vulnerable_endpoints"] = [
+            f"{urlparse(t['url']).path} (parameter {t.get('param')})"
+            for t in tests if t.get("vulnerable")]
+        result.update(status="completed", vulnerable=vulnerable,
+                      app_profile=self.server.tools.app_profile,
+                      risk_level="critical" if vulnerable else "low",
+                      endpoints_tested=len(tests), test_results=tests,
+                      note="POST endpoints (e.g. login) are not tested by this tool yet")
+        self.server.tools._log_evidence("sqlmap_check", result)
+        return result
+
     # ---------- Phase 6: re-test one exact endpoint ----------
+
+    # ---------- Cyber-range (spec 7): some apps need a login before any scan ----------
+
+    def _auth(self, url: str):
+        """Return (cookie_str, extra_params) for an app that needs a login.
+
+        DVWA and WebGoat show nothing until you log in, and DVWA's SQLi is only
+        reachable at security level "low". Without this, sqlmap would see a login
+        page and report "not vulnerable" on an app that really is vulnerable.
+        Cached per host. Juice Shop needs nothing, so it returns ""."""
+        from tools import _detect_app_profile
+        host = urlparse(url).netloc
+        if host in self._auth_cache:
+            return self._auth_cache[host]
+        root = site_root(url)
+        try:
+            profile = _detect_app_profile(root)
+        except Exception:
+            profile = None
+        cookie = ""
+        if profile == "dvwa":
+            cookie = self._dvwa_login(root)
+        self._auth_cache[host] = cookie
+        return cookie
+
+    def _dvwa_login(self, root: str) -> str:
+        """Log in to DVWA (admin/password), make sure its database exists, and set the
+        security level to "low" (a cookie). Returns "PHPSESSID=...; security=low"."""
+        def token(path):
+            m = re.search(r"user_token'?\s*value='([0-9a-f]+)'", sess.get(root + path, timeout=5).text)
+            return m.group(1) if m else None
+        creds = {"username": "admin", "password": "password", "Login": "Login"}
+        try:
+            sess = requests.Session()
+            sess.post(root + "/login.php", data={**creds, "user_token": token("/login.php")}, timeout=5)
+            # create/reset the DB (harmless if it already exists)
+            sess.post(root + "/setup.php",
+                      data={"create_db": "Create / Reset Database", "user_token": token("/setup.php")},
+                      timeout=10)
+            # the DB reset can drop the session, so log in once more
+            sess.post(root + "/login.php", data={**creds, "user_token": token("/login.php")}, timeout=5)
+            phpsessid = sess.cookies.get("PHPSESSID", "")
+            cookie = f"PHPSESSID={phpsessid}; security=low" if phpsessid else ""
+            print(f"[Gateway] DVWA login: {'ok' if phpsessid else 'FAILED'} ({cookie})")
+            return cookie
+        except requests.RequestException as e:
+            print(f"[Gateway] DVWA login failed: {e}")
+            return ""
+
+    def _documented(self, url: str, param: str):
+        """If (app, path, param) is a documented injectable endpoint of the detected
+        app, return (test_value, extra_params) from the profile, so we test with real
+        values (DVWA's id is numeric) and trust the parameter instead of guessing.
+        Returns (None, {}) for an endpoint we do not have on file."""
+        from tools import _detect_app_profile, APP_PROFILES
+        from urllib.parse import parse_qs
+        root = site_root(url)
+        path = urlparse(url).path.rstrip("/")
+        try:
+            profile = _detect_app_profile(root)
+        except Exception:
+            return None, {}
+        for ep in APP_PROFILES.get(profile, {}).get("sqli_endpoints", []):
+            sp = urlparse(ep.get("url_suffix", ""))
+            if sp.path.rstrip("/") != path:
+                continue
+            q = {k: v[0] for k, v in parse_qs(sp.query).items()}
+            if param in q:
+                return q[param], {k: v for k, v in q.items() if k != param}
+        return None, {}
 
     def sqlmap_endpoint(self, url: str, param: str = None, timeout: int = 180) -> dict:
         result = {"tool": "sqlmap_endpoint", "url": url, "param": param}
@@ -250,16 +385,23 @@ class ToolGateway:
         if port:
             return {**result, "status": "refused", **port}
 
+        cookie = self._auth(url)   # "" for apps that need no login
+        cookies = {k: v for k, v in (p.split("=", 1) for p in cookie.split("; ") if "=" in p)}
+        documented_value, extra = self._documented(url, param) if param else (None, {})
+        known_param = documented_value is not None
+        test_value = documented_value or "a"
+        extra_q = "".join(f"&{k}={v}" for k, v in extra.items())
+
         # The test value must RETURN DATA: sqlmap compares the page for a "true" and a
         # "false" payload. q=1 matches no product, so both pages are empty and look
         # the same. "a" appears in almost every product name.
         if param:   # keep only the endpoint: an LLM may add "?q=" or "?q=test" itself
             url = url.split("?", 1)[0]
-        test_url = f"{url}?{param}=a" if param else url
+        test_url = (f"{url}?{param}={test_value}{extra_q}" if param else url)
 
         # 2. does the endpoint even exist? (Juice Shop answers unknown API paths with an error)
         try:
-            r = requests.get(test_url, timeout=5)
+            r = requests.get(test_url, timeout=5, cookies=cookies)
             result["http_status"] = r.status_code
             if r.status_code >= 400:
                 result.update(status="completed", vulnerable=False,
@@ -274,9 +416,9 @@ class ToolGateway:
         # 3. is it a REAL parameter of this endpoint? If changing its value does not
         # change the page, the app ignores it (e.g. a guessed name like "query"
         # instead of "q"): testing it proves nothing either way.
-        if param and "?" not in url:
+        if param and "?" not in url and not known_param:
             try:
-                other = requests.get(f"{url}?{param}=zq9xw", timeout=5)
+                other = requests.get(f"{url}?{param}=zq9xw{extra_q}", timeout=5, cookies=cookies)
                 if other.status_code == r.status_code and other.text == r.text:
                     result.update(status="inconclusive", vulnerable=False,
                                   note=f"parameter '{param}' does not change the response: "
@@ -298,6 +440,8 @@ class ToolGateway:
                    "--flush-session", "--output-dir", self.server.tools.evidence_dir]
             if param:
                 cmd += ["-p", param]
+            if cookie:
+                cmd += ["--cookie", cookie]
             print(f"[Gateway] sqlmap_endpoint: testing {test_url} param={param} "
                   f"(level {level}, risk {risk})")
             try:

@@ -13,3 +13,11 @@ class NetworkAgent(Agent):
                 "e.g. 'Port 3306 (mysql, MySQL 5.7.31) is open'. "
                 "Call each tool at most once, then give your final answer.")
         super().__init__(name, role, NETWORK_TOOLS, bus, store, gateway, llm, max_steps)
+
+    async def use_tool(self, tool, params):
+        """The Network agent always scans ALL the lab ports. If the LLM passes a
+        "ports" list (copied from recon's notes), a port recon missed is never seen.
+        Choosing ports is only for the validator, when it re-checks ONE claim."""
+        if tool == "nmap_ports":
+            params = {"url": params.get("url", "")}
+        return await super().use_tool(tool, params)

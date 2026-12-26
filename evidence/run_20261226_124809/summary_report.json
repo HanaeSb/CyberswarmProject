@@ -1,0 +1,31 @@
+{
+  "report_generated": "2026-12-26T12:49:54.446481",
+  "evidence_directory": "evidence/run_20261226_124809",
+  "run_id": null,
+  "title": "Security report for http://localhost:3000",
+  "target": "http://localhost:3000",
+  "total_checks": 3,
+  "findings_summary": [
+    {
+      "tool": "verified_finding",
+      "title": "SQL injection on /rest/products/search (parameter q)",
+      "severity": "critical",
+      "description": "found by web, confirmed by validator (evidence: sqlmap_checkup)",
+      "remediation": "Use parameterized queries for the search. [tested fix 'parameterize_search': fixed]"
+    },
+    {
+      "tool": "verified_finding",
+      "title": "Port 445 (microsoft-ds?, unknown) is open",
+      "severity": "medium",
+      "description": "found by network, confirmed by validator (evidence: nmap_ports)",
+      "remediation": "Firewall port 3306 so only the app can reach it. [tested fix 'close_port': manual fix proposed]"
+    },
+    {
+      "tool": "verified_finding",
+      "title": "Port 3306 (mysql, MySQL 8.0.42) is open",
+      "severity": "medium",
+      "description": "found by network, confirmed by validator (evidence: nmap_ports)",
+      "remediation": "Firewall port 3306 so only the app can reach it. [tested fix 'close_port': manual fix proposed]"
+    }
+  ]
+}

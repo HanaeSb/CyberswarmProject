@@ -1,0 +1,52 @@
+{
+  "report_generated": "2026-12-26T13:29:56.382966",
+  "evidence_directory": "evidence/run_20261226_131855",
+  "run_id": null,
+  "title": "Security report for http://localhost:3000",
+  "target": "http://localhost:3000",
+  "total_checks": 6,
+  "findings_summary": [
+    {
+      "tool": "verified_finding",
+      "title": "SQL injection on /rest/products/search (parameter q)",
+      "severity": "critical",
+      "description": "found by web, confirmed by validator (evidence: check_cookies, check_headers, sqlmap_checkup)",
+      "remediation": "Sanitize input parameters and use prepared statements to prevent SQL injection. [tested fix 'parameterize_search': fixed]"
+    },
+    {
+      "tool": "verified_finding",
+      "title": "Missing security header Content-Security-Policy on /",
+      "severity": "medium",
+      "description": "found by web, confirmed by validator (evidence: check_cookies, check_headers, sqlmap_checkup)",
+      "remediation": "Add Content-Security-Policy header to mitigate code injection risks. [tested fix 'None': no fix proposed]"
+    },
+    {
+      "tool": "verified_finding",
+      "title": "Missing security header X-XSS-Protection on /",
+      "severity": "medium",
+      "description": "found by web, confirmed by validator (evidence: check_cookies, check_headers, sqlmap_checkup)",
+      "remediation": "Implement X-XSS-Protection header to enable browser protection against XSS attacks. [tested fix 'None': no fix proposed]"
+    },
+    {
+      "tool": "verified_finding",
+      "title": "Missing security header Referrer-Policy on /",
+      "severity": "medium",
+      "description": "found by web, confirmed by validator (evidence: check_cookies, check_headers, sqlmap_checkup)",
+      "remediation": "Set Referrer-Policy header to control how referrer information is sent with requests. [tested fix 'None': no fix proposed]"
+    },
+    {
+      "tool": "verified_finding",
+      "title": "Missing security header Permissions-Policy on /",
+      "severity": "medium",
+      "description": "found by web, confirmed by validator (evidence: check_cookies, check_headers, sqlmap_checkup)",
+      "remediation": "Configure Permissions-Policy header to restrict use of certain browser APIs. [tested fix 'None': no fix proposed]"
+    },
+    {
+      "tool": "verified_finding",
+      "title": "Port 3306 (mysql, MySQL 8.0.42) is open",
+      "severity": "high",
+      "description": "found by network, confirmed by validator (evidence: nmap_ports)",
+      "remediation": "Secure access to port 3306 by using a firewall or network segmentation to limit exposure and implement strong authentication methods. [tested fix 'close_port': manual fix proposed]"
+    }
+  ]
+}

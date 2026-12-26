@@ -1,0 +1,45 @@
+{
+  "report_generated": "2026-12-26T14:04:46.983494",
+  "evidence_directory": "evidence/run_20261226_135515",
+  "run_id": "report_20261226_140446_be13af90",
+  "title": "Security report for http://localhost:3000",
+  "target": "http://localhost:3000",
+  "total_checks": 5,
+  "findings_summary": [
+    {
+      "tool": "verified_finding",
+      "title": "SQL injection on /rest/products/search (parameter q)",
+      "severity": "critical",
+      "description": "found by web, confirmed by validator (re-tested with: sqlmap_endpoint)",
+      "remediation": "Sanitize input and use prepared statements to prevent SQL injection. [tested fix 'parameterize_search': fixed]"
+    },
+    {
+      "tool": "verified_finding",
+      "title": "Missing security header Content-Security-Policy on /",
+      "severity": "low",
+      "description": "found by web, confirmed by validator (re-tested with: check_headers)",
+      "remediation": "Make the web server send this header on every response (in Express, for example with the helmet middleware), with a value suited to the app. [tested fix 'add_security_header': manual fix proposed]"
+    },
+    {
+      "tool": "verified_finding",
+      "title": "Missing security header X-XSS-Protection on /",
+      "severity": "low",
+      "description": "found by web, confirmed by validator (re-tested with: check_headers)",
+      "remediation": "Make the web server send this header on every response (in Express, for example with the helmet middleware), with a value suited to the app. [tested fix 'add_security_header': manual fix proposed]"
+    },
+    {
+      "tool": "verified_finding",
+      "title": "Missing security header Referrer-Policy on /",
+      "severity": "low",
+      "description": "found by web, confirmed by validator (re-tested with: check_headers)",
+      "remediation": "Make the web server send this header on every response (in Express, for example with the helmet middleware), with a value suited to the app. [tested fix 'add_security_header': manual fix proposed]"
+    },
+    {
+      "tool": "verified_finding",
+      "title": "Port 3306 (mysql, MySQL 8.0.42) is open",
+      "severity": "critical",
+      "description": "found by network, confirmed by validator (re-tested with: cve_lookup, nmap_ports)",
+      "remediation": "Close port 3306 or restrict access to trusted IPs. [tested fix 'close_port': manual fix proposed]"
+    }
+  ]
+}

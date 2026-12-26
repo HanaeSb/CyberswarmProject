@@ -1,0 +1,32 @@
+{
+  "tool": "sqlmap_check",
+  "url": "http://localhost:3001",
+  "status": "completed",
+  "vulnerable": false,
+  "risk_level": "low",
+  "endpoints_tested": 3,
+  "test_results": [
+    {
+      "url": "http://localhost:3001/search",
+      "param": "q",
+      "status": "inconclusive",
+      "vulnerable": false,
+      "note": "parameter 'q' does not change the response: it is probably not a parameter of this endpoint, so this test cannot confirm or reject the claim"
+    },
+    {
+      "url": "http://localhost:3001/index.php",
+      "param": "id",
+      "status": "inconclusive",
+      "vulnerable": false,
+      "note": "parameter 'id' does not change the response: it is probably not a parameter of this endpoint, so this test cannot confirm or reject the claim"
+    },
+    {
+      "url": "http://localhost:3001/api/users",
+      "param": "id",
+      "status": "completed",
+      "vulnerable": false,
+      "note": "endpoint answers HTTP 401: not found or not reachable, so the claim cannot be reproduced"
+    }
+  ],
+  "note": "POST endpoints (e.g. login) are not tested by this tool yet"
+}

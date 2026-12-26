@@ -1,0 +1,24 @@
+{
+  "report_generated": "2026-12-26T13:48:37.573599",
+  "evidence_directory": "evidence/run_20261226_134504",
+  "run_id": "report_20261226_134837_85a85af3",
+  "title": "Security report for http://localhost:3000",
+  "target": "http://localhost:3000",
+  "total_checks": 2,
+  "findings_summary": [
+    {
+      "tool": "verified_finding",
+      "title": "Port 3306 (mysql, MySQL 8.0.42) is open",
+      "severity": "critical",
+      "description": "found by network, confirmed by validator (re-tested with: cve_lookup, nmap_ports)",
+      "remediation": "Close port 3306 or secure it with a firewall. [tested fix 'close_port': manual fix proposed]"
+    },
+    {
+      "tool": "verified_finding",
+      "title": "Port 8081 (http, Apache httpd 2.4.25 ((Debian))) is open",
+      "severity": "critical",
+      "description": "found by network, confirmed by validator (re-tested with: nmap_ports)",
+      "remediation": "Close port 8081 or secure it with a firewall. [tested fix 'close_port': manual fix proposed]"
+    }
+  ]
+}

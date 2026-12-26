@@ -1,0 +1,1025 @@
+{
+  "settings": {
+    "target": "http://localhost:3000",
+    "brains": "scripted",
+    "approval": "auto_approve"
+  },
+  "selection": [
+    {
+      "skill": "web",
+      "agent": "web",
+      "selected": true,
+      "why": "recon mentions ['endpoint', '/rest']"
+    },
+    {
+      "skill": "network",
+      "agent": "network",
+      "selected": true,
+      "why": "recon mentions [' port', 'mysql']"
+    }
+  ],
+  "decisions": [
+    {
+      "finding_id": "de15bb4d",
+      "claim": "SQL injection on /rest/products/search (parameter q)",
+      "claimed_by": "web",
+      "validator_verdict": "confirmed",
+      "validator_confidence": 0.9,
+      "decision": "confirmed",
+      "reason": "Independently reproduced: sqlmap reproduced the injection on the search parameter",
+      "trust_before": 0.5,
+      "trust_after": 0.667
+    },
+    {
+      "finding_id": "a53dcfa8",
+      "claim": "Port 445 (microsoft-ds?, unknown) is open",
+      "claimed_by": "network",
+      "validator_verdict": "confirmed",
+      "validator_confidence": 0.9,
+      "decision": "confirmed",
+      "reason": "Independently reproduced: my own nmap scan shows the port open",
+      "trust_before": 0.5,
+      "trust_after": 0.667
+    },
+    {
+      "finding_id": "400d4b4c",
+      "claim": "Port 3306 (mysql, MySQL 8.0.42) is open",
+      "claimed_by": "network",
+      "validator_verdict": "confirmed",
+      "validator_confidence": 0.9,
+      "decision": "confirmed",
+      "reason": "Independently reproduced: my own nmap scan shows the port open",
+      "trust_before": 0.667,
+      "trust_after": 0.75
+    }
+  ],
+  "remediation": [
+    {
+      "finding_id": "de15bb4d",
+      "claim": "SQL injection on /rest/products/search (parameter q)",
+      "fix": "parameterize_search",
+      "fix_text": "Rewrite the search query as a parameterized query: the user's text is sent to the database as a value, so it can never change the SQL.",
+      "why": "scripted choice",
+      "target": "http://localhost:3000",
+      "approved_by": "auto_approve",
+      "status": "fixed",
+      "sandbox_url": "http://localhost:3001",
+      "app_ok": true,
+      "health": [
+        {
+          "check": "home page answers",
+          "ok": true,
+          "http_status": 200
+        },
+        {
+          "check": "search 'apple' returns products",
+          "ok": true,
+          "http_status": 200,
+          "products": 3
+        }
+      ],
+      "retest_finding_id": "fe038963",
+      "retest_evidence_refs": [
+        "obs-e43f70"
+      ],
+      "retest": "rejected",
+      "retest_reason": "Validator could not reproduce it: sqlmap found no injectable parameter",
+      "cleanup": {
+        "status": "completed"
+      }
+    },
+    {
+      "finding_id": "a53dcfa8",
+      "claim": "Port 445 (microsoft-ds?, unknown) is open",
+      "fix": "close_port",
+      "fix_text": "Stop publishing this port (remove it from the 'ports' of docker-compose, or block it in the firewall) so that only the app can reach the service.",
+      "why": "scripted choice",
+      "target": "http://localhost:3000",
+      "status": "manual fix proposed",
+      "cleanup": {
+        "status": "completed"
+      }
+    },
+    {
+      "finding_id": "400d4b4c",
+      "claim": "Port 3306 (mysql, MySQL 8.0.42) is open",
+      "fix": "close_port",
+      "fix_text": "Stop publishing this port (remove it from the 'ports' of docker-compose, or block it in the firewall) so that only the app can reach the service.",
+      "why": "scripted choice",
+      "target": "http://localhost:3000",
+      "status": "manual fix proposed",
+      "cleanup": {
+        "status": "completed"
+      }
+    }
+  ],
+  "report_file": "reports\\report_20261226_124954_98a3f3b3.json",
+  "pdf_file": "evidence/run_20261226_124809/report.pdf",
+  "trust": {
+    "network": 0.75,
+    "web": 0.667
+  },
+  "cost": {
+    "seconds": 104.8,
+    "messages": 32,
+    "llm_calls": 18,
+    "tokens": 0,
+    "tool_calls": 11
+  },
+  "per_agent": {
+    "recon": {
+      "llm_calls": 3,
+      "tokens": 0,
+      "tool_calls": 2,
+      "blocked_calls": 0
+    },
+    "web": {
+      "llm_calls": 2,
+      "tokens": 0,
+      "tool_calls": 1,
+      "blocked_calls": 0
+    },
+    "network": {
+      "llm_calls": 2,
+      "tokens": 0,
+      "tool_calls": 1,
+      "blocked_calls": 0
+    },
+    "vulnerability": {
+      "llm_calls": 1,
+      "tokens": 0,
+      "tool_calls": 0,
+      "blocked_calls": 0
+    },
+    "validator": {
+      "llm_calls": 8,
+      "tokens": 0,
+      "tool_calls": 4,
+      "blocked_calls": 0
+    },
+    "remediation": {
+      "llm_calls": 1,
+      "tokens": 0,
+      "tool_calls": 3,
+      "blocked_calls": 0
+    },
+    "reporting": {
+      "llm_calls": 1,
+      "tokens": 0,
+      "tool_calls": 0,
+      "blocked_calls": 0
+    }
+  },
+  "messages": [
+    {
+      "sender": "coordinator",
+      "receiver": "recon",
+      "type": "task",
+      "content": {
+        "task": "Map the target http://localhost:3000 and report exposed endpoints."
+      },
+      "evidence_refs": [],
+      "confidence": 0.5,
+      "id": "d7ae3739",
+      "timestamp": "2026-12-26T12:48:09.673636+00:00"
+    },
+    {
+      "sender": "recon",
+      "receiver": "coordinator",
+      "type": "claim",
+      "content": {
+        "finding_id": "c1d3d023",
+        "claim": "Endpoint /rest/products/search is exposed",
+        "summary": "mapped the target"
+      },
+      "evidence_refs": [
+        "obs-fe8fdd",
+        "obs-1f24d1"
+      ],
+      "confidence": 0.5,
+      "id": "1e984023",
+      "timestamp": "2026-12-26T12:48:23.154182+00:00"
+    },
+    {
+      "sender": "recon",
+      "receiver": "coordinator",
+      "type": "claim",
+      "content": {
+        "finding_id": "121dddea",
+        "claim": "Port 445 (microsoft-ds?) is open",
+        "summary": "mapped the target"
+      },
+      "evidence_refs": [
+        "obs-fe8fdd",
+        "obs-1f24d1"
+      ],
+      "confidence": 0.5,
+      "id": "24f266a7",
+      "timestamp": "2026-12-26T12:48:23.154182+00:00"
+    },
+    {
+      "sender": "recon",
+      "receiver": "coordinator",
+      "type": "claim",
+      "content": {
+        "finding_id": "63464d34",
+        "claim": "Port 3306 (mysql) is open",
+        "summary": "mapped the target"
+      },
+      "evidence_refs": [
+        "obs-fe8fdd",
+        "obs-1f24d1"
+      ],
+      "confidence": 0.5,
+      "id": "d4d3c785",
+      "timestamp": "2026-12-26T12:48:23.155190+00:00"
+    },
+    {
+      "sender": "coordinator",
+      "receiver": "web",
+      "type": "task",
+      "content": {
+        "task": "Target: http://localhost:3000\nRecon results: Endpoint /rest/products/search is exposed; Port 445 (microsoft-ds?) is open; Port 3306 (mysql) is open\nLook for web vulnerabilities, especially SQL injection."
+      },
+      "evidence_refs": [],
+      "confidence": 0.5,
+      "id": "3d342720",
+      "timestamp": "2026-12-26T12:48:24.163138+00:00"
+    },
+    {
+      "sender": "web",
+      "receiver": "coordinator",
+      "type": "claim",
+      "content": {
+        "finding_id": "de15bb4d",
+        "claim": "SQL injection on /rest/products/search (parameter q)",
+        "summary": "sqlmap found an injection in the search"
+      },
+      "evidence_refs": [
+        "obs-6a5f1b"
+      ],
+      "confidence": 0.5,
+      "id": "be30ee47",
+      "timestamp": "2026-12-26T12:48:32.352007+00:00"
+    },
+    {
+      "sender": "coordinator",
+      "receiver": "network",
+      "type": "task",
+      "content": {
+        "task": "Target: http://localhost:3000\nRecon results: Endpoint /rest/products/search is exposed; Port 445 (microsoft-ds?) is open; Port 3306 (mysql) is open\nCheck the host's open ports and services and report risky exposures."
+      },
+      "evidence_refs": [],
+      "confidence": 0.5,
+      "id": "4bccca19",
+      "timestamp": "2026-12-26T12:48:33.355028+00:00"
+    },
+    {
+      "sender": "network",
+      "receiver": "coordinator",
+      "type": "claim",
+      "content": {
+        "finding_id": "a53dcfa8",
+        "claim": "Port 445 (microsoft-ds?, unknown) is open",
+        "summary": "port scan done"
+      },
+      "evidence_refs": [
+        "obs-bf0c57"
+      ],
+      "confidence": 0.5,
+      "id": "a306221b",
+      "timestamp": "2026-12-26T12:48:44.849405+00:00"
+    },
+    {
+      "sender": "network",
+      "receiver": "coordinator",
+      "type": "claim",
+      "content": {
+        "finding_id": "400d4b4c",
+        "claim": "Port 3306 (mysql, MySQL 8.0.42) is open",
+        "summary": "port scan done"
+      },
+      "evidence_refs": [
+        "obs-bf0c57"
+      ],
+      "confidence": 0.5,
+      "id": "b7deebf6",
+      "timestamp": "2026-12-26T12:48:44.849405+00:00"
+    },
+    {
+      "sender": "coordinator",
+      "receiver": "vulnerability",
+      "type": "task",
+      "content": {
+        "task": "Target: http://localhost:3000\nFindings from the team:\n- Port 3306 (mysql, MySQL 8.0.42) is open\nCheck each product and version against the known vulnerabilities."
+      },
+      "evidence_refs": [],
+      "confidence": 0.5,
+      "id": "d313570c",
+      "timestamp": "2026-12-26T12:48:45.854252+00:00"
+    },
+    {
+      "sender": "vulnerability",
+      "receiver": "coordinator",
+      "type": "info",
+      "content": {
+        "summary": "no CVE match"
+      },
+      "evidence_refs": [],
+      "confidence": 0.5,
+      "id": "358991b2",
+      "timestamp": "2026-12-26T12:48:45.854776+00:00"
+    },
+    {
+      "sender": "coordinator",
+      "receiver": "validator",
+      "type": "verify_request",
+      "content": {
+        "finding_id": "de15bb4d",
+        "claim": "SQL injection on /rest/products/search (parameter q)",
+        "target": "http://localhost:3000"
+      },
+      "evidence_refs": [
+        "obs-6a5f1b"
+      ],
+      "confidence": 0.5,
+      "id": "3a220d41",
+      "timestamp": "2026-12-26T12:48:46.864476+00:00"
+    },
+    {
+      "sender": "coordinator",
+      "receiver": "validator",
+      "type": "verify_request",
+      "content": {
+        "finding_id": "a53dcfa8",
+        "claim": "Port 445 (microsoft-ds?, unknown) is open",
+        "target": "http://localhost:3000"
+      },
+      "evidence_refs": [
+        "obs-bf0c57"
+      ],
+      "confidence": 0.5,
+      "id": "939433b8",
+      "timestamp": "2026-12-26T12:48:46.864476+00:00"
+    },
+    {
+      "sender": "coordinator",
+      "receiver": "validator",
+      "type": "verify_request",
+      "content": {
+        "finding_id": "400d4b4c",
+        "claim": "Port 3306 (mysql, MySQL 8.0.42) is open",
+        "target": "http://localhost:3000"
+      },
+      "evidence_refs": [
+        "obs-bf0c57"
+      ],
+      "confidence": 0.5,
+      "id": "8257bb4b",
+      "timestamp": "2026-12-26T12:48:46.864476+00:00"
+    },
+    {
+      "sender": "validator",
+      "receiver": "coordinator",
+      "type": "verdict",
+      "content": {
+        "finding_id": "de15bb4d",
+        "verdict": "confirmed",
+        "reason": "sqlmap reproduced the injection on the search parameter"
+      },
+      "evidence_refs": [
+        "obs-140495"
+      ],
+      "confidence": 0.9,
+      "id": "25a86755",
+      "timestamp": "2026-12-26T12:48:54.861041+00:00"
+    },
+    {
+      "sender": "validator",
+      "receiver": "coordinator",
+      "type": "verdict",
+      "content": {
+        "finding_id": "a53dcfa8",
+        "verdict": "confirmed",
+        "reason": "my own nmap scan shows the port open"
+      },
+      "evidence_refs": [
+        "obs-dc101f"
+      ],
+      "confidence": 0.9,
+      "id": "ab270537",
+      "timestamp": "2026-12-26T12:49:01.524436+00:00"
+    },
+    {
+      "sender": "validator",
+      "receiver": "coordinator",
+      "type": "verdict",
+      "content": {
+        "finding_id": "400d4b4c",
+        "verdict": "confirmed",
+        "reason": "my own nmap scan shows the port open"
+      },
+      "evidence_refs": [
+        "obs-9d2e52"
+      ],
+      "confidence": 0.9,
+      "id": "fcdc3922",
+      "timestamp": "2026-12-26T12:49:02.051082+00:00"
+    },
+    {
+      "sender": "coordinator",
+      "receiver": "remediation",
+      "type": "task",
+      "content": {
+        "task": "Propose and test fixes for the confirmed findings.",
+        "target": "http://localhost:3000",
+        "findings": [
+          {
+            "finding_id": "de15bb4d",
+            "claim": "SQL injection on /rest/products/search (parameter q)"
+          },
+          {
+            "finding_id": "a53dcfa8",
+            "claim": "Port 445 (microsoft-ds?, unknown) is open"
+          },
+          {
+            "finding_id": "400d4b4c",
+            "claim": "Port 3306 (mysql, MySQL 8.0.42) is open"
+          }
+        ]
+      },
+      "evidence_refs": [],
+      "confidence": 0.5,
+      "id": "40856b28",
+      "timestamp": "2026-12-26T12:49:02.051082+00:00"
+    },
+    {
+      "sender": "remediation",
+      "receiver": "coordinator",
+      "type": "info",
+      "content": {
+        "fixes": [
+          {
+            "finding_id": "de15bb4d",
+            "claim": "SQL injection on /rest/products/search (parameter q)",
+            "fix": "parameterize_search",
+            "fix_text": "Rewrite the search query as a parameterized query: the user's text is sent to the database as a value, so it can never change the SQL.",
+            "why": "scripted choice",
+            "target": "http://localhost:3000",
+            "approved_by": "auto_approve",
+            "status": "fixed",
+            "sandbox_url": "http://localhost:3001",
+            "app_ok": true,
+            "health": [
+              {
+                "check": "home page answers",
+                "ok": true,
+                "http_status": 200
+              },
+              {
+                "check": "search 'apple' returns products",
+                "ok": true,
+                "http_status": 200,
+                "products": 3
+              }
+            ],
+            "retest_finding_id": "fe038963",
+            "retest_evidence_refs": [
+              "obs-e43f70"
+            ],
+            "retest": "rejected",
+            "retest_reason": "Validator could not reproduce it: sqlmap found no injectable parameter",
+            "cleanup": {
+              "status": "completed"
+            }
+          },
+          {
+            "finding_id": "a53dcfa8",
+            "claim": "Port 445 (microsoft-ds?, unknown) is open",
+            "fix": "close_port",
+            "fix_text": "Stop publishing this port (remove it from the 'ports' of docker-compose, or block it in the firewall) so that only the app can reach the service.",
+            "why": "scripted choice",
+            "target": "http://localhost:3000",
+            "status": "manual fix proposed",
+            "cleanup": {
+              "status": "completed"
+            }
+          },
+          {
+            "finding_id": "400d4b4c",
+            "claim": "Port 3306 (mysql, MySQL 8.0.42) is open",
+            "fix": "close_port",
+            "fix_text": "Stop publishing this port (remove it from the 'ports' of docker-compose, or block it in the firewall) so that only the app can reach the service.",
+            "why": "scripted choice",
+            "target": "http://localhost:3000",
+            "status": "manual fix proposed",
+            "cleanup": {
+              "status": "completed"
+            }
+          }
+        ]
+      },
+      "evidence_refs": [],
+      "confidence": 0.5,
+      "id": "080504e8",
+      "timestamp": "2026-12-26T12:49:19.811604+00:00"
+    },
+    {
+      "sender": "coordinator",
+      "receiver": "validator",
+      "type": "verify_request",
+      "content": {
+        "finding_id": "fe038963",
+        "claim": "SQL injection on /rest/products/search (parameter q)",
+        "target": "http://localhost:3001"
+      },
+      "evidence_refs": [],
+      "confidence": 0.5,
+      "id": "1a8c570a",
+      "timestamp": "2026-12-26T12:49:19.811604+00:00"
+    },
+    {
+      "sender": "validator",
+      "receiver": "coordinator",
+      "type": "verdict",
+      "content": {
+        "finding_id": "fe038963",
+        "verdict": "rejected",
+        "reason": "sqlmap found no injectable parameter"
+      },
+      "evidence_refs": [
+        "obs-e43f70"
+      ],
+      "confidence": 0.8,
+      "id": "4c2f15fd",
+      "timestamp": "2026-12-26T12:49:54.004959+00:00"
+    },
+    {
+      "sender": "coordinator",
+      "receiver": "remediation",
+      "type": "task",
+      "content": {
+        "findings": [],
+        "cleanup": true
+      },
+      "evidence_refs": [],
+      "confidence": 0.5,
+      "id": "a19d9490",
+      "timestamp": "2026-12-26T12:49:54.004959+00:00"
+    },
+    {
+      "sender": "remediation",
+      "receiver": "coordinator",
+      "type": "info",
+      "content": {
+        "cleanup": {
+          "status": "completed"
+        }
+      },
+      "evidence_refs": [],
+      "confidence": 0.5,
+      "id": "9834740e",
+      "timestamp": "2026-12-26T12:49:54.437636+00:00"
+    },
+    {
+      "sender": "coordinator",
+      "receiver": "reporting",
+      "type": "task",
+      "content": {
+        "task": "Write the final report.",
+        "target": "http://localhost:3000",
+        "trust": {
+          "network": 0.75,
+          "web": 0.667
+        },
+        "decisions": [
+          {
+            "finding_id": "de15bb4d",
+            "claim": "SQL injection on /rest/products/search (parameter q)",
+            "claimed_by": "web",
+            "validator_verdict": "confirmed",
+            "validator_confidence": 0.9,
+            "decision": "confirmed",
+            "reason": "Independently reproduced: sqlmap reproduced the injection on the search parameter",
+            "trust_before": 0.5,
+            "trust_after": 0.667
+          },
+          {
+            "finding_id": "a53dcfa8",
+            "claim": "Port 445 (microsoft-ds?, unknown) is open",
+            "claimed_by": "network",
+            "validator_verdict": "confirmed",
+            "validator_confidence": 0.9,
+            "decision": "confirmed",
+            "reason": "Independently reproduced: my own nmap scan shows the port open",
+            "trust_before": 0.5,
+            "trust_after": 0.667
+          },
+          {
+            "finding_id": "400d4b4c",
+            "claim": "Port 3306 (mysql, MySQL 8.0.42) is open",
+            "claimed_by": "network",
+            "validator_verdict": "confirmed",
+            "validator_confidence": 0.9,
+            "decision": "confirmed",
+            "reason": "Independently reproduced: my own nmap scan shows the port open",
+            "trust_before": 0.667,
+            "trust_after": 0.75
+          }
+        ],
+        "remediation": [
+          {
+            "finding_id": "de15bb4d",
+            "claim": "SQL injection on /rest/products/search (parameter q)",
+            "fix": "parameterize_search",
+            "fix_text": "Rewrite the search query as a parameterized query: the user's text is sent to the database as a value, so it can never change the SQL.",
+            "why": "scripted choice",
+            "target": "http://localhost:3000",
+            "approved_by": "auto_approve",
+            "status": "fixed",
+            "sandbox_url": "http://localhost:3001",
+            "app_ok": true,
+            "health": [
+              {
+                "check": "home page answers",
+                "ok": true,
+                "http_status": 200
+              },
+              {
+                "check": "search 'apple' returns products",
+                "ok": true,
+                "http_status": 200,
+                "products": 3
+              }
+            ],
+            "retest_finding_id": "fe038963",
+            "retest_evidence_refs": [
+              "obs-e43f70"
+            ],
+            "retest": "rejected",
+            "retest_reason": "Validator could not reproduce it: sqlmap found no injectable parameter",
+            "cleanup": {
+              "status": "completed"
+            }
+          },
+          {
+            "finding_id": "a53dcfa8",
+            "claim": "Port 445 (microsoft-ds?, unknown) is open",
+            "fix": "close_port",
+            "fix_text": "Stop publishing this port (remove it from the 'ports' of docker-compose, or block it in the firewall) so that only the app can reach the service.",
+            "why": "scripted choice",
+            "target": "http://localhost:3000",
+            "status": "manual fix proposed",
+            "cleanup": {
+              "status": "completed"
+            }
+          },
+          {
+            "finding_id": "400d4b4c",
+            "claim": "Port 3306 (mysql, MySQL 8.0.42) is open",
+            "fix": "close_port",
+            "fix_text": "Stop publishing this port (remove it from the 'ports' of docker-compose, or block it in the firewall) so that only the app can reach the service.",
+            "why": "scripted choice",
+            "target": "http://localhost:3000",
+            "status": "manual fix proposed",
+            "cleanup": {
+              "status": "completed"
+            }
+          }
+        ]
+      },
+      "evidence_refs": [],
+      "confidence": 0.5,
+      "id": "5b562f04",
+      "timestamp": "2026-12-26T12:49:54.437636+00:00"
+    },
+    {
+      "sender": "reporting",
+      "receiver": "coordinator",
+      "type": "info",
+      "content": {
+        "report_file": "reports\\report_20261226_124954_98a3f3b3.json",
+        "pdf_file": "evidence/run_20261226_124809/report.pdf",
+        "confirmed": 3,
+        "not_confirmed": 0
+      },
+      "evidence_refs": [],
+      "confidence": 0.5,
+      "id": "b40669c1",
+      "timestamp": "2026-12-26T12:49:54.478190+00:00"
+    },
+    {
+      "sender": "coordinator",
+      "receiver": "recon",
+      "type": "info",
+      "content": {
+        "command": "stop"
+      },
+      "evidence_refs": [],
+      "confidence": 0.5,
+      "id": "3bcc0a8c",
+      "timestamp": "2026-12-26T12:49:54.478708+00:00"
+    },
+    {
+      "sender": "coordinator",
+      "receiver": "web",
+      "type": "info",
+      "content": {
+        "command": "stop"
+      },
+      "evidence_refs": [],
+      "confidence": 0.5,
+      "id": "f1d99621",
+      "timestamp": "2026-12-26T12:49:54.478708+00:00"
+    },
+    {
+      "sender": "coordinator",
+      "receiver": "network",
+      "type": "info",
+      "content": {
+        "command": "stop"
+      },
+      "evidence_refs": [],
+      "confidence": 0.5,
+      "id": "14f97e48",
+      "timestamp": "2026-12-26T12:49:54.478708+00:00"
+    },
+    {
+      "sender": "coordinator",
+      "receiver": "vulnerability",
+      "type": "info",
+      "content": {
+        "command": "stop"
+      },
+      "evidence_refs": [],
+      "confidence": 0.5,
+      "id": "45d1ae64",
+      "timestamp": "2026-12-26T12:49:54.478708+00:00"
+    },
+    {
+      "sender": "coordinator",
+      "receiver": "validator",
+      "type": "info",
+      "content": {
+        "command": "stop"
+      },
+      "evidence_refs": [],
+      "confidence": 0.5,
+      "id": "8167701e",
+      "timestamp": "2026-12-26T12:49:54.478708+00:00"
+    },
+    {
+      "sender": "coordinator",
+      "receiver": "remediation",
+      "type": "info",
+      "content": {
+        "command": "stop"
+      },
+      "evidence_refs": [],
+      "confidence": 0.5,
+      "id": "2544a5e1",
+      "timestamp": "2026-12-26T12:49:54.478708+00:00"
+    },
+    {
+      "sender": "coordinator",
+      "receiver": "reporting",
+      "type": "info",
+      "content": {
+        "command": "stop"
+      },
+      "evidence_refs": [],
+      "confidence": 0.5,
+      "id": "5358c603",
+      "timestamp": "2026-12-26T12:49:54.478708+00:00"
+    }
+  ],
+  "observations": [
+    {
+      "id": "obs-fe8fdd",
+      "agent": "recon",
+      "tool": "discover",
+      "timestamp": "2026-12-26T12:48:10.183596+00:00",
+      "status": null,
+      "vulnerable": null,
+      "url": null
+    },
+    {
+      "id": "obs-1f24d1",
+      "agent": "recon",
+      "tool": "nmap_ports",
+      "timestamp": "2026-12-26T12:48:23.154182+00:00",
+      "status": "completed",
+      "vulnerable": null,
+      "url": "http://localhost:3000"
+    },
+    {
+      "id": "obs-6a5f1b",
+      "agent": "web",
+      "tool": "sqlmap_checkup",
+      "timestamp": "2026-12-26T12:48:32.352007+00:00",
+      "status": "completed",
+      "vulnerable": true,
+      "url": "http://localhost:3000"
+    },
+    {
+      "id": "obs-bf0c57",
+      "agent": "network",
+      "tool": "nmap_ports",
+      "timestamp": "2026-12-26T12:48:44.849405+00:00",
+      "status": "completed",
+      "vulnerable": null,
+      "url": "http://localhost:3000"
+    },
+    {
+      "id": "obs-140495",
+      "agent": "validator",
+      "tool": "sqlmap_endpoint",
+      "timestamp": "2026-12-26T12:48:54.860040+00:00",
+      "status": "completed",
+      "vulnerable": true,
+      "url": "http://localhost:3000/rest/products/search"
+    },
+    {
+      "id": "obs-dc101f",
+      "agent": "validator",
+      "tool": "nmap_ports",
+      "timestamp": "2026-12-26T12:49:01.524436+00:00",
+      "status": "completed",
+      "vulnerable": null,
+      "url": "http://localhost:3000"
+    },
+    {
+      "id": "obs-9d2e52",
+      "agent": "validator",
+      "tool": "nmap_ports",
+      "timestamp": "2026-12-26T12:49:02.051082+00:00",
+      "status": "completed",
+      "vulnerable": null,
+      "url": "http://localhost:3000"
+    },
+    {
+      "id": "obs-0e123f",
+      "agent": "remediation",
+      "tool": "sandbox_create",
+      "timestamp": "2026-12-26T12:49:08.764078+00:00",
+      "status": "completed",
+      "vulnerable": null,
+      "url": null
+    },
+    {
+      "id": "obs-4e80e9",
+      "agent": "remediation",
+      "tool": "sandbox_apply",
+      "timestamp": "2026-12-26T12:49:15.645346+00:00",
+      "status": "completed",
+      "vulnerable": null,
+      "url": null
+    },
+    {
+      "id": "obs-e349a0",
+      "agent": "remediation",
+      "tool": "health_check",
+      "timestamp": "2026-12-26T12:49:19.811604+00:00",
+      "status": "completed",
+      "vulnerable": null,
+      "url": "http://localhost:3001"
+    },
+    {
+      "id": "obs-e43f70",
+      "agent": "validator",
+      "tool": "sqlmap_endpoint",
+      "timestamp": "2026-12-26T12:49:54.004454+00:00",
+      "status": "completed",
+      "vulnerable": false,
+      "url": "http://localhost:3001/rest/products/search"
+    }
+  ],
+  "findings": [
+    {
+      "id": "c1d3d023",
+      "claim": "Endpoint /rest/products/search is exposed",
+      "claimed_by": "recon",
+      "state": "hypothesis",
+      "verdicts": [],
+      "evidence_refs": [
+        "obs-fe8fdd",
+        "obs-1f24d1"
+      ]
+    },
+    {
+      "id": "121dddea",
+      "claim": "Port 445 (microsoft-ds?) is open",
+      "claimed_by": "recon",
+      "state": "hypothesis",
+      "verdicts": [],
+      "evidence_refs": [
+        "obs-fe8fdd",
+        "obs-1f24d1"
+      ]
+    },
+    {
+      "id": "63464d34",
+      "claim": "Port 3306 (mysql) is open",
+      "claimed_by": "recon",
+      "state": "hypothesis",
+      "verdicts": [],
+      "evidence_refs": [
+        "obs-fe8fdd",
+        "obs-1f24d1"
+      ]
+    },
+    {
+      "id": "de15bb4d",
+      "claim": "SQL injection on /rest/products/search (parameter q)",
+      "claimed_by": "web",
+      "state": "confirmed",
+      "verdicts": [
+        {
+          "by": "validator",
+          "verdict": "confirmed",
+          "reason": "sqlmap reproduced the injection on the search parameter",
+          "timestamp": "2026-12-26T12:48:54.861041+00:00"
+        },
+        {
+          "by": "coordinator",
+          "verdict": "confirmed",
+          "reason": "Independently reproduced: sqlmap reproduced the injection on the search parameter",
+          "timestamp": "2026-12-26T12:49:02.051082+00:00"
+        }
+      ],
+      "evidence_refs": [
+        "obs-6a5f1b"
+      ]
+    },
+    {
+      "id": "a53dcfa8",
+      "claim": "Port 445 (microsoft-ds?, unknown) is open",
+      "claimed_by": "network",
+      "state": "confirmed",
+      "verdicts": [
+        {
+          "by": "validator",
+          "verdict": "confirmed",
+          "reason": "my own nmap scan shows the port open",
+          "timestamp": "2026-12-26T12:49:01.524436+00:00"
+        },
+        {
+          "by": "coordinator",
+          "verdict": "confirmed",
+          "reason": "Independently reproduced: my own nmap scan shows the port open",
+          "timestamp": "2026-12-26T12:49:02.051082+00:00"
+        }
+      ],
+      "evidence_refs": [
+        "obs-bf0c57"
+      ]
+    },
+    {
+      "id": "400d4b4c",
+      "claim": "Port 3306 (mysql, MySQL 8.0.42) is open",
+      "claimed_by": "network",
+      "state": "confirmed",
+      "verdicts": [
+        {
+          "by": "validator",
+          "verdict": "confirmed",
+          "reason": "my own nmap scan shows the port open",
+          "timestamp": "2026-12-26T12:49:02.051082+00:00"
+        },
+        {
+          "by": "coordinator",
+          "verdict": "confirmed",
+          "reason": "Independently reproduced: my own nmap scan shows the port open",
+          "timestamp": "2026-12-26T12:49:02.051082+00:00"
+        }
+      ],
+      "evidence_refs": [
+        "obs-bf0c57"
+      ]
+    },
+    {
+      "id": "fe038963",
+      "claim": "SQL injection on /rest/products/search (parameter q)",
+      "claimed_by": "remediation",
+      "state": "rejected",
+      "verdicts": [
+        {
+          "by": "validator",
+          "verdict": "rejected",
+          "reason": "sqlmap found no injectable parameter",
+          "timestamp": "2026-12-26T12:49:54.004454+00:00"
+        },
+        {
+          "by": "coordinator",
+          "verdict": "rejected",
+          "reason": "Validator could not reproduce it: sqlmap found no injectable parameter",
+          "timestamp": "2026-12-26T12:49:54.004959+00:00"
+        }
+      ],
+      "evidence_refs": [
+        "obs-4e80e9",
+        "obs-e349a0"
+      ]
+    }
+  ]
+}

@@ -1,9 +1,41 @@
+import re
+
 from core.evidence import VERDICTS
 from core.messages import Message
 from agents.base import Agent, parse_json
 
 VALIDATOR_TOOLS = ["sqlmap_endpoint", "sqlmap_checkup", "check_headers", "check_cookies",
                    "nmap_ports", "cve_lookup"]
+
+
+def tool_verdict(claim: str, raws: list, target: str):
+    """What the validator's OWN tool result says about a "missing header/cookie flag"
+    claim: "confirmed", "rejected", or None when the tools do not settle it.
+
+    These are yes/no facts written in the tool result, so no LLM judgment is needed.
+    Everything else (SQL injection, ports, CVEs) returns None: the LLM decides.
+    """
+    low = claim.lower()
+    if "missing" not in low:
+        return None
+    answers = set()
+    for raw in raws:
+        if (not isinstance(raw, dict) or raw.get("error")
+                or not str(raw.get("url", "")).startswith(target.rstrip("/"))):
+            continue
+        if raw.get("tool") == "check_headers" and "header" in low:
+            named = [f for f in raw.get("findings", []) if f["header"].lower() in low]
+            if len(named) == 1:      # several headers in one claim: not a yes/no fact
+                answers.add("confirmed" if named[0]["state"] == "missing" else "rejected")
+        if raw.get("tool") == "check_cookies" and "cookie" in low:
+            flags = [x for x in ("secure", "httponly", "samesite")
+                     if re.search(rf"\b{x}\b", low)]
+            named = [f for f in raw.get("findings", [])
+                     if re.search(rf"\b{re.escape(f['cookie_name'].lower())}\b", low)]
+            if len(flags) == 1 and len(named) == 1:
+                missing = {i["flag"].lower() for i in named[0]["issues"]}
+                answers.add("confirmed" if flags[0] in missing else "rejected")
+    return answers.pop() if len(answers) == 1 else None
 
 
 class _LastAnswer:
@@ -50,8 +82,12 @@ class ValidatorAgent(Agent):
             'says "inconclusive", your verdict is uncertain, not rejected.\n'
             'To finish: {"action": "final", "verdict": "confirmed|rejected|uncertain", '
             '"confidence": <0..1>, "summary": "<reason based on YOUR tool results>"}\n'
-            "confirmed = your own test reproduces the issue. "
-            "rejected = your own test clearly shows it is absent. "
+            "Your verdict is about the CLAIM: is the sentence true or false? "
+            "confirmed = your own test shows the claim is TRUE. "
+            "rejected = your own test shows the claim is FALSE. "
+            "Example: the claim says 'Missing header X'. If your tool shows X is missing, "
+            "the claim is TRUE: confirmed. If your tool shows X is present, the claim is "
+            "FALSE: rejected. "
             "uncertain = tool error, timeout or inconclusive result."
         )
 
@@ -80,6 +116,17 @@ class ValidatorAgent(Agent):
         result = await self.react(task)
         verdict, confidence, reason = self._read_verdict(result)
 
+        # The LLM sometimes reads the tool result correctly and still gives the opposite
+        # verdict. For yes/no facts the tool result wins; the LLM's own answer is kept,
+        # so its error rate can still be measured.
+        llm_verdict = verdict
+        fact = tool_verdict(msg.content["claim"],
+                            [self.store.observations[r]["raw"] for r in result["observations"]],
+                            msg.content["target"])
+        if fact and fact != verdict:
+            verdict, confidence = fact, 0.9
+            reason = f"Tool result decides ({fact}); the LLM had said {llm_verdict}. " + reason
+
         try:
             self.store.add_verdict(fid, self.name, verdict, reason)
         except ValueError as e:  # e.g. asked to validate its own claim
@@ -89,5 +136,6 @@ class ValidatorAgent(Agent):
 
         await self.bus.send(Message(
             self.name, msg.sender, "verdict",
-            {"finding_id": fid, "verdict": verdict, "reason": reason},
+            {"finding_id": fid, "verdict": verdict, "reason": reason,
+             "llm_verdict": llm_verdict},
             result["observations"], confidence=confidence))

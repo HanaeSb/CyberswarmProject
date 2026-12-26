@@ -1,0 +1,372 @@
+{
+  "title": "Security report for http://localhost:8081",
+  "generated": "2026-12-26T19:35:35",
+  "target": "http://localhost:8081",
+  "mode": "unspecified",
+  "summary": "Address critical SQL injection and open ports immediately. Ensure all security headers are implemented.",
+  "confirmed_findings": [
+    {
+      "id": "33da33e8",
+      "title": "SQL injection on /vulnerabilities/sqli/ (parameter id)",
+      "found_by": "web",
+      "confirmed_by": [
+        "validator"
+      ],
+      "verification_evidence": [
+        {
+          "validator": "validator",
+          "evidence_refs": [
+            "obs-669cf0"
+          ],
+          "confidence": 1.0
+        }
+      ],
+      "evidence_tools": [
+        "check_cookies",
+        "check_headers",
+        "sqlmap_checkup"
+      ],
+      "verified_with": [
+        "sqlmap_endpoint"
+      ],
+      "evidence_refs": [
+        "obs-bf697d",
+        "obs-84d03c",
+        "obs-e9df7d"
+      ],
+      "verdicts": [
+        {
+          "by": "validator",
+          "verdict": "confirmed",
+          "reason": "The SQL injection vulnerability was confirmed by sqlmap, which identified multiple types of injection points including boolean-based blind, error-based, and UNION query injection points.",
+          "timestamp": "2026-12-26T19:22:47.095615+00:00"
+        },
+        {
+          "by": "coordinator",
+          "verdict": "confirmed",
+          "reason": "Independently reproduced: The SQL injection vulnerability was confirmed by sqlmap, which identified multiple types of injection points including boolean-based blind, error-based, and UNION query injection points.",
+          "timestamp": "2026-12-26T19:34:22.994945+00:00"
+        }
+      ],
+      "severity": "critical",
+      "remediation": "Sanitize input and use prepared statements.",
+      "advice_source": "llm",
+      "fix_tested": {
+        "fix": null,
+        "fix_text": "",
+        "status": "no fix proposed",
+        "approved_by": null,
+        "app_ok": null,
+        "retest": null,
+        "retest_reason": null,
+        "retest_evidence_refs": null,
+        "cleanup": {
+          "status": "not needed"
+        }
+      }
+    },
+    {
+      "id": "07232c47",
+      "title": "Missing security header Content-Security-Policy on /",
+      "found_by": "web",
+      "confirmed_by": [
+        "validator"
+      ],
+      "verification_evidence": [
+        {
+          "validator": "validator",
+          "evidence_refs": [
+            "obs-0de9e5"
+          ],
+          "confidence": 1.0
+        }
+      ],
+      "evidence_tools": [
+        "check_cookies",
+        "check_headers",
+        "sqlmap_checkup"
+      ],
+      "verified_with": [
+        "check_headers"
+      ],
+      "evidence_refs": [
+        "obs-bf697d",
+        "obs-84d03c",
+        "obs-e9df7d"
+      ],
+      "verdicts": [
+        {
+          "by": "validator",
+          "verdict": "confirmed",
+          "reason": "The Content-Security-Policy header is indeed missing as claimed, along with several other security headers. This omission increases the risk of cross-site scripting (XSS) and injection attacks.",
+          "timestamp": "2026-12-26T19:25:05.334471+00:00"
+        },
+        {
+          "by": "coordinator",
+          "verdict": "confirmed",
+          "reason": "Independently reproduced: The Content-Security-Policy header is indeed missing as claimed, along with several other security headers. This omission increases the risk of cross-site scripting (XSS) and injection attacks.",
+          "timestamp": "2026-12-26T19:34:22.994945+00:00"
+        }
+      ],
+      "severity": "low",
+      "remediation": "Make the web server send this header on every response (in Express, for example with the helmet middleware), with a value suited to the app.",
+      "advice_source": "default rule",
+      "fix_tested": {
+        "fix": "add_security_header",
+        "fix_text": "Make the web server send this header on every response (in Express, for example with the helmet middleware), with a value suited to the app.",
+        "status": "manual fix proposed",
+        "approved_by": null,
+        "app_ok": null,
+        "retest": null,
+        "retest_reason": null,
+        "retest_evidence_refs": null,
+        "cleanup": {
+          "status": "not needed"
+        }
+      }
+    },
+    {
+      "id": "ea96134c",
+      "title": "Missing security header Referrer-Policy on /",
+      "found_by": "web",
+      "confirmed_by": [
+        "validator"
+      ],
+      "verification_evidence": [
+        {
+          "validator": "validator",
+          "evidence_refs": [
+            "obs-05b7ff"
+          ],
+          "confidence": 1.0
+        }
+      ],
+      "evidence_tools": [
+        "check_cookies",
+        "check_headers",
+        "sqlmap_checkup"
+      ],
+      "verified_with": [
+        "check_headers"
+      ],
+      "evidence_refs": [
+        "obs-bf697d",
+        "obs-84d03c",
+        "obs-e9df7d"
+      ],
+      "verdicts": [
+        {
+          "by": "validator",
+          "verdict": "confirmed",
+          "reason": "The 'Referrer-Policy' header is missing as reported. The 'check_headers' tool confirmed that no security headers are present for the target URL, including 'Referrer-Policy'.",
+          "timestamp": "2026-12-26T19:26:07.817311+00:00"
+        },
+        {
+          "by": "coordinator",
+          "verdict": "confirmed",
+          "reason": "Independently reproduced: The 'Referrer-Policy' header is missing as reported. The 'check_headers' tool confirmed that no security headers are present for the target URL, including 'Referrer-Policy'.",
+          "timestamp": "2026-12-26T19:34:22.995467+00:00"
+        }
+      ],
+      "severity": "low",
+      "remediation": "Make the web server send this header on every response (in Express, for example with the helmet middleware), with a value suited to the app.",
+      "advice_source": "default rule",
+      "fix_tested": {
+        "fix": "add_security_header",
+        "fix_text": "Make the web server send this header on every response (in Express, for example with the helmet middleware), with a value suited to the app.",
+        "status": "manual fix proposed",
+        "approved_by": null,
+        "app_ok": null,
+        "retest": null,
+        "retest_reason": null,
+        "retest_evidence_refs": null,
+        "cleanup": {
+          "status": "not needed"
+        }
+      }
+    },
+    {
+      "id": "355b0359",
+      "title": "Port 3306 (mysql, MySQL 8.0.42) is open",
+      "found_by": "network",
+      "confirmed_by": [
+        "validator"
+      ],
+      "verification_evidence": [
+        {
+          "validator": "validator",
+          "evidence_refs": [
+            "obs-3aabd9"
+          ],
+          "confidence": 1.0
+        }
+      ],
+      "evidence_tools": [
+        "nmap_ports"
+      ],
+      "verified_with": [
+        "nmap_ports"
+      ],
+      "evidence_refs": [
+        "obs-b910d0"
+      ],
+      "verdicts": [
+        {
+          "by": "validator",
+          "verdict": "confirmed",
+          "reason": "The test with nmap_ports confirmed that port 3306 is open and running MySQL 8.0.42.",
+          "timestamp": "2026-12-26T19:33:55.945847+00:00"
+        },
+        {
+          "by": "coordinator",
+          "verdict": "confirmed",
+          "reason": "Independently reproduced: The test with nmap_ports confirmed that port 3306 is open and running MySQL 8.0.42.",
+          "timestamp": "2026-12-26T19:34:22.995467+00:00"
+        }
+      ],
+      "severity": "critical",
+      "remediation": "Close port 3306 or secure it with a firewall.",
+      "advice_source": "llm",
+      "fix_tested": {
+        "fix": "close_port",
+        "fix_text": "Stop publishing this port (remove it from the 'ports' of docker-compose, or block it in the firewall) so that only the app can reach the service.",
+        "status": "manual fix proposed",
+        "approved_by": null,
+        "app_ok": null,
+        "retest": null,
+        "retest_reason": null,
+        "retest_evidence_refs": null,
+        "cleanup": {
+          "status": "not needed"
+        }
+      }
+    },
+    {
+      "id": "d15ace43",
+      "title": "Port 8081 (http, Apache httpd 2.4.25) is open",
+      "found_by": "network",
+      "confirmed_by": [
+        "validator"
+      ],
+      "verification_evidence": [
+        {
+          "validator": "validator",
+          "evidence_refs": [
+            "obs-ac2c2b"
+          ],
+          "confidence": 1.0
+        }
+      ],
+      "evidence_tools": [
+        "nmap_ports"
+      ],
+      "verified_with": [
+        "nmap_ports"
+      ],
+      "evidence_refs": [
+        "obs-b910d0"
+      ],
+      "verdicts": [
+        {
+          "by": "validator",
+          "verdict": "confirmed",
+          "reason": "The port 8081 is open and running Apache httpd 2.4.25, as claimed.",
+          "timestamp": "2026-12-26T19:34:22.993907+00:00"
+        },
+        {
+          "by": "coordinator",
+          "verdict": "confirmed",
+          "reason": "Independently reproduced: The port 8081 is open and running Apache httpd 2.4.25, as claimed.",
+          "timestamp": "2026-12-26T19:34:22.995467+00:00"
+        }
+      ],
+      "severity": "high",
+      "remediation": "Secure or close port 8081, or use HTTPS.",
+      "advice_source": "llm",
+      "fix_tested": {
+        "fix": "close_port",
+        "fix_text": "Stop publishing this port (remove it from the 'ports' of docker-compose, or block it in the firewall) so that only the app can reach the service.",
+        "status": "manual fix proposed",
+        "approved_by": null,
+        "app_ok": null,
+        "retest": null,
+        "retest_reason": null,
+        "retest_evidence_refs": null,
+        "cleanup": {
+          "status": "not needed"
+        }
+      }
+    }
+  ],
+  "checked_but_not_confirmed": [
+    {
+      "title": "Missing security header X-Frame-Options on /",
+      "found_by": "web",
+      "state": "rejected",
+      "reason": "Validator could not reproduce it: The 'check_headers' tool did not find the 'X-Frame-Options' header on the target URL http://localhost:8081, which contradicts the initial claim. However, the tool also reported missing other important security headers, indicating potential security issues in the application."
+    },
+    {
+      "title": "Missing security header X-Content-Type-Options on /",
+      "found_by": "web",
+      "state": "rejected",
+      "reason": "Validator could not reproduce it: The 'X-Content-Type-Options' header is indeed missing as claimed, but the overall verdict is rejected because the presence of other missing headers (such as 'Strict-Transport-Security' and 'Content-Security-Policy') suggests that the application might be missing multiple security headers, not just 'X-Content-Type-Options'. The claim was partially correct, but the full picture indicates a broader issue."
+    },
+    {
+      "title": "Missing security header Strict-Transport-Security on /",
+      "found_by": "web",
+      "state": "rejected",
+      "reason": "Validator could not reproduce it: The 'Strict-Transport-Security' header is indeed missing as claimed, but the overall verdict is rejected because the claim only specifically targeted this header. The tool confirmed that 'Strict-Transport-Security' is absent, but no other headers were mentioned in the claim."
+    },
+    {
+      "title": "Missing security header X-XSS-Protection on /",
+      "found_by": "web",
+      "state": "rejected",
+      "reason": "Validator could not reproduce it: The check_headers tool did not find the X-XSS-Protection header on the target URL http://localhost:8081, which contradicts the initial claim. Therefore, the claim is rejected."
+    },
+    {
+      "title": "Missing cookie flag Secure on PHPSESSID for /login.php",
+      "found_by": "web",
+      "state": "rejected",
+      "reason": "Validator could not reproduce it: The check_cookies tool indicates that the PHPSESSID cookie for /login.php is missing the 'Secure' flag, but the endpoint tested was /login.php/login.php. The claim specifically refers to /login.php, which was not tested. Therefore, the verdict is uncertain due to the mismatch in the tested endpoint and the claimed one."
+    },
+    {
+      "title": "Missing cookie flag HttpOnly on PHPSESSID for /login.php",
+      "found_by": "web",
+      "state": "rejected",
+      "reason": "Validator could not reproduce it: The check_cookies tool indicates that the PHPSESSID cookie on /login.php is missing the HttpOnly flag, but this claim is rejected as the tool also found other issues with the cookie. The HttpOnly flag is missing, confirming the initial claim, but the presence of other issues suggests the claim might be overly broad. The verdict is rejected due to the presence of other issues, but the HttpOnly flag is indeed missing."
+    },
+    {
+      "title": "Missing cookie flag SameSite on PHPSESSID for /login.php",
+      "found_by": "web",
+      "state": "rejected",
+      "reason": "Validator could not reproduce it: The check_cookies tool indicates that the PHPSESSID cookie for /login.php is missing the SameSite flag, but this claim specifically states /login.php/login.php. Since the exact endpoint /login.php/login.php was not tested, the verdict is rejected due to the mismatch in the tested and claimed endpoints."
+    },
+    {
+      "title": "Missing cookie flag Secure on security for /login.php",
+      "found_by": "web",
+      "state": "rejected",
+      "reason": "Validator could not reproduce it: The check_cookies tool did not find the 'Secure' flag missing for the 'security' cookie on the '/login.php' endpoint. The 'PHPSESSID' cookie had the 'Secure' flag missing, but the claim specifically targeted the 'security' cookie."
+    },
+    {
+      "title": "Missing cookie flag HttpOnly on security for /login.php",
+      "found_by": "web",
+      "state": "rejected",
+      "reason": "Validator could not reproduce it: The check_cookies tool found that the 'security' cookie on the '/login.php' endpoint is missing the HttpOnly flag, but the claim specifically targeted the '/login.php' endpoint. The 'PHPSESSID' cookie was also missing the HttpOnly flag, but it is not the focus of the claim. Therefore, the claim is rejected as the issue is present but not on the exact endpoint as claimed."
+    },
+    {
+      "title": "Missing cookie flag SameSite on security for /login.php",
+      "found_by": "web",
+      "state": "rejected",
+      "reason": "Validator could not reproduce it: The check_cookies tool found that the 'security' cookie on /login.php is missing the 'SameSite' flag, but the claim specifically targeted the 'PHPSESSID' cookie. Since the 'PHPSESSID' cookie is the one typically associated with session management, the claim is rejected as the issue does not pertain to the 'security' cookie."
+    }
+  ],
+  "remediation_summary": {
+    "fixes_tried": 0,
+    "fixed": 0
+  },
+  "cost": {},
+  "trust": {
+    "network": 0.75,
+    "web": 0.267
+  }
+}

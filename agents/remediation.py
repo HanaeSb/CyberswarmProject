@@ -11,6 +11,10 @@ FIX_CATALOG = {
         "for": "sql injection", "endpoint": "/rest/products/search", "auto": True,
         "text": "Rewrite the search query as a parameterized query: the user's text is "
                 "sent to the database as a value, so it can never change the SQL."},
+    "use_parameterized_query": {   # any other SQL injection: advice, not applied by us
+        "for": "sql injection", "auto": False,
+        "text": "Rewrite this query as a parameterized (prepared) query: the user's input "
+                "is sent as a value and can never change the SQL."},
     "disable_search": {
         "for": "sql injection", "endpoint": "/rest/products/search", "auto": True,
         "text": "Turn the search query off (it always returns nothing)."},
@@ -18,6 +22,10 @@ FIX_CATALOG = {
         "for": "port", "auto": False,
         "text": "Stop publishing this port (remove it from the 'ports' of docker-compose, "
                 "or block it in the firewall) so that only the app can reach the service."},
+    "add_security_header": {
+        "for": "header", "auto": False,
+        "text": "Make the web server send this header on every response (in Express, "
+                "for example with the helmet middleware), with a value suited to the app."},
     "upgrade_package": {
         "for": "cve", "auto": False,
         "text": "Upgrade the software to a version where this CVE is fixed."},
@@ -30,6 +38,8 @@ def finding_kind(claim: str) -> str:
         return "sql injection"
     if "cve-" in low:
         return "cve"
+    if "header" in low:   # before "port": "Strict-TransPORT-Security" contains "port"
+        return "header"
     if "port" in low:
         return "port"
     return "other"
@@ -138,7 +148,9 @@ class RemediationAgent(Agent):
         if entry is None or entry["for"] != finding_kind(claim):
             return None
         if "endpoint" in entry and entry["endpoint"] not in claim:
-            return None
+            # an automatic patch written for ONE endpoint does not fit another one:
+            # propose the general fix for a human instead of proposing nothing
+            return "use_parameterized_query"
         return fix
 
     async def _ask_llm(self, findings) -> dict:

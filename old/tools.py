@@ -898,20 +898,9 @@ class SecurityTools:
 
     def _check_sqlmap_vulnerability(self, output: str) -> bool:
         output_lower = output.lower()
-        vuln_indicators = [
-            "injectable",
-            "vulnerable to",
-            "sql injection",
-            "time-based",
-            "boolean-based",
-            "error-based",
-            "union-based",
-            "parameter.*vulnerable",
-        ]
-        for indicator in vuln_indicators:
-            if indicator in output_lower:
-                return True
-        return False
+        if "identified the following injection point" in output_lower:
+            return True
+        return re.search(r"parameter '[^']+' is vulnerable", output_lower) is not None
 
     def sqlmap_checkup(self, url: str, aggressive: bool = False, max_timeout: int = 30) -> Dict:
         scope_check = self.check_validation_scope(url)

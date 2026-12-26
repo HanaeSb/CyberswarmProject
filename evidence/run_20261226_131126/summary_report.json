@@ -1,0 +1,17 @@
+{
+  "report_generated": "2026-12-26T13:17:34.289220",
+  "evidence_directory": "evidence/run_20261226_131126",
+  "run_id": null,
+  "title": "Security report for http://localhost:3000",
+  "target": "http://localhost:3000",
+  "total_checks": 1,
+  "findings_summary": [
+    {
+      "tool": "verified_finding",
+      "title": "SQL injection on /rest/products/search (parameter q)",
+      "severity": "critical",
+      "description": "found by web, confirmed by validator (evidence: check_cookies, check_headers, sqlmap_checkup)",
+      "remediation": "Sanitize input parameters and use prepared statements. [tested fix 'parameterize_search': fixed]"
+    }
+  ]
+}

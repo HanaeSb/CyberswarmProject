@@ -1,0 +1,45 @@
+{
+  "report_generated": "2026-12-26T13:40:48.450573",
+  "evidence_directory": "evidence/run_20261226_133216",
+  "run_id": null,
+  "title": "Security report for http://localhost:3000",
+  "target": "http://localhost:3000",
+  "total_checks": 5,
+  "findings_summary": [
+    {
+      "tool": "verified_finding",
+      "title": "SQL injection on /rest/products/search (parameter q)",
+      "severity": "critical",
+      "description": "found by web, confirmed by validator (evidence: check_cookies, check_headers, sqlmap_checkup)",
+      "remediation": "Sanitize input and use prepared statements to prevent SQL injection. [tested fix 'parameterize_search': fixed]"
+    },
+    {
+      "tool": "verified_finding",
+      "title": "Missing security header Content-Security-Policy on /",
+      "severity": "unrated",
+      "description": "found by web, confirmed by validator (evidence: check_cookies, check_headers, sqlmap_checkup)",
+      "remediation": "(no recommendation written) [tested fix 'add_security_header': manual fix proposed]"
+    },
+    {
+      "tool": "verified_finding",
+      "title": "Missing security header X-XSS-Protection on /",
+      "severity": "unrated",
+      "description": "found by web, confirmed by validator (evidence: check_cookies, check_headers, sqlmap_checkup)",
+      "remediation": "(no recommendation written) [tested fix 'add_security_header': manual fix proposed]"
+    },
+    {
+      "tool": "verified_finding",
+      "title": "Missing security header Referrer-Policy on /",
+      "severity": "unrated",
+      "description": "found by web, confirmed by validator (evidence: check_cookies, check_headers, sqlmap_checkup)",
+      "remediation": "(no recommendation written) [tested fix 'add_security_header': manual fix proposed]"
+    },
+    {
+      "tool": "verified_finding",
+      "title": "Port 3306 (mysql, MySQL 8.0.42) is open",
+      "severity": "critical",
+      "description": "found by network, confirmed by validator (evidence: nmap_ports)",
+      "remediation": "Close port 3306 or restrict access to trusted IPs. [tested fix 'close_port': manual fix proposed]"
+    }
+  ]
+}

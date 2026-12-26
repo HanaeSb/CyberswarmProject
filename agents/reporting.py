@@ -5,8 +5,14 @@ from pathlib import Path
 
 from core.messages import Message
 from agents.base import Agent, parse_json
+from agents.remediation import finding_kind
 
 REPORT_DIR = Path("reports")
+
+# Used when the LLM forgets a finding (it often answers for only some of them):
+# a fixed, explainable rule instead of "unrated" / "(no recommendation written)".
+DEFAULT_SEVERITY = {"sql injection": "critical", "cve": "high", "port": "medium",
+                    "header": "low", "other": "medium"}
 
 
 class ReportingAgent(Agent):
@@ -64,15 +70,22 @@ class ReportingAgent(Agent):
             a = advice.get(f.id, {})
             obs = [self.store.observations[r] for r in f.evidence_refs
                    if r in self.store.observations]
+            # the VALIDATOR's own re-test of THIS claim (the claimant's evidence list
+            # holds every tool it ran, even the ones unrelated to this claim)
+            checked = [self.store.observations[r] for p in proofs[f.id]
+                       for r in p["evidence_refs"] if r in self.store.observations]
+            fix_text = fixes.get(f.id, {}).get("fix_text") or ""
             findings.append({
                 "id": f.id, "title": f.claim, "found_by": f.claimed_by,
                 "confirmed_by": sorted({v["validator"] for v in proofs[f.id]}),
                 "verification_evidence": proofs[f.id],
                 "evidence_tools": sorted({o["tool"] for o in obs}),
+                "verified_with": sorted({o["tool"] for o in checked}),
                 "evidence_refs": f.evidence_refs,
                 "verdicts": f.verdicts,
-                "severity": a.get("severity", "unrated"),
-                "remediation": a.get("remediation", "(no recommendation written)"),
+                "severity": a.get("severity") or DEFAULT_SEVERITY[finding_kind(f.claim)],
+                "remediation": a.get("remediation") or fix_text or "(no recommendation written)",
+                "advice_source": "llm" if a.get("severity") else "default rule",
                 "fix_tested": {k: fixes[f.id].get(k) for k in
                                ("fix", "fix_text", "status", "approved_by", "app_ok", "retest", "retest_reason", "retest_evidence_refs", "cleanup")
                                } if f.id in fixes else None,
@@ -103,12 +116,12 @@ class ReportingAgent(Agent):
         path = REPORT_DIR / f"report_{datetime.now():%Y%m%d_%H%M%S}_{uuid.uuid4().hex[:8]}.json"
         path.write_text(json.dumps(report, indent=2))
         pdf = await self.gateway.call("generate_report", {
-            "title": report["title"], "target": target,
+            "title": report["title"], "target": target, "run_id": path.stem,
             "findings": [{"tool": "verified_finding", "title": x["title"],
                           "severity": x["severity"],
                           "description": f"found by {x['found_by']}, confirmed by "
                                          f"{', '.join(x['confirmed_by'])} "
-                                         f"(evidence: {', '.join(x['evidence_tools'])})",
+                                         f"(re-tested with: {', '.join(x['verified_with']) or '-'})",
                           "remediation": x["remediation"] + (
                               f" [tested fix '{x['fix_tested']['fix']}': "
                               f"{x['fix_tested']['status']}]" if x["fix_tested"] else "")}

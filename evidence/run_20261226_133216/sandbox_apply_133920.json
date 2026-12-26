@@ -1,0 +1,6 @@
+{
+  "tool": "sandbox_apply",
+  "fix": "parameterize_search",
+  "sandbox_url": "http://localhost:3001",
+  "status": "completed"
+}

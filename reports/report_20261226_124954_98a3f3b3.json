@@ -1,0 +1,177 @@
+{
+  "title": "Security report for http://localhost:3000",
+  "generated": "2026-12-26T12:49:54",
+  "target": "http://localhost:3000",
+  "mode": "unspecified",
+  "summary": "3 verified issue(s). Fix the SQL injection first.",
+  "confirmed_findings": [
+    {
+      "id": "de15bb4d",
+      "title": "SQL injection on /rest/products/search (parameter q)",
+      "found_by": "web",
+      "confirmed_by": [
+        "validator"
+      ],
+      "verification_evidence": [
+        {
+          "validator": "validator",
+          "evidence_refs": [
+            "obs-140495"
+          ],
+          "confidence": 0.9
+        }
+      ],
+      "evidence_tools": [
+        "sqlmap_checkup"
+      ],
+      "evidence_refs": [
+        "obs-6a5f1b"
+      ],
+      "verdicts": [
+        {
+          "by": "validator",
+          "verdict": "confirmed",
+          "reason": "sqlmap reproduced the injection on the search parameter",
+          "timestamp": "2026-12-26T12:48:54.861041+00:00"
+        },
+        {
+          "by": "coordinator",
+          "verdict": "confirmed",
+          "reason": "Independently reproduced: sqlmap reproduced the injection on the search parameter",
+          "timestamp": "2026-12-26T12:49:02.051082+00:00"
+        }
+      ],
+      "severity": "critical",
+      "remediation": "Use parameterized queries for the search.",
+      "fix_tested": {
+        "fix": "parameterize_search",
+        "fix_text": "Rewrite the search query as a parameterized query: the user's text is sent to the database as a value, so it can never change the SQL.",
+        "status": "fixed",
+        "approved_by": "auto_approve",
+        "app_ok": true,
+        "retest": "rejected",
+        "retest_reason": "Validator could not reproduce it: sqlmap found no injectable parameter",
+        "retest_evidence_refs": [
+          "obs-e43f70"
+        ],
+        "cleanup": {
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "a53dcfa8",
+      "title": "Port 445 (microsoft-ds?, unknown) is open",
+      "found_by": "network",
+      "confirmed_by": [
+        "validator"
+      ],
+      "verification_evidence": [
+        {
+          "validator": "validator",
+          "evidence_refs": [
+            "obs-dc101f"
+          ],
+          "confidence": 0.9
+        }
+      ],
+      "evidence_tools": [
+        "nmap_ports"
+      ],
+      "evidence_refs": [
+        "obs-bf0c57"
+      ],
+      "verdicts": [
+        {
+          "by": "validator",
+          "verdict": "confirmed",
+          "reason": "my own nmap scan shows the port open",
+          "timestamp": "2026-12-26T12:49:01.524436+00:00"
+        },
+        {
+          "by": "coordinator",
+          "verdict": "confirmed",
+          "reason": "Independently reproduced: my own nmap scan shows the port open",
+          "timestamp": "2026-12-26T12:49:02.051082+00:00"
+        }
+      ],
+      "severity": "medium",
+      "remediation": "Firewall port 3306 so only the app can reach it.",
+      "fix_tested": {
+        "fix": "close_port",
+        "fix_text": "Stop publishing this port (remove it from the 'ports' of docker-compose, or block it in the firewall) so that only the app can reach the service.",
+        "status": "manual fix proposed",
+        "approved_by": null,
+        "app_ok": null,
+        "retest": null,
+        "retest_reason": null,
+        "retest_evidence_refs": null,
+        "cleanup": {
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "400d4b4c",
+      "title": "Port 3306 (mysql, MySQL 8.0.42) is open",
+      "found_by": "network",
+      "confirmed_by": [
+        "validator"
+      ],
+      "verification_evidence": [
+        {
+          "validator": "validator",
+          "evidence_refs": [
+            "obs-9d2e52"
+          ],
+          "confidence": 0.9
+        }
+      ],
+      "evidence_tools": [
+        "nmap_ports"
+      ],
+      "evidence_refs": [
+        "obs-bf0c57"
+      ],
+      "verdicts": [
+        {
+          "by": "validator",
+          "verdict": "confirmed",
+          "reason": "my own nmap scan shows the port open",
+          "timestamp": "2026-12-26T12:49:02.051082+00:00"
+        },
+        {
+          "by": "coordinator",
+          "verdict": "confirmed",
+          "reason": "Independently reproduced: my own nmap scan shows the port open",
+          "timestamp": "2026-12-26T12:49:02.051082+00:00"
+        }
+      ],
+      "severity": "medium",
+      "remediation": "Firewall port 3306 so only the app can reach it.",
+      "fix_tested": {
+        "fix": "close_port",
+        "fix_text": "Stop publishing this port (remove it from the 'ports' of docker-compose, or block it in the firewall) so that only the app can reach the service.",
+        "status": "manual fix proposed",
+        "approved_by": null,
+        "app_ok": null,
+        "retest": null,
+        "retest_reason": null,
+        "retest_evidence_refs": null,
+        "cleanup": {
+          "status": "completed"
+        }
+      }
+    }
+  ],
+  "checked_but_not_confirmed": [],
+  "remediation_summary": {
+    "fixes_tried": 1,
+    "fixed": 1
+  },
+  "cost": {},
+  "trust": {
+    "network": 0.75,
+    "web": 0.667
+  }
+}

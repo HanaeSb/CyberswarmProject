@@ -1,0 +1,9 @@
+{
+  "tool": "sqlmap_endpoint",
+  "url": "http://localhost:3000/rest/track-order",
+  "param": "id",
+  "http_status": 500,
+  "status": "completed",
+  "vulnerable": false,
+  "note": "endpoint answers HTTP 500: not found or not reachable, so the claim cannot be reproduced"
+}

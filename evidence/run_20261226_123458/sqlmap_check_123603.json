@@ -1,0 +1,26 @@
+{
+  "tool": "sqlmap_check",
+  "url": "http://localhost:3001",
+  "status": "completed",
+  "vulnerable": false,
+  "app_profile": "juiceshop",
+  "risk_level": "low",
+  "endpoints_tested": 2,
+  "test_results": [
+    {
+      "url": "http://localhost:3001/rest/products/search",
+      "param": "q",
+      "status": "completed",
+      "vulnerable": false,
+      "verdict_line": "[12:36:00] [CRITICAL] all tested parameters do not appear to be injectable. Try to increase values for '--level'/'--risk' options if you wish to perform more tests. Rerun without providing the option '--technique'. If you suspect that there is some kind of protection mechanism involved (e.g. WAF) maybe you could try to use option '--tamper' (e.g. '--tamper=space2comment') and/or switch '--random-agent'"
+    },
+    {
+      "url": "http://localhost:3001/rest/track-order",
+      "param": "id",
+      "status": "completed",
+      "vulnerable": false,
+      "note": "endpoint answers HTTP 500: not found or not reachable, so the claim cannot be reproduced"
+    }
+  ],
+  "note": "POST endpoints (e.g. login) are not tested by this tool yet"
+}

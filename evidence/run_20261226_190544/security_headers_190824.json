@@ -1,0 +1,60 @@
+{
+  "tool": "check_headers",
+  "timestamp": "2026-12-26T19:08:24.609131",
+  "url": "http://localhost:8081",
+  "headers_checked": 7,
+  "missing_headers": 7,
+  "present_headers": 0,
+  "severity": "High",
+  "findings": [
+    {
+      "header": "X-Frame-Options",
+      "state": "missing",
+      "purpose": "Prevents clickjacking attacks",
+      "severity": "medium",
+      "recommendation": "its best if u would add this X-Frame-Options since its sole purpose is to Prevents clickjacking attacks"
+    },
+    {
+      "header": "X-Content-Type-Options",
+      "state": "missing",
+      "purpose": "Prevents MIME type sniffing",
+      "severity": "medium",
+      "recommendation": "its best if u would add this X-Content-Type-Options since its sole purpose is to Prevents MIME type sniffing"
+    },
+    {
+      "header": "Strict-Transport-Security",
+      "state": "missing",
+      "purpose": "Enforces HTTPS",
+      "severity": "medium",
+      "recommendation": "its best if u would add this Strict-Transport-Security since its sole purpose is to Enforces HTTPS"
+    },
+    {
+      "header": "Content-Security-Policy",
+      "state": "missing",
+      "purpose": "Prevents XSS and injection attacks",
+      "severity": "medium",
+      "recommendation": "its best if u would add this Content-Security-Policy since its sole purpose is to Prevents XSS and injection attacks"
+    },
+    {
+      "header": "X-XSS-Protection",
+      "state": "missing",
+      "purpose": "Legacy XSS protection",
+      "severity": "medium",
+      "recommendation": "its best if u would add this X-XSS-Protection since its sole purpose is to Legacy XSS protection"
+    },
+    {
+      "header": "Referrer-Policy",
+      "state": "missing",
+      "purpose": "Controls referrer information",
+      "severity": "medium",
+      "recommendation": "its best if u would add this Referrer-Policy since its sole purpose is to Controls referrer information"
+    },
+    {
+      "header": "Permissions-Policy",
+      "state": "missing",
+      "purpose": "Controls browser features",
+      "severity": "medium",
+      "recommendation": "its best if u would add this Permissions-Policy since its sole purpose is to Controls browser features"
+    }
+  ]
+}

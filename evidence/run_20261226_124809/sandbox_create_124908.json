@@ -1,0 +1,7 @@
+{
+  "tool": "sandbox_create",
+  "sandbox_url": "http://localhost:3001",
+  "status": "completed",
+  "image": "sha256:42843723a7bf4246aa5d63c324978b17ef296ac78434aeddd34c427bfb5853f4",
+  "sandbox_id": "c9928a827a3b9066f4ff9bbbe6eb233e5bf1a1add7a7c0c64d081776f7233f1e"
+}

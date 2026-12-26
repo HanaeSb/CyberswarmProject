@@ -1,0 +1,29 @@
+{
+  "tool": "sqlmap_check",
+  "url": "http://localhost:3000",
+  "status": "completed",
+  "vulnerable": false,
+  "risk_level": "low",
+  "endpoints_tested": 3,
+  "test_results": [
+    {
+      "url": "http://localhost:3000/search",
+      "param": "q",
+      "status": "failed",
+      "vulnerable": false
+    },
+    {
+      "url": "http://localhost:3000/index.php",
+      "param": "id",
+      "status": "failed",
+      "vulnerable": false
+    },
+    {
+      "url": "http://localhost:3000/api/users",
+      "param": "id",
+      "status": "failed",
+      "vulnerable": false
+    }
+  ],
+  "note": "POST endpoints (e.g. login) are not tested by this tool yet"
+}

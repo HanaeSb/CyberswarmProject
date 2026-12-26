@@ -1,0 +1,305 @@
+{
+  "title": "Security report for http://localhost:3000",
+  "generated": "2026-12-26T13:40:48",
+  "target": "http://localhost:3000",
+  "mode": "unspecified",
+  "summary": "Address critical SQL injection vulnerability and open port 3306. Ensure all security headers are implemented for enhanced protection.",
+  "confirmed_findings": [
+    {
+      "id": "a435a302",
+      "title": "SQL injection on /rest/products/search (parameter q)",
+      "found_by": "web",
+      "confirmed_by": [
+        "validator"
+      ],
+      "verification_evidence": [
+        {
+          "validator": "validator",
+          "evidence_refs": [
+            "obs-3c9d29"
+          ],
+          "confidence": 1.0
+        }
+      ],
+      "evidence_tools": [
+        "check_cookies",
+        "check_headers",
+        "sqlmap_checkup"
+      ],
+      "evidence_refs": [
+        "obs-5bf578",
+        "obs-ce8860",
+        "obs-3fbffc"
+      ],
+      "verdicts": [
+        {
+          "by": "validator",
+          "verdict": "confirmed",
+          "reason": "The SQL injection vulnerability was confirmed through the sqlmap_endpoint tool, which identified multiple types of injection points and provided specific payloads that exploited the vulnerability.",
+          "timestamp": "2026-12-26T13:35:50.855213+00:00"
+        },
+        {
+          "by": "coordinator",
+          "verdict": "confirmed",
+          "reason": "Independently reproduced: The SQL injection vulnerability was confirmed through the sqlmap_endpoint tool, which identified multiple types of injection points and provided specific payloads that exploited the vulnerability.",
+          "timestamp": "2026-12-26T13:38:17.779068+00:00"
+        }
+      ],
+      "severity": "critical",
+      "remediation": "Sanitize input and use prepared statements to prevent SQL injection.",
+      "fix_tested": {
+        "fix": "parameterize_search",
+        "fix_text": "Rewrite the search query as a parameterized query: the user's text is sent to the database as a value, so it can never change the SQL.",
+        "status": "fixed",
+        "approved_by": "auto_approve",
+        "app_ok": true,
+        "retest": "rejected",
+        "retest_reason": "Validator could not reproduce it: The sqlmap test on the endpoint http://localhost:3001/rest/products/search with parameter q did not find any signs of SQL injection. The test was conclusive and returned a status indicating no injectable parameters.",
+        "retest_evidence_refs": [
+          "obs-f06ef3"
+        ],
+        "cleanup": {
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "c0232cab",
+      "title": "Missing security header Content-Security-Policy on /",
+      "found_by": "web",
+      "confirmed_by": [
+        "validator"
+      ],
+      "verification_evidence": [
+        {
+          "validator": "validator",
+          "evidence_refs": [
+            "obs-a0a6be"
+          ],
+          "confidence": 0.95
+        }
+      ],
+      "evidence_tools": [
+        "check_cookies",
+        "check_headers",
+        "sqlmap_checkup"
+      ],
+      "evidence_refs": [
+        "obs-5bf578",
+        "obs-ce8860",
+        "obs-3fbffc"
+      ],
+      "verdicts": [
+        {
+          "by": "validator",
+          "verdict": "confirmed",
+          "reason": "The target http://localhost:3000 is missing the security header Content-Security-Policy, as observed in the header check. This confirms the initial claim.",
+          "timestamp": "2026-12-26T13:36:19.020889+00:00"
+        },
+        {
+          "by": "coordinator",
+          "verdict": "confirmed",
+          "reason": "Independently reproduced: The target http://localhost:3000 is missing the security header Content-Security-Policy, as observed in the header check. This confirms the initial claim.",
+          "timestamp": "2026-12-26T13:38:17.779068+00:00"
+        }
+      ],
+      "severity": "unrated",
+      "remediation": "(no recommendation written)",
+      "fix_tested": {
+        "fix": "add_security_header",
+        "fix_text": "Make the web server send this header on every response (in Express, for example with the helmet middleware), with a value suited to the app.",
+        "status": "manual fix proposed",
+        "approved_by": null,
+        "app_ok": null,
+        "retest": null,
+        "retest_reason": null,
+        "retest_evidence_refs": null,
+        "cleanup": {
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "c21cba89",
+      "title": "Missing security header X-XSS-Protection on /",
+      "found_by": "web",
+      "confirmed_by": [
+        "validator"
+      ],
+      "verification_evidence": [
+        {
+          "validator": "validator",
+          "evidence_refs": [
+            "obs-8c3950"
+          ],
+          "confidence": 1.0
+        }
+      ],
+      "evidence_tools": [
+        "check_cookies",
+        "check_headers",
+        "sqlmap_checkup"
+      ],
+      "evidence_refs": [
+        "obs-5bf578",
+        "obs-ce8860",
+        "obs-3fbffc"
+      ],
+      "verdicts": [
+        {
+          "by": "validator",
+          "verdict": "confirmed",
+          "reason": "The check_headers tool confirmed the absence of the X-XSS-Protection header on the specified URL, /.",
+          "timestamp": "2026-12-26T13:37:15.831890+00:00"
+        },
+        {
+          "by": "coordinator",
+          "verdict": "confirmed",
+          "reason": "Independently reproduced: The check_headers tool confirmed the absence of the X-XSS-Protection header on the specified URL, /.",
+          "timestamp": "2026-12-26T13:38:17.779603+00:00"
+        }
+      ],
+      "severity": "unrated",
+      "remediation": "(no recommendation written)",
+      "fix_tested": {
+        "fix": "add_security_header",
+        "fix_text": "Make the web server send this header on every response (in Express, for example with the helmet middleware), with a value suited to the app.",
+        "status": "manual fix proposed",
+        "approved_by": null,
+        "app_ok": null,
+        "retest": null,
+        "retest_reason": null,
+        "retest_evidence_refs": null,
+        "cleanup": {
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "0c272db2",
+      "title": "Missing security header Referrer-Policy on /",
+      "found_by": "web",
+      "confirmed_by": [
+        "validator"
+      ],
+      "verification_evidence": [
+        {
+          "validator": "validator",
+          "evidence_refs": [
+            "obs-f01cfc"
+          ],
+          "confidence": 1.0
+        }
+      ],
+      "evidence_tools": [
+        "check_cookies",
+        "check_headers",
+        "sqlmap_checkup"
+      ],
+      "evidence_refs": [
+        "obs-5bf578",
+        "obs-ce8860",
+        "obs-3fbffc"
+      ],
+      "verdicts": [
+        {
+          "by": "validator",
+          "verdict": "confirmed",
+          "reason": "The target http://localhost:3000 is missing the security header 'Referrer-Policy', as confirmed by the check_headers tool.",
+          "timestamp": "2026-12-26T13:37:46.791099+00:00"
+        },
+        {
+          "by": "coordinator",
+          "verdict": "confirmed",
+          "reason": "Independently reproduced: The target http://localhost:3000 is missing the security header 'Referrer-Policy', as confirmed by the check_headers tool.",
+          "timestamp": "2026-12-26T13:38:17.779603+00:00"
+        }
+      ],
+      "severity": "unrated",
+      "remediation": "(no recommendation written)",
+      "fix_tested": {
+        "fix": "add_security_header",
+        "fix_text": "Make the web server send this header on every response (in Express, for example with the helmet middleware), with a value suited to the app.",
+        "status": "manual fix proposed",
+        "approved_by": null,
+        "app_ok": null,
+        "retest": null,
+        "retest_reason": null,
+        "retest_evidence_refs": null,
+        "cleanup": {
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "5dcae954",
+      "title": "Port 3306 (mysql, MySQL 8.0.42) is open",
+      "found_by": "network",
+      "confirmed_by": [
+        "validator"
+      ],
+      "verification_evidence": [
+        {
+          "validator": "validator",
+          "evidence_refs": [
+            "obs-21d4b8",
+            "obs-3df381"
+          ],
+          "confidence": 1.0
+        }
+      ],
+      "evidence_tools": [
+        "nmap_ports"
+      ],
+      "evidence_refs": [
+        "obs-017a7e"
+      ],
+      "verdicts": [
+        {
+          "by": "validator",
+          "verdict": "confirmed",
+          "reason": "Port 3306 is open and running MySQL 8.0.42, which was verified to be not vulnerable to known CVEs.",
+          "timestamp": "2026-12-26T13:38:17.778514+00:00"
+        },
+        {
+          "by": "coordinator",
+          "verdict": "confirmed",
+          "reason": "Independently reproduced: Port 3306 is open and running MySQL 8.0.42, which was verified to be not vulnerable to known CVEs.",
+          "timestamp": "2026-12-26T13:38:17.779603+00:00"
+        }
+      ],
+      "severity": "critical",
+      "remediation": "Close port 3306 or restrict access to trusted IPs.",
+      "fix_tested": {
+        "fix": "close_port",
+        "fix_text": "Stop publishing this port (remove it from the 'ports' of docker-compose, or block it in the firewall) so that only the app can reach the service.",
+        "status": "manual fix proposed",
+        "approved_by": null,
+        "app_ok": null,
+        "retest": null,
+        "retest_reason": null,
+        "retest_evidence_refs": null,
+        "cleanup": {
+          "status": "completed"
+        }
+      }
+    }
+  ],
+  "checked_but_not_confirmed": [
+    {
+      "title": "Missing security header Strict-Transport-Security on /",
+      "found_by": "web",
+      "state": "rejected",
+      "reason": "Validator could not reproduce it: The target http://localhost:3000 does not have the Strict-Transport-Security header, as reported. However, the check_headers tool indicates that this is a medium severity issue, and it is recommended to add this header for enforcing HTTPS. Nonetheless, the claim is rejected as the header is indeed missing."
+    }
+  ],
+  "remediation_summary": {
+    "fixes_tried": 1,
+    "fixed": 1
+  },
+  "cost": {},
+  "trust": {
+    "network": 0.667,
+    "web": 0.714
+  }
+}

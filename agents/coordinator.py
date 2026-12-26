@@ -169,6 +169,25 @@ class Coordinator:
 
     # ---------- dynamic agent selection ----------
 
+    def tool_facts(self, replies, target="") -> list:
+        """Short facts read directly from the raw results of recon's tools.
+        The target's own port is the web app itself (the web agent's job), not a
+        network exposure, so it is left out."""
+        from urllib.parse import urlparse
+        own_port = urlparse(target).port
+        facts = []
+        for ref in {r for m in replies for r in m.evidence_refs}:
+            raw = self.store.observations.get(ref, {}).get("raw", {})
+            if not isinstance(raw, dict):
+                continue
+            for page in raw.get("discovered", []):
+                if isinstance(page, dict) and page.get("exists"):
+                    facts.append(f"(tool) endpoint {page.get('url', '')} exists")
+            for p in raw.get("open_ports", []):
+                if isinstance(p, dict) and str(p.get("port")) != str(own_port):
+                    facts.append(f"(tool) port {p.get('port')} ({p.get('service', '?')}) is open")
+        return sorted(set(facts))
+
     def select_agents(self, recon_notes) -> list:
         """Phase 4, step 5: choose the specialists this target actually needs.
 
@@ -213,9 +232,13 @@ class Coordinator:
     async def investigate(self, target: str) -> dict:
         # 1. Recon maps the target
         recon_replies = await self._ask(
-            self.recon, f"Map the target {target} and report exposed endpoints.")
+            self.recon, f"Map the target {target}: report its exposed endpoints AND its open ports.")
         recon_notes = [m.content.get("claim") or m.content.get("summary", "")
                        for m in recon_replies]
+        # Step 1 fix: also use what recon's TOOLS saw, not only what its LLM wrote.
+        # (In one real run the LLM summary only mentioned ports, so the web agent
+        # was skipped and the SQL injection was missed.)
+        recon_notes += self.tool_facts(recon_replies, target)
 
         # 2. Only the specialists needed for THIS target investigate (Phase 4, step 5)
         context = "; ".join(n for n in recon_notes if n) or "nothing reported"

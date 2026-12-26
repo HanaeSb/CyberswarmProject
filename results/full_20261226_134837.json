@@ -1,0 +1,778 @@
+{
+  "settings": {
+    "target": "http://localhost:3000",
+    "brains": "qwen2.5:7b",
+    "approval": "auto_approve"
+  },
+  "selection": [
+    {
+      "skill": "web",
+      "agent": "web",
+      "selected": false,
+      "why": "nothing in recon results needs this skill"
+    },
+    {
+      "skill": "network",
+      "agent": "network",
+      "selected": true,
+      "why": "recon mentions [' port']"
+    }
+  ],
+  "decisions": [
+    {
+      "finding_id": "8438ce43",
+      "claim": "Port 445 (microsoft-ds, unknown) is open",
+      "claimed_by": "network",
+      "validator_verdict": "uncertain",
+      "validator_confidence": 0.7,
+      "decision": "uncertain",
+      "reason": "Validator inconclusive: The port 445 is open and the service is identified as 'tcpwrapped' with an unknown version. However, due to the lack of a specific version number, we cannot definitively confirm or reject the presence of known vulnerabilities.",
+      "trust_before": 0.5,
+      "trust_after": 0.5
+    },
+    {
+      "finding_id": "e5c92cf5",
+      "claim": "Port 3306 (mysql, MySQL 8.0.42) is open",
+      "claimed_by": "network",
+      "validator_verdict": "confirmed",
+      "validator_confidence": 1.0,
+      "decision": "confirmed",
+      "reason": "Independently reproduced: Port 3306 is open and running MySQL 8.0.42, which was verified to be free of known vulnerabilities in this version.",
+      "trust_before": 0.5,
+      "trust_after": 0.667
+    },
+    {
+      "finding_id": "c14eb222",
+      "claim": "Port 8081 (http, Apache httpd 2.4.25 ((Debian))) is open",
+      "claimed_by": "network",
+      "validator_verdict": "confirmed",
+      "validator_confidence": 1.0,
+      "decision": "confirmed",
+      "reason": "Independently reproduced: The port 8081 is open and running Apache httpd 2.4.25 ((Debian)), as claimed.",
+      "trust_before": 0.667,
+      "trust_after": 0.75
+    }
+  ],
+  "remediation": [
+    {
+      "finding_id": "e5c92cf5",
+      "claim": "Port 3306 (mysql, MySQL 8.0.42) is open",
+      "fix": "close_port",
+      "fix_text": "Stop publishing this port (remove it from the 'ports' of docker-compose, or block it in the firewall) so that only the app can reach the service.",
+      "why": "Prevent unauthorized access to the database.",
+      "target": "http://localhost:3000",
+      "status": "manual fix proposed",
+      "cleanup": {
+        "status": "not needed"
+      }
+    },
+    {
+      "finding_id": "c14eb222",
+      "claim": "Port 8081 (http, Apache httpd 2.4.25 ((Debian))) is open",
+      "fix": "close_port",
+      "fix_text": "Stop publishing this port (remove it from the 'ports' of docker-compose, or block it in the firewall) so that only the app can reach the service.",
+      "why": "Prevent unauthorized access to the web server.",
+      "target": "http://localhost:3000",
+      "status": "manual fix proposed",
+      "cleanup": {
+        "status": "not needed"
+      }
+    }
+  ],
+  "report_file": "reports\\report_20261226_134837_85a85af3.json",
+  "pdf_file": "evidence/run_20261226_134504/report.pdf",
+  "trust": {
+    "network": 0.75
+  },
+  "cost": {
+    "seconds": 212.6,
+    "messages": 27,
+    "llm_calls": 18,
+    "tokens": 10918,
+    "tool_calls": 10
+  },
+  "per_agent": {
+    "recon": {
+      "llm_calls": 3,
+      "tokens": 2173,
+      "tool_calls": 2,
+      "blocked_calls": 0
+    },
+    "web": {
+      "llm_calls": 0,
+      "tokens": 0,
+      "tool_calls": 0,
+      "blocked_calls": 0
+    },
+    "network": {
+      "llm_calls": 2,
+      "tokens": 1031,
+      "tool_calls": 1,
+      "blocked_calls": 0
+    },
+    "vulnerability": {
+      "llm_calls": 3,
+      "tokens": 1393,
+      "tool_calls": 2,
+      "blocked_calls": 0
+    },
+    "validator": {
+      "llm_calls": 8,
+      "tokens": 5664,
+      "tool_calls": 5,
+      "blocked_calls": 0
+    },
+    "remediation": {
+      "llm_calls": 1,
+      "tokens": 384,
+      "tool_calls": 0,
+      "blocked_calls": 0
+    },
+    "reporting": {
+      "llm_calls": 1,
+      "tokens": 273,
+      "tool_calls": 0,
+      "blocked_calls": 0
+    }
+  },
+  "messages": [
+    {
+      "sender": "coordinator",
+      "receiver": "recon",
+      "type": "task",
+      "content": {
+        "task": "Map the target http://localhost:3000: report its exposed endpoints AND its open ports."
+      },
+      "evidence_refs": [],
+      "confidence": 0.5,
+      "id": "4b09a2c9",
+      "timestamp": "2026-12-26T13:45:05.021369+00:00"
+    },
+    {
+      "sender": "recon",
+      "receiver": "coordinator",
+      "type": "info",
+      "content": {
+        "summary": "No open ports were found."
+      },
+      "evidence_refs": [
+        "obs-806681",
+        "obs-39b828"
+      ],
+      "confidence": 0.5,
+      "id": "165d1c50",
+      "timestamp": "2026-12-26T13:45:41.184792+00:00"
+    },
+    {
+      "sender": "coordinator",
+      "receiver": "network",
+      "type": "task",
+      "content": {
+        "task": "Target: http://localhost:3000\nRecon results: No open ports were found.\nCheck the host's open ports and services and report risky exposures."
+      },
+      "evidence_refs": [],
+      "confidence": 0.5,
+      "id": "89a0b469",
+      "timestamp": "2026-12-26T13:45:42.191871+00:00"
+    },
+    {
+      "sender": "network",
+      "receiver": "coordinator",
+      "type": "claim",
+      "content": {
+        "finding_id": "8438ce43",
+        "claim": "Port 445 (microsoft-ds, unknown) is open",
+        "summary": "The target host has several open ports with services running. Some of these services may be risky or outdated."
+      },
+      "evidence_refs": [
+        "obs-7a3c59"
+      ],
+      "confidence": 0.5,
+      "id": "8951e7b6",
+      "timestamp": "2026-12-26T13:46:21.093070+00:00"
+    },
+    {
+      "sender": "network",
+      "receiver": "coordinator",
+      "type": "claim",
+      "content": {
+        "finding_id": "e5c92cf5",
+        "claim": "Port 3306 (mysql, MySQL 8.0.42) is open",
+        "summary": "The target host has several open ports with services running. Some of these services may be risky or outdated."
+      },
+      "evidence_refs": [
+        "obs-7a3c59"
+      ],
+      "confidence": 0.5,
+      "id": "4cd9f3a5",
+      "timestamp": "2026-12-26T13:46:21.093070+00:00"
+    },
+    {
+      "sender": "network",
+      "receiver": "coordinator",
+      "type": "claim",
+      "content": {
+        "finding_id": "c14eb222",
+        "claim": "Port 8081 (http, Apache httpd 2.4.25 ((Debian))) is open",
+        "summary": "The target host has several open ports with services running. Some of these services may be risky or outdated."
+      },
+      "evidence_refs": [
+        "obs-7a3c59"
+      ],
+      "confidence": 0.5,
+      "id": "2ac17b2f",
+      "timestamp": "2026-12-26T13:46:21.093070+00:00"
+    },
+    {
+      "sender": "coordinator",
+      "receiver": "vulnerability",
+      "type": "task",
+      "content": {
+        "task": "Target: http://localhost:3000\nFindings from the team:\n- Port 3306 (mysql, MySQL 8.0.42) is open\n- Port 8081 (http, Apache httpd 2.4.25 ((Debian))) is open\nCheck each product and version against the known vulnerabilities."
+      },
+      "evidence_refs": [],
+      "confidence": 0.5,
+      "id": "4bfb383b",
+      "timestamp": "2026-12-26T13:46:22.098550+00:00"
+    },
+    {
+      "sender": "vulnerability",
+      "receiver": "coordinator",
+      "type": "info",
+      "content": {
+        "summary": "No vulnerabilities found for the given products and versions."
+      },
+      "evidence_refs": [
+        "obs-86cf3e",
+        "obs-186494"
+      ],
+      "confidence": 0.5,
+      "id": "4176d2af",
+      "timestamp": "2026-12-26T13:46:43.029812+00:00"
+    },
+    {
+      "sender": "coordinator",
+      "receiver": "validator",
+      "type": "verify_request",
+      "content": {
+        "finding_id": "8438ce43",
+        "claim": "Port 445 (microsoft-ds, unknown) is open",
+        "target": "http://localhost:3000"
+      },
+      "evidence_refs": [
+        "obs-7a3c59"
+      ],
+      "confidence": 0.5,
+      "id": "16cd7fb1",
+      "timestamp": "2026-12-26T13:46:44.034142+00:00"
+    },
+    {
+      "sender": "coordinator",
+      "receiver": "validator",
+      "type": "verify_request",
+      "content": {
+        "finding_id": "e5c92cf5",
+        "claim": "Port 3306 (mysql, MySQL 8.0.42) is open",
+        "target": "http://localhost:3000"
+      },
+      "evidence_refs": [
+        "obs-7a3c59"
+      ],
+      "confidence": 0.5,
+      "id": "77a41837",
+      "timestamp": "2026-12-26T13:46:44.034142+00:00"
+    },
+    {
+      "sender": "coordinator",
+      "receiver": "validator",
+      "type": "verify_request",
+      "content": {
+        "finding_id": "c14eb222",
+        "claim": "Port 8081 (http, Apache httpd 2.4.25 ((Debian))) is open",
+        "target": "http://localhost:3000"
+      },
+      "evidence_refs": [
+        "obs-7a3c59"
+      ],
+      "confidence": 0.5,
+      "id": "b7ea3fbf",
+      "timestamp": "2026-12-26T13:46:44.034142+00:00"
+    },
+    {
+      "sender": "validator",
+      "receiver": "coordinator",
+      "type": "verdict",
+      "content": {
+        "finding_id": "8438ce43",
+        "verdict": "uncertain",
+        "reason": "The port 445 is open and the service is identified as 'tcpwrapped' with an unknown version. However, due to the lack of a specific version number, we cannot definitively confirm or reject the presence of known vulnerabilities."
+      },
+      "evidence_refs": [
+        "obs-59a694",
+        "obs-9c79cf"
+      ],
+      "confidence": 0.7,
+      "id": "07e93dc7",
+      "timestamp": "2026-12-26T13:47:13.215554+00:00"
+    },
+    {
+      "sender": "validator",
+      "receiver": "coordinator",
+      "type": "verdict",
+      "content": {
+        "finding_id": "e5c92cf5",
+        "verdict": "confirmed",
+        "reason": "Port 3306 is open and running MySQL 8.0.42, which was verified to be free of known vulnerabilities in this version."
+      },
+      "evidence_refs": [
+        "obs-6d2719",
+        "obs-636082"
+      ],
+      "confidence": 1.0,
+      "id": "1adbb50d",
+      "timestamp": "2026-12-26T13:47:41.442029+00:00"
+    },
+    {
+      "sender": "validator",
+      "receiver": "coordinator",
+      "type": "verdict",
+      "content": {
+        "finding_id": "c14eb222",
+        "verdict": "confirmed",
+        "reason": "The port 8081 is open and running Apache httpd 2.4.25 ((Debian)), as claimed."
+      },
+      "evidence_refs": [
+        "obs-cda671"
+      ],
+      "confidence": 1.0,
+      "id": "c4b12d90",
+      "timestamp": "2026-12-26T13:48:07.126501+00:00"
+    },
+    {
+      "sender": "coordinator",
+      "receiver": "remediation",
+      "type": "task",
+      "content": {
+        "task": "Propose and test fixes for the confirmed findings.",
+        "target": "http://localhost:3000",
+        "findings": [
+          {
+            "finding_id": "e5c92cf5",
+            "claim": "Port 3306 (mysql, MySQL 8.0.42) is open"
+          },
+          {
+            "finding_id": "c14eb222",
+            "claim": "Port 8081 (http, Apache httpd 2.4.25 ((Debian))) is open"
+          }
+        ]
+      },
+      "evidence_refs": [],
+      "confidence": 0.5,
+      "id": "558533b8",
+      "timestamp": "2026-12-26T13:48:07.127047+00:00"
+    },
+    {
+      "sender": "remediation",
+      "receiver": "coordinator",
+      "type": "info",
+      "content": {
+        "fixes": [
+          {
+            "finding_id": "e5c92cf5",
+            "claim": "Port 3306 (mysql, MySQL 8.0.42) is open",
+            "fix": "close_port",
+            "fix_text": "Stop publishing this port (remove it from the 'ports' of docker-compose, or block it in the firewall) so that only the app can reach the service.",
+            "why": "Prevent unauthorized access to the database.",
+            "target": "http://localhost:3000",
+            "status": "manual fix proposed",
+            "cleanup": {
+              "status": "not needed"
+            }
+          },
+          {
+            "finding_id": "c14eb222",
+            "claim": "Port 8081 (http, Apache httpd 2.4.25 ((Debian))) is open",
+            "fix": "close_port",
+            "fix_text": "Stop publishing this port (remove it from the 'ports' of docker-compose, or block it in the firewall) so that only the app can reach the service.",
+            "why": "Prevent unauthorized access to the web server.",
+            "target": "http://localhost:3000",
+            "status": "manual fix proposed",
+            "cleanup": {
+              "status": "not needed"
+            }
+          }
+        ]
+      },
+      "evidence_refs": [],
+      "confidence": 0.5,
+      "id": "55ee5d9a",
+      "timestamp": "2026-12-26T13:48:20.399838+00:00"
+    },
+    {
+      "sender": "coordinator",
+      "receiver": "remediation",
+      "type": "task",
+      "content": {
+        "findings": [],
+        "cleanup": true
+      },
+      "evidence_refs": [],
+      "confidence": 0.5,
+      "id": "624d2a1c",
+      "timestamp": "2026-12-26T13:48:20.399838+00:00"
+    },
+    {
+      "sender": "remediation",
+      "receiver": "coordinator",
+      "type": "info",
+      "content": {
+        "cleanup": {
+          "status": "not needed"
+        }
+      },
+      "evidence_refs": [],
+      "confidence": 0.5,
+      "id": "d657ccb5",
+      "timestamp": "2026-12-26T13:48:20.399838+00:00"
+    },
+    {
+      "sender": "coordinator",
+      "receiver": "reporting",
+      "type": "task",
+      "content": {
+        "task": "Write the final report.",
+        "target": "http://localhost:3000",
+        "trust": {
+          "network": 0.75
+        },
+        "decisions": [
+          {
+            "finding_id": "8438ce43",
+            "claim": "Port 445 (microsoft-ds, unknown) is open",
+            "claimed_by": "network",
+            "validator_verdict": "uncertain",
+            "validator_confidence": 0.7,
+            "decision": "uncertain",
+            "reason": "Validator inconclusive: The port 445 is open and the service is identified as 'tcpwrapped' with an unknown version. However, due to the lack of a specific version number, we cannot definitively confirm or reject the presence of known vulnerabilities.",
+            "trust_before": 0.5,
+            "trust_after": 0.5
+          },
+          {
+            "finding_id": "e5c92cf5",
+            "claim": "Port 3306 (mysql, MySQL 8.0.42) is open",
+            "claimed_by": "network",
+            "validator_verdict": "confirmed",
+            "validator_confidence": 1.0,
+            "decision": "confirmed",
+            "reason": "Independently reproduced: Port 3306 is open and running MySQL 8.0.42, which was verified to be free of known vulnerabilities in this version.",
+            "trust_before": 0.5,
+            "trust_after": 0.667
+          },
+          {
+            "finding_id": "c14eb222",
+            "claim": "Port 8081 (http, Apache httpd 2.4.25 ((Debian))) is open",
+            "claimed_by": "network",
+            "validator_verdict": "confirmed",
+            "validator_confidence": 1.0,
+            "decision": "confirmed",
+            "reason": "Independently reproduced: The port 8081 is open and running Apache httpd 2.4.25 ((Debian)), as claimed.",
+            "trust_before": 0.667,
+            "trust_after": 0.75
+          }
+        ],
+        "remediation": [
+          {
+            "finding_id": "e5c92cf5",
+            "claim": "Port 3306 (mysql, MySQL 8.0.42) is open",
+            "fix": "close_port",
+            "fix_text": "Stop publishing this port (remove it from the 'ports' of docker-compose, or block it in the firewall) so that only the app can reach the service.",
+            "why": "Prevent unauthorized access to the database.",
+            "target": "http://localhost:3000",
+            "status": "manual fix proposed",
+            "cleanup": {
+              "status": "not needed"
+            }
+          },
+          {
+            "finding_id": "c14eb222",
+            "claim": "Port 8081 (http, Apache httpd 2.4.25 ((Debian))) is open",
+            "fix": "close_port",
+            "fix_text": "Stop publishing this port (remove it from the 'ports' of docker-compose, or block it in the firewall) so that only the app can reach the service.",
+            "why": "Prevent unauthorized access to the web server.",
+            "target": "http://localhost:3000",
+            "status": "manual fix proposed",
+            "cleanup": {
+              "status": "not needed"
+            }
+          }
+        ]
+      },
+      "evidence_refs": [],
+      "confidence": 0.5,
+      "id": "f20e4552",
+      "timestamp": "2026-12-26T13:48:20.399838+00:00"
+    },
+    {
+      "sender": "reporting",
+      "receiver": "coordinator",
+      "type": "info",
+      "content": {
+        "report_file": "reports\\report_20261226_134837_85a85af3.json",
+        "pdf_file": "evidence/run_20261226_134504/report.pdf",
+        "confirmed": 2,
+        "not_confirmed": 1
+      },
+      "evidence_refs": [],
+      "confidence": 0.5,
+      "id": "7dff5efb",
+      "timestamp": "2026-12-26T13:48:37.597695+00:00"
+    },
+    {
+      "sender": "coordinator",
+      "receiver": "recon",
+      "type": "info",
+      "content": {
+        "command": "stop"
+      },
+      "evidence_refs": [],
+      "confidence": 0.5,
+      "id": "f7faef12",
+      "timestamp": "2026-12-26T13:48:37.597695+00:00"
+    },
+    {
+      "sender": "coordinator",
+      "receiver": "web",
+      "type": "info",
+      "content": {
+        "command": "stop"
+      },
+      "evidence_refs": [],
+      "confidence": 0.5,
+      "id": "dda340d1",
+      "timestamp": "2026-12-26T13:48:37.597695+00:00"
+    },
+    {
+      "sender": "coordinator",
+      "receiver": "network",
+      "type": "info",
+      "content": {
+        "command": "stop"
+      },
+      "evidence_refs": [],
+      "confidence": 0.5,
+      "id": "48da0c53",
+      "timestamp": "2026-12-26T13:48:37.597695+00:00"
+    },
+    {
+      "sender": "coordinator",
+      "receiver": "vulnerability",
+      "type": "info",
+      "content": {
+        "command": "stop"
+      },
+      "evidence_refs": [],
+      "confidence": 0.5,
+      "id": "886f501d",
+      "timestamp": "2026-12-26T13:48:37.597695+00:00"
+    },
+    {
+      "sender": "coordinator",
+      "receiver": "validator",
+      "type": "info",
+      "content": {
+        "command": "stop"
+      },
+      "evidence_refs": [],
+      "confidence": 0.5,
+      "id": "8f97b544",
+      "timestamp": "2026-12-26T13:48:37.597695+00:00"
+    },
+    {
+      "sender": "coordinator",
+      "receiver": "remediation",
+      "type": "info",
+      "content": {
+        "command": "stop"
+      },
+      "evidence_refs": [],
+      "confidence": 0.5,
+      "id": "0893967c",
+      "timestamp": "2026-12-26T13:48:37.597695+00:00"
+    },
+    {
+      "sender": "coordinator",
+      "receiver": "reporting",
+      "type": "info",
+      "content": {
+        "command": "stop"
+      },
+      "evidence_refs": [],
+      "confidence": 0.5,
+      "id": "32778762",
+      "timestamp": "2026-12-26T13:48:37.597695+00:00"
+    }
+  ],
+  "observations": [
+    {
+      "id": "obs-806681",
+      "agent": "recon",
+      "tool": "discover",
+      "timestamp": "2026-12-26T13:45:14.102563+00:00",
+      "status": null,
+      "vulnerable": null,
+      "url": null
+    },
+    {
+      "id": "obs-39b828",
+      "agent": "recon",
+      "tool": "nmap_ports",
+      "timestamp": "2026-12-26T13:45:35.568928+00:00",
+      "status": "completed",
+      "vulnerable": null,
+      "url": "http://localhost:3000"
+    },
+    {
+      "id": "obs-7a3c59",
+      "agent": "network",
+      "tool": "nmap_ports",
+      "timestamp": "2026-12-26T13:45:59.344584+00:00",
+      "status": "completed",
+      "vulnerable": null,
+      "url": "http://localhost:3000"
+    },
+    {
+      "id": "obs-86cf3e",
+      "agent": "vulnerability",
+      "tool": "cve_lookup",
+      "timestamp": "2026-12-26T13:46:28.554301+00:00",
+      "status": "completed",
+      "vulnerable": false,
+      "url": null
+    },
+    {
+      "id": "obs-186494",
+      "agent": "vulnerability",
+      "tool": "cve_lookup",
+      "timestamp": "2026-12-26T13:46:36.824421+00:00",
+      "status": "completed",
+      "vulnerable": false,
+      "url": null
+    },
+    {
+      "id": "obs-59a694",
+      "agent": "validator",
+      "tool": "nmap_ports",
+      "timestamp": "2026-12-26T13:46:51.741423+00:00",
+      "status": "completed",
+      "vulnerable": null,
+      "url": "http://localhost:3000"
+    },
+    {
+      "id": "obs-9c79cf",
+      "agent": "validator",
+      "tool": "cve_lookup",
+      "timestamp": "2026-12-26T13:46:59.639046+00:00",
+      "status": "failed",
+      "vulnerable": null,
+      "url": null
+    },
+    {
+      "id": "obs-6d2719",
+      "agent": "validator",
+      "tool": "nmap_ports",
+      "timestamp": "2026-12-26T13:47:21.828247+00:00",
+      "status": "completed",
+      "vulnerable": null,
+      "url": "http://localhost:3000"
+    },
+    {
+      "id": "obs-636082",
+      "agent": "validator",
+      "tool": "cve_lookup",
+      "timestamp": "2026-12-26T13:47:30.528865+00:00",
+      "status": "completed",
+      "vulnerable": false,
+      "url": null
+    },
+    {
+      "id": "obs-cda671",
+      "agent": "validator",
+      "tool": "nmap_ports",
+      "timestamp": "2026-12-26T13:47:55.772453+00:00",
+      "status": "completed",
+      "vulnerable": null,
+      "url": "http://localhost:3000"
+    }
+  ],
+  "findings": [
+    {
+      "id": "8438ce43",
+      "claim": "Port 445 (microsoft-ds, unknown) is open",
+      "claimed_by": "network",
+      "state": "uncertain",
+      "verdicts": [
+        {
+          "by": "validator",
+          "verdict": "uncertain",
+          "reason": "The port 445 is open and the service is identified as 'tcpwrapped' with an unknown version. However, due to the lack of a specific version number, we cannot definitively confirm or reject the presence of known vulnerabilities.",
+          "timestamp": "2026-12-26T13:47:13.215554+00:00"
+        },
+        {
+          "by": "coordinator",
+          "verdict": "uncertain",
+          "reason": "Validator inconclusive: The port 445 is open and the service is identified as 'tcpwrapped' with an unknown version. However, due to the lack of a specific version number, we cannot definitively confirm or reject the presence of known vulnerabilities.",
+          "timestamp": "2026-12-26T13:48:07.127047+00:00"
+        }
+      ],
+      "evidence_refs": [
+        "obs-7a3c59"
+      ]
+    },
+    {
+      "id": "e5c92cf5",
+      "claim": "Port 3306 (mysql, MySQL 8.0.42) is open",
+      "claimed_by": "network",
+      "state": "confirmed",
+      "verdicts": [
+        {
+          "by": "validator",
+          "verdict": "confirmed",
+          "reason": "Port 3306 is open and running MySQL 8.0.42, which was verified to be free of known vulnerabilities in this version.",
+          "timestamp": "2026-12-26T13:47:41.442029+00:00"
+        },
+        {
+          "by": "coordinator",
+          "verdict": "confirmed",
+          "reason": "Independently reproduced: Port 3306 is open and running MySQL 8.0.42, which was verified to be free of known vulnerabilities in this version.",
+          "timestamp": "2026-12-26T13:48:07.127047+00:00"
+        }
+      ],
+      "evidence_refs": [
+        "obs-7a3c59"
+      ]
+    },
+    {
+      "id": "c14eb222",
+      "claim": "Port 8081 (http, Apache httpd 2.4.25 ((Debian))) is open",
+      "claimed_by": "network",
+      "state": "confirmed",
+      "verdicts": [
+        {
+          "by": "validator",
+          "verdict": "confirmed",
+          "reason": "The port 8081 is open and running Apache httpd 2.4.25 ((Debian)), as claimed.",
+          "timestamp": "2026-12-26T13:48:07.126501+00:00"
+        },
+        {
+          "by": "coordinator",
+          "verdict": "confirmed",
+          "reason": "Independently reproduced: The port 8081 is open and running Apache httpd 2.4.25 ((Debian)), as claimed.",
+          "timestamp": "2026-12-26T13:48:07.127047+00:00"
+        }
+      ],
+      "evidence_refs": [
+        "obs-7a3c59"
+      ]
+    }
+  ]
+}

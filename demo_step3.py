@@ -110,9 +110,12 @@ class FakeGateway:
     """Returns canned tool outputs. The ground truth depends on the scenario."""
     def __init__(self, scenario):
         self.vulnerable = scenario not in ("fp", "noweb")
+        self.noweb = scenario == "noweb"
         self.status = "partial" if scenario == "weak" else "completed"
 
     async def call(self, tool, params):
+        if tool == "discover" and self.noweb:   # nothing web-related on this host
+            return {"tool": "check_pages_paths", "paths_found": 0, "discovered": []}
         if tool == "discover":
             return {"tool": "check_pages_paths", "paths_found": 1,
                     "discovered": [{"url": TARGET + "/rest/products/search", "exists": True}]}
