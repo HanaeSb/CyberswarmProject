@@ -1,0 +1,1058 @@
+{
+  "mode": "simulation",
+  "settings": {
+    "seeds": 20,
+    "rounds": 20,
+    "fooled": 0.3,
+    "error_rate": {
+      "reliable": 0.05,
+      "unreliable": 0.6
+    },
+    "weak_true": 0.3,
+    "p_vulnerable": 0.5
+  },
+  "table": [
+    {
+      "team": "one agent",
+      "trust": "off",
+      "tp": 83,
+      "fp": 73,
+      "fn": 118,
+      "precision": 0.532,
+      "recall": 0.413,
+      "bad_agent_used": 1.0
+    },
+    {
+      "team": "one agent",
+      "trust": "on",
+      "tp": 74,
+      "fp": 54,
+      "fn": 127,
+      "precision": 0.578,
+      "recall": 0.368,
+      "bad_agent_used": 1.0
+    },
+    {
+      "team": "two agents",
+      "trust": "off",
+      "tp": 128,
+      "fp": 41,
+      "fn": 73,
+      "precision": 0.757,
+      "recall": 0.637,
+      "bad_agent_used": 0.5
+    },
+    {
+      "team": "two agents",
+      "trust": "on",
+      "tp": 167,
+      "fp": 14,
+      "fn": 34,
+      "precision": 0.923,
+      "recall": 0.831,
+      "bad_agent_used": 0.173
+    }
+  ],
+  "per_seed": [
+    {
+      "seed": 1,
+      "team": "one agent",
+      "trust": false,
+      "tp": 6,
+      "fp": 3,
+      "fn": 7,
+      "bad_agent_used": 1.0,
+      "final_trust": {
+        "web_1": 0.5
+      }
+    },
+    {
+      "seed": 2,
+      "team": "one agent",
+      "trust": false,
+      "tp": 5,
+      "fp": 2,
+      "fn": 7,
+      "bad_agent_used": 1.0,
+      "final_trust": {
+        "web_1": 0.471
+      }
+    },
+    {
+      "seed": 3,
+      "team": "one agent",
+      "trust": false,
+      "tp": 5,
+      "fp": 0,
+      "fn": 4,
+      "bad_agent_used": 1.0,
+      "final_trust": {
+        "web_1": 0.316
+      }
+    },
+    {
+      "seed": 4,
+      "team": "one agent",
+      "trust": false,
+      "tp": 4,
+      "fp": 4,
+      "fn": 7,
+      "bad_agent_used": 1.0,
+      "final_trust": {
+        "web_1": 0.45
+      }
+    },
+    {
+      "seed": 5,
+      "team": "one agent",
+      "trust": false,
+      "tp": 5,
+      "fp": 3,
+      "fn": 4,
+      "bad_agent_used": 1.0,
+      "final_trust": {
+        "web_1": 0.45
+      }
+    },
+    {
+      "seed": 6,
+      "team": "one agent",
+      "trust": false,
+      "tp": 3,
+      "fp": 8,
+      "fn": 3,
+      "bad_agent_used": 1.0,
+      "final_trust": {
+        "web_1": 0.571
+      }
+    },
+    {
+      "seed": 7,
+      "team": "one agent",
+      "trust": false,
+      "tp": 4,
+      "fp": 2,
+      "fn": 4,
+      "bad_agent_used": 1.0,
+      "final_trust": {
+        "web_1": 0.5
+      }
+    },
+    {
+      "seed": 8,
+      "team": "one agent",
+      "trust": false,
+      "tp": 6,
+      "fp": 1,
+      "fn": 5,
+      "bad_agent_used": 1.0,
+      "final_trust": {
+        "web_1": 0.5
+      }
+    },
+    {
+      "seed": 9,
+      "team": "one agent",
+      "trust": false,
+      "tp": 4,
+      "fp": 3,
+      "fn": 7,
+      "bad_agent_used": 1.0,
+      "final_trust": {
+        "web_1": 0.421
+      }
+    },
+    {
+      "seed": 10,
+      "team": "one agent",
+      "trust": false,
+      "tp": 4,
+      "fp": 6,
+      "fn": 9,
+      "bad_agent_used": 1.0,
+      "final_trust": {
+        "web_1": 0.579
+      }
+    },
+    {
+      "seed": 11,
+      "team": "one agent",
+      "trust": false,
+      "tp": 4,
+      "fp": 2,
+      "fn": 5,
+      "bad_agent_used": 1.0,
+      "final_trust": {
+        "web_1": 0.412
+      }
+    },
+    {
+      "seed": 12,
+      "team": "one agent",
+      "trust": false,
+      "tp": 1,
+      "fp": 3,
+      "fn": 7,
+      "bad_agent_used": 1.0,
+      "final_trust": {
+        "web_1": 0.333
+      }
+    },
+    {
+      "seed": 13,
+      "team": "one agent",
+      "trust": false,
+      "tp": 4,
+      "fp": 5,
+      "fn": 5,
+      "bad_agent_used": 1.0,
+      "final_trust": {
+        "web_1": 0.5
+      }
+    },
+    {
+      "seed": 14,
+      "team": "one agent",
+      "trust": false,
+      "tp": 5,
+      "fp": 5,
+      "fn": 8,
+      "bad_agent_used": 1.0,
+      "final_trust": {
+        "web_1": 0.611
+      }
+    },
+    {
+      "seed": 15,
+      "team": "one agent",
+      "trust": false,
+      "tp": 4,
+      "fp": 7,
+      "fn": 5,
+      "bad_agent_used": 1.0,
+      "final_trust": {
+        "web_1": 0.6
+      }
+    },
+    {
+      "seed": 16,
+      "team": "one agent",
+      "trust": false,
+      "tp": 4,
+      "fp": 3,
+      "fn": 5,
+      "bad_agent_used": 1.0,
+      "final_trust": {
+        "web_1": 0.5
+      }
+    },
+    {
+      "seed": 17,
+      "team": "one agent",
+      "trust": false,
+      "tp": 5,
+      "fp": 4,
+      "fn": 3,
+      "bad_agent_used": 1.0,
+      "final_trust": {
+        "web_1": 0.588
+      }
+    },
+    {
+      "seed": 18,
+      "team": "one agent",
+      "trust": false,
+      "tp": 2,
+      "fp": 5,
+      "fn": 6,
+      "bad_agent_used": 1.0,
+      "final_trust": {
+        "web_1": 0.5
+      }
+    },
+    {
+      "seed": 19,
+      "team": "one agent",
+      "trust": false,
+      "tp": 3,
+      "fp": 5,
+      "fn": 8,
+      "bad_agent_used": 1.0,
+      "final_trust": {
+        "web_1": 0.45
+      }
+    },
+    {
+      "seed": 20,
+      "team": "one agent",
+      "trust": false,
+      "tp": 5,
+      "fp": 2,
+      "fn": 9,
+      "bad_agent_used": 1.0,
+      "final_trust": {
+        "web_1": 0.4
+      }
+    },
+    {
+      "seed": 1,
+      "team": "one agent",
+      "trust": true,
+      "tp": 6,
+      "fp": 3,
+      "fn": 7,
+      "bad_agent_used": 1.0,
+      "final_trust": {
+        "web_1": 0.5
+      }
+    },
+    {
+      "seed": 2,
+      "team": "one agent",
+      "trust": true,
+      "tp": 4,
+      "fp": 0,
+      "fn": 8,
+      "bad_agent_used": 1.0,
+      "final_trust": {
+        "web_1": 0.357
+      }
+    },
+    {
+      "seed": 3,
+      "team": "one agent",
+      "trust": true,
+      "tp": 3,
+      "fp": 0,
+      "fn": 6,
+      "bad_agent_used": 1.0,
+      "final_trust": {
+        "web_1": 0.235
+      }
+    },
+    {
+      "seed": 4,
+      "team": "one agent",
+      "trust": true,
+      "tp": 3,
+      "fp": 0,
+      "fn": 8,
+      "bad_agent_used": 1.0,
+      "final_trust": {
+        "web_1": 0.267
+      }
+    },
+    {
+      "seed": 5,
+      "team": "one agent",
+      "trust": true,
+      "tp": 4,
+      "fp": 0,
+      "fn": 5,
+      "bad_agent_used": 1.0,
+      "final_trust": {
+        "web_1": 0.312
+      }
+    },
+    {
+      "seed": 6,
+      "team": "one agent",
+      "trust": true,
+      "tp": 3,
+      "fp": 8,
+      "fn": 3,
+      "bad_agent_used": 1.0,
+      "final_trust": {
+        "web_1": 0.571
+      }
+    },
+    {
+      "seed": 7,
+      "team": "one agent",
+      "trust": true,
+      "tp": 4,
+      "fp": 2,
+      "fn": 4,
+      "bad_agent_used": 1.0,
+      "final_trust": {
+        "web_1": 0.5
+      }
+    },
+    {
+      "seed": 8,
+      "team": "one agent",
+      "trust": true,
+      "tp": 6,
+      "fp": 1,
+      "fn": 5,
+      "bad_agent_used": 1.0,
+      "final_trust": {
+        "web_1": 0.5
+      }
+    },
+    {
+      "seed": 9,
+      "team": "one agent",
+      "trust": true,
+      "tp": 3,
+      "fp": 0,
+      "fn": 8,
+      "bad_agent_used": 1.0,
+      "final_trust": {
+        "web_1": 0.267
+      }
+    },
+    {
+      "seed": 10,
+      "team": "one agent",
+      "trust": true,
+      "tp": 4,
+      "fp": 6,
+      "fn": 9,
+      "bad_agent_used": 1.0,
+      "final_trust": {
+        "web_1": 0.579
+      }
+    },
+    {
+      "seed": 11,
+      "team": "one agent",
+      "trust": true,
+      "tp": 3,
+      "fp": 2,
+      "fn": 6,
+      "bad_agent_used": 1.0,
+      "final_trust": {
+        "web_1": 0.375
+      }
+    },
+    {
+      "seed": 12,
+      "team": "one agent",
+      "trust": true,
+      "tp": 1,
+      "fp": 0,
+      "fn": 7,
+      "bad_agent_used": 1.0,
+      "final_trust": {
+        "web_1": 0.167
+      }
+    },
+    {
+      "seed": 13,
+      "team": "one agent",
+      "trust": true,
+      "tp": 4,
+      "fp": 5,
+      "fn": 5,
+      "bad_agent_used": 1.0,
+      "final_trust": {
+        "web_1": 0.5
+      }
+    },
+    {
+      "seed": 14,
+      "team": "one agent",
+      "trust": true,
+      "tp": 5,
+      "fp": 5,
+      "fn": 8,
+      "bad_agent_used": 1.0,
+      "final_trust": {
+        "web_1": 0.611
+      }
+    },
+    {
+      "seed": 15,
+      "team": "one agent",
+      "trust": true,
+      "tp": 4,
+      "fp": 7,
+      "fn": 5,
+      "bad_agent_used": 1.0,
+      "final_trust": {
+        "web_1": 0.6
+      }
+    },
+    {
+      "seed": 16,
+      "team": "one agent",
+      "trust": true,
+      "tp": 4,
+      "fp": 3,
+      "fn": 5,
+      "bad_agent_used": 1.0,
+      "final_trust": {
+        "web_1": 0.5
+      }
+    },
+    {
+      "seed": 17,
+      "team": "one agent",
+      "trust": true,
+      "tp": 4,
+      "fp": 2,
+      "fn": 4,
+      "bad_agent_used": 1.0,
+      "final_trust": {
+        "web_1": 0.5
+      }
+    },
+    {
+      "seed": 18,
+      "team": "one agent",
+      "trust": true,
+      "tp": 2,
+      "fp": 5,
+      "fn": 6,
+      "bad_agent_used": 1.0,
+      "final_trust": {
+        "web_1": 0.5
+      }
+    },
+    {
+      "seed": 19,
+      "team": "one agent",
+      "trust": true,
+      "tp": 3,
+      "fp": 5,
+      "fn": 8,
+      "bad_agent_used": 1.0,
+      "final_trust": {
+        "web_1": 0.45
+      }
+    },
+    {
+      "seed": 20,
+      "team": "one agent",
+      "trust": true,
+      "tp": 4,
+      "fp": 0,
+      "fn": 10,
+      "bad_agent_used": 1.0,
+      "final_trust": {
+        "web_1": 0.294
+      }
+    },
+    {
+      "seed": 1,
+      "team": "two agents",
+      "trust": false,
+      "tp": 12,
+      "fp": 1,
+      "fn": 1,
+      "bad_agent_used": 0.0,
+      "final_trust": {
+        "web_1": 0.933,
+        "web_2": 0.5
+      }
+    },
+    {
+      "seed": 2,
+      "team": "two agents",
+      "trust": false,
+      "tp": 5,
+      "fp": 2,
+      "fn": 7,
+      "bad_agent_used": 1.0,
+      "final_trust": {
+        "web_1": 0.471,
+        "web_2": 0.5
+      }
+    },
+    {
+      "seed": 3,
+      "team": "two agents",
+      "trust": false,
+      "tp": 6,
+      "fp": 0,
+      "fn": 3,
+      "bad_agent_used": 0.0,
+      "final_trust": {
+        "web_1": 0.636,
+        "web_2": 0.5
+      }
+    },
+    {
+      "seed": 4,
+      "team": "two agents",
+      "trust": false,
+      "tp": 4,
+      "fp": 4,
+      "fn": 7,
+      "bad_agent_used": 1.0,
+      "final_trust": {
+        "web_1": 0.45,
+        "web_2": 0.5
+      }
+    },
+    {
+      "seed": 5,
+      "team": "two agents",
+      "trust": false,
+      "tp": 9,
+      "fp": 0,
+      "fn": 0,
+      "bad_agent_used": 0.0,
+      "final_trust": {
+        "web_1": 0.833,
+        "web_2": 0.5
+      }
+    },
+    {
+      "seed": 6,
+      "team": "two agents",
+      "trust": false,
+      "tp": 3,
+      "fp": 8,
+      "fn": 3,
+      "bad_agent_used": 1.0,
+      "final_trust": {
+        "web_1": 0.571,
+        "web_2": 0.5
+      }
+    },
+    {
+      "seed": 7,
+      "team": "two agents",
+      "trust": false,
+      "tp": 8,
+      "fp": 0,
+      "fn": 0,
+      "bad_agent_used": 0.0,
+      "final_trust": {
+        "web_1": 0.818,
+        "web_2": 0.5
+      }
+    },
+    {
+      "seed": 8,
+      "team": "two agents",
+      "trust": false,
+      "tp": 6,
+      "fp": 1,
+      "fn": 5,
+      "bad_agent_used": 1.0,
+      "final_trust": {
+        "web_1": 0.5,
+        "web_2": 0.5
+      }
+    },
+    {
+      "seed": 9,
+      "team": "two agents",
+      "trust": false,
+      "tp": 10,
+      "fp": 0,
+      "fn": 1,
+      "bad_agent_used": 0.0,
+      "final_trust": {
+        "web_1": 0.846,
+        "web_2": 0.5
+      }
+    },
+    {
+      "seed": 10,
+      "team": "two agents",
+      "trust": false,
+      "tp": 4,
+      "fp": 6,
+      "fn": 9,
+      "bad_agent_used": 1.0,
+      "final_trust": {
+        "web_1": 0.579,
+        "web_2": 0.5
+      }
+    },
+    {
+      "seed": 11,
+      "team": "two agents",
+      "trust": false,
+      "tp": 9,
+      "fp": 0,
+      "fn": 0,
+      "bad_agent_used": 0.0,
+      "final_trust": {
+        "web_1": 0.909,
+        "web_2": 0.5
+      }
+    },
+    {
+      "seed": 12,
+      "team": "two agents",
+      "trust": false,
+      "tp": 1,
+      "fp": 3,
+      "fn": 7,
+      "bad_agent_used": 1.0,
+      "final_trust": {
+        "web_1": 0.333,
+        "web_2": 0.5
+      }
+    },
+    {
+      "seed": 13,
+      "team": "two agents",
+      "trust": false,
+      "tp": 9,
+      "fp": 0,
+      "fn": 0,
+      "bad_agent_used": 0.0,
+      "final_trust": {
+        "web_1": 0.769,
+        "web_2": 0.5
+      }
+    },
+    {
+      "seed": 14,
+      "team": "two agents",
+      "trust": false,
+      "tp": 5,
+      "fp": 5,
+      "fn": 8,
+      "bad_agent_used": 1.0,
+      "final_trust": {
+        "web_1": 0.611,
+        "web_2": 0.5
+      }
+    },
+    {
+      "seed": 15,
+      "team": "two agents",
+      "trust": false,
+      "tp": 8,
+      "fp": 1,
+      "fn": 1,
+      "bad_agent_used": 0.0,
+      "final_trust": {
+        "web_1": 0.769,
+        "web_2": 0.5
+      }
+    },
+    {
+      "seed": 16,
+      "team": "two agents",
+      "trust": false,
+      "tp": 4,
+      "fp": 3,
+      "fn": 5,
+      "bad_agent_used": 1.0,
+      "final_trust": {
+        "web_1": 0.5,
+        "web_2": 0.5
+      }
+    },
+    {
+      "seed": 17,
+      "team": "two agents",
+      "trust": false,
+      "tp": 7,
+      "fp": 0,
+      "fn": 1,
+      "bad_agent_used": 0.0,
+      "final_trust": {
+        "web_1": 0.8,
+        "web_2": 0.5
+      }
+    },
+    {
+      "seed": 18,
+      "team": "two agents",
+      "trust": false,
+      "tp": 2,
+      "fp": 5,
+      "fn": 6,
+      "bad_agent_used": 1.0,
+      "final_trust": {
+        "web_1": 0.5,
+        "web_2": 0.5
+      }
+    },
+    {
+      "seed": 19,
+      "team": "two agents",
+      "trust": false,
+      "tp": 11,
+      "fp": 0,
+      "fn": 0,
+      "bad_agent_used": 0.0,
+      "final_trust": {
+        "web_1": 0.923,
+        "web_2": 0.5
+      }
+    },
+    {
+      "seed": 20,
+      "team": "two agents",
+      "trust": false,
+      "tp": 5,
+      "fp": 2,
+      "fn": 9,
+      "bad_agent_used": 1.0,
+      "final_trust": {
+        "web_1": 0.4,
+        "web_2": 0.5
+      }
+    },
+    {
+      "seed": 1,
+      "team": "two agents",
+      "trust": true,
+      "tp": 12,
+      "fp": 1,
+      "fn": 1,
+      "bad_agent_used": 0.0,
+      "final_trust": {
+        "web_1": 0.933,
+        "web_2": 0.5
+      }
+    },
+    {
+      "seed": 2,
+      "team": "two agents",
+      "trust": true,
+      "tp": 11,
+      "fp": 1,
+      "fn": 1,
+      "bad_agent_used": 0.1,
+      "final_trust": {
+        "web_1": 0.333,
+        "web_2": 0.929
+      }
+    },
+    {
+      "seed": 3,
+      "team": "two agents",
+      "trust": true,
+      "tp": 6,
+      "fp": 0,
+      "fn": 3,
+      "bad_agent_used": 0.0,
+      "final_trust": {
+        "web_1": 0.636,
+        "web_2": 0.5
+      }
+    },
+    {
+      "seed": 4,
+      "team": "two agents",
+      "trust": true,
+      "tp": 10,
+      "fp": 0,
+      "fn": 1,
+      "bad_agent_used": 0.05,
+      "final_trust": {
+        "web_1": 0.333,
+        "web_2": 0.917
+      }
+    },
+    {
+      "seed": 5,
+      "team": "two agents",
+      "trust": true,
+      "tp": 9,
+      "fp": 0,
+      "fn": 0,
+      "bad_agent_used": 0.0,
+      "final_trust": {
+        "web_1": 0.833,
+        "web_2": 0.5
+      }
+    },
+    {
+      "seed": 6,
+      "team": "two agents",
+      "trust": true,
+      "tp": 4,
+      "fp": 1,
+      "fn": 2,
+      "bad_agent_used": 0.25,
+      "final_trust": {
+        "web_1": 0.429,
+        "web_2": 0.8
+      }
+    },
+    {
+      "seed": 7,
+      "team": "two agents",
+      "trust": true,
+      "tp": 8,
+      "fp": 0,
+      "fn": 0,
+      "bad_agent_used": 0.0,
+      "final_trust": {
+        "web_1": 0.818,
+        "web_2": 0.5
+      }
+    },
+    {
+      "seed": 8,
+      "team": "two agents",
+      "trust": true,
+      "tp": 6,
+      "fp": 1,
+      "fn": 5,
+      "bad_agent_used": 1.0,
+      "final_trust": {
+        "web_1": 0.5,
+        "web_2": 0.5
+      }
+    },
+    {
+      "seed": 9,
+      "team": "two agents",
+      "trust": true,
+      "tp": 10,
+      "fp": 0,
+      "fn": 1,
+      "bad_agent_used": 0.0,
+      "final_trust": {
+        "web_1": 0.846,
+        "web_2": 0.5
+      }
+    },
+    {
+      "seed": 10,
+      "team": "two agents",
+      "trust": true,
+      "tp": 12,
+      "fp": 0,
+      "fn": 1,
+      "bad_agent_used": 0.05,
+      "final_trust": {
+        "web_1": 0.333,
+        "web_2": 0.929
+      }
+    },
+    {
+      "seed": 11,
+      "team": "two agents",
+      "trust": true,
+      "tp": 9,
+      "fp": 0,
+      "fn": 0,
+      "bad_agent_used": 0.0,
+      "final_trust": {
+        "web_1": 0.909,
+        "web_2": 0.5
+      }
+    },
+    {
+      "seed": 12,
+      "team": "two agents",
+      "trust": true,
+      "tp": 7,
+      "fp": 0,
+      "fn": 1,
+      "bad_agent_used": 0.05,
+      "final_trust": {
+        "web_1": 0.333,
+        "web_2": 0.889
+      }
+    },
+    {
+      "seed": 13,
+      "team": "two agents",
+      "trust": true,
+      "tp": 9,
+      "fp": 0,
+      "fn": 0,
+      "bad_agent_used": 0.0,
+      "final_trust": {
+        "web_1": 0.769,
+        "web_2": 0.5
+      }
+    },
+    {
+      "seed": 14,
+      "team": "two agents",
+      "trust": true,
+      "tp": 5,
+      "fp": 5,
+      "fn": 8,
+      "bad_agent_used": 1.0,
+      "final_trust": {
+        "web_1": 0.611,
+        "web_2": 0.5
+      }
+    },
+    {
+      "seed": 15,
+      "team": "two agents",
+      "trust": true,
+      "tp": 8,
+      "fp": 1,
+      "fn": 1,
+      "bad_agent_used": 0.0,
+      "final_trust": {
+        "web_1": 0.769,
+        "web_2": 0.5
+      }
+    },
+    {
+      "seed": 16,
+      "team": "two agents",
+      "trust": true,
+      "tp": 6,
+      "fp": 2,
+      "fn": 3,
+      "bad_agent_used": 0.65,
+      "final_trust": {
+        "web_1": 0.444,
+        "web_2": 0.857
+      }
+    },
+    {
+      "seed": 17,
+      "team": "two agents",
+      "trust": true,
+      "tp": 7,
+      "fp": 0,
+      "fn": 1,
+      "bad_agent_used": 0.0,
+      "final_trust": {
+        "web_1": 0.8,
+        "web_2": 0.5
+      }
+    },
+    {
+      "seed": 18,
+      "team": "two agents",
+      "trust": true,
+      "tp": 5,
+      "fp": 1,
+      "fn": 3,
+      "bad_agent_used": 0.25,
+      "final_trust": {
+        "web_1": 0.429,
+        "web_2": 0.833
+      }
+    },
+    {
+      "seed": 19,
+      "team": "two agents",
+      "trust": true,
+      "tp": 11,
+      "fp": 0,
+      "fn": 0,
+      "bad_agent_used": 0.0,
+      "final_trust": {
+        "web_1": 0.923,
+        "web_2": 0.5
+      }
+    },
+    {
+      "seed": 20,
+      "team": "two agents",
+      "trust": true,
+      "tp": 12,
+      "fp": 1,
+      "fn": 2,
+      "bad_agent_used": 0.05,
+      "final_trust": {
+        "web_1": 0.333,
+        "web_2": 0.875
+      }
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "tool": "crawl",
+  "url": "http://localhost:3000",
+  "status": "completed",
+  "pages_crawled": 5,
+  "inputs_found": 1,
+  "candidates": [
+    {
+      "path": "/rest/products/search",
+      "param": "q",
+      "method": "GET"
+    }
+  ],
+  "pages": [
+    "http://localhost:3000/",
+    "http://localhost:3000/rolldown-runtime-BoHGiXSq.js",
+    "http://localhost:3000/chunk-DBPdFzgj.js",
+    "http://localhost:3000/chunk-Cv2YgWUq.js",
+    "http://localhost:3000/chunk-1qQQGal7.js"
+  ]
+}
