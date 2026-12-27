@@ -1,0 +1,2165 @@
+{
+ "schema_version": 1,
+ "id": "4681d16a8d533c358f81a3bd5ddfb693",
+ "title": "REAL · WebGoat · qwen2.5:7b · 26 Dec 23:11",
+ "mode": "real",
+ "status": "completed",
+ "error": null,
+ "created": "2026-12-26T23:11:57",
+ "updated": "2026-12-26T23:11:57",
+ "metadata": {
+  "target": "http://localhost:8080",
+  "brains": "qwen2.5:7b",
+  "approval": "ask_in_terminal",
+  "discovery": "crawl",
+  "source": "results/full_20261226_231157.json"
+ },
+ "agents": [
+  {
+   "name": "coordinator",
+   "role": "Chooses the agents and takes the decisions (no LLM, no tools)",
+   "allowed_tools": [],
+   "messages_sent": 19,
+   "messages_received": 34,
+   "tool_calls": null,
+   "blocked_calls": null
+  },
+  {
+   "name": "network",
+   "role": "Open ports and services",
+   "allowed_tools": [
+    "nmap_ports"
+   ],
+   "messages_sent": 5,
+   "messages_received": 2,
+   "tool_calls": 1,
+   "blocked_calls": 0
+  },
+  {
+   "name": "recon",
+   "role": "Maps the target: pages and open ports",
+   "allowed_tools": [],
+   "messages_sent": 12,
+   "messages_received": 2,
+   "tool_calls": 4,
+   "blocked_calls": 0
+  },
+  {
+   "name": "remediation",
+   "role": "Proposes the fixes and tests one on a copy",
+   "allowed_tools": [],
+   "messages_sent": 2,
+   "messages_received": 3,
+   "tool_calls": 0,
+   "blocked_calls": 0
+  },
+  {
+   "name": "reporting",
+   "role": "Writes the final report",
+   "allowed_tools": [],
+   "messages_sent": 1,
+   "messages_received": 2,
+   "tool_calls": 0,
+   "blocked_calls": 0
+  },
+  {
+   "name": "validator",
+   "role": "Re-tests every claim with its own tool calls",
+   "allowed_tools": [
+    "sqlmap_endpoint",
+    "sqlmap_checkup",
+    "check_headers",
+    "check_cookies",
+    "nmap_ports",
+    "cve_lookup"
+   ],
+   "messages_sent": 5,
+   "messages_received": 6,
+   "tool_calls": 5,
+   "blocked_calls": 0
+  },
+  {
+   "name": "vulnerability",
+   "role": "Known vulnerabilities (CVE) of the versions found",
+   "allowed_tools": [
+    "cve_lookup"
+   ],
+   "messages_sent": 1,
+   "messages_received": 2,
+   "tool_calls": 2,
+   "blocked_calls": 0
+  },
+  {
+   "name": "web",
+   "role": "SQL injection, security headers and cookies",
+   "allowed_tools": [
+    "check_headers",
+    "check_cookies",
+    "sqlmap_checkup"
+   ],
+   "messages_sent": 8,
+   "messages_received": 2,
+   "tool_calls": 6,
+   "blocked_calls": 0
+  }
+ ],
+ "messages": [
+  {
+   "sender": "coordinator",
+   "receiver": "recon",
+   "type": "task",
+   "content": {
+    "task": "Map the target http://localhost:8080: report its exposed endpoints AND its open ports."
+   },
+   "evidence_refs": [],
+   "confidence": 0.5,
+   "id": "f2dde46d",
+   "timestamp": "2026-12-26T22:30:55.212061+00:00"
+  },
+  {
+   "sender": "recon",
+   "receiver": "coordinator",
+   "type": "claim",
+   "content": {
+    "finding_id": "39631e7c",
+    "claim": "Endpoint /WebGoat/login is exposed",
+    "summary": "Target localhost:8080 has been mapped."
+   },
+   "evidence_refs": [
+    "obs-0ad489",
+    "obs-d50234",
+    "obs-0abb4e",
+    "obs-90801c"
+   ],
+   "confidence": 0.5,
+   "id": "bf47d2de",
+   "timestamp": "2026-12-26T22:33:27.787759+00:00"
+  },
+  {
+   "sender": "recon",
+   "receiver": "coordinator",
+   "type": "claim",
+   "content": {
+    "finding_id": "c03f53ea",
+    "claim": "Endpoint /WebGoat/registration is exposed",
+    "summary": "Target localhost:8080 has been mapped."
+   },
+   "evidence_refs": [
+    "obs-0ad489",
+    "obs-d50234",
+    "obs-0abb4e",
+    "obs-90801c"
+   ],
+   "confidence": 0.5,
+   "id": "e3c7213d",
+   "timestamp": "2026-12-26T22:33:27.788282+00:00"
+  },
+  {
+   "sender": "recon",
+   "receiver": "coordinator",
+   "type": "claim",
+   "content": {
+    "finding_id": "f4521c73",
+    "claim": "Endpoint /WebGoat/start.mvc is exposed",
+    "summary": "Target localhost:8080 has been mapped."
+   },
+   "evidence_refs": [
+    "obs-0ad489",
+    "obs-d50234",
+    "obs-0abb4e",
+    "obs-90801c"
+   ],
+   "confidence": 0.5,
+   "id": "450a576b",
+   "timestamp": "2026-12-26T22:33:27.788282+00:00"
+  },
+  {
+   "sender": "recon",
+   "receiver": "coordinator",
+   "type": "claim",
+   "content": {
+    "finding_id": "2c9f3ae9",
+    "claim": "Endpoint /WebGoat/SqlInjection/attack2 is exposed",
+    "summary": "Target localhost:8080 has been mapped."
+   },
+   "evidence_refs": [
+    "obs-0ad489",
+    "obs-d50234",
+    "obs-0abb4e",
+    "obs-90801c"
+   ],
+   "confidence": 0.5,
+   "id": "ec9f4f7d",
+   "timestamp": "2026-12-26T22:33:27.788282+00:00"
+  },
+  {
+   "sender": "recon",
+   "receiver": "coordinator",
+   "type": "claim",
+   "content": {
+    "finding_id": "2ee3be2a",
+    "claim": "Endpoint /WebGoat/SqlInjection/attack3 is exposed",
+    "summary": "Target localhost:8080 has been mapped."
+   },
+   "evidence_refs": [
+    "obs-0ad489",
+    "obs-d50234",
+    "obs-0abb4e",
+    "obs-90801c"
+   ],
+   "confidence": 0.5,
+   "id": "31075654",
+   "timestamp": "2026-12-26T22:33:27.788282+00:00"
+  },
+  {
+   "sender": "recon",
+   "receiver": "coordinator",
+   "type": "claim",
+   "content": {
+    "finding_id": "0ff76bac",
+    "claim": "Endpoint /WebGoat/SqlInjection/attack4 is exposed",
+    "summary": "Target localhost:8080 has been mapped."
+   },
+   "evidence_refs": [
+    "obs-0ad489",
+    "obs-d50234",
+    "obs-0abb4e",
+    "obs-90801c"
+   ],
+   "confidence": 0.5,
+   "id": "d58ad5c1",
+   "timestamp": "2026-12-26T22:33:27.788282+00:00"
+  },
+  {
+   "sender": "recon",
+   "receiver": "coordinator",
+   "type": "claim",
+   "content": {
+    "finding_id": "6b99e1f4",
+    "claim": "Endpoint /WebGoat/SqlInjection/attack5 is exposed",
+    "summary": "Target localhost:8080 has been mapped."
+   },
+   "evidence_refs": [
+    "obs-0ad489",
+    "obs-d50234",
+    "obs-0abb4e",
+    "obs-90801c"
+   ],
+   "confidence": 0.5,
+   "id": "e1146adf",
+   "timestamp": "2026-12-26T22:33:27.788282+00:00"
+  },
+  {
+   "sender": "recon",
+   "receiver": "coordinator",
+   "type": "claim",
+   "content": {
+    "finding_id": "60762a98",
+    "claim": "Endpoint /WebGoat/SqlInjection/assignment5a is exposed",
+    "summary": "Target localhost:8080 has been mapped."
+   },
+   "evidence_refs": [
+    "obs-0ad489",
+    "obs-d50234",
+    "obs-0abb4e",
+    "obs-90801c"
+   ],
+   "confidence": 0.5,
+   "id": "72a34384",
+   "timestamp": "2026-12-26T22:33:27.788282+00:00"
+  },
+  {
+   "sender": "recon",
+   "receiver": "coordinator",
+   "type": "claim",
+   "content": {
+    "finding_id": "91e13a26",
+    "claim": "Endpoint /WebGoat/SqlInjection/assignment5b is exposed",
+    "summary": "Target localhost:8080 has been mapped."
+   },
+   "evidence_refs": [
+    "obs-0ad489",
+    "obs-d50234",
+    "obs-0abb4e",
+    "obs-90801c"
+   ],
+   "confidence": 0.5,
+   "id": "6890fc56",
+   "timestamp": "2026-12-26T22:33:27.788282+00:00"
+  },
+  {
+   "sender": "recon",
+   "receiver": "coordinator",
+   "type": "claim",
+   "content": {
+    "finding_id": "d4a70908",
+    "claim": "Endpoint /WebGoat/SqlInjection/attack8 is exposed",
+    "summary": "Target localhost:8080 has been mapped."
+   },
+   "evidence_refs": [
+    "obs-0ad489",
+    "obs-d50234",
+    "obs-0abb4e",
+    "obs-90801c"
+   ],
+   "confidence": 0.5,
+   "id": "84204f97",
+   "timestamp": "2026-12-26T22:33:27.788282+00:00"
+  },
+  {
+   "sender": "recon",
+   "receiver": "coordinator",
+   "type": "claim",
+   "content": {
+    "finding_id": "389b71e2",
+    "claim": "Endpoint /WebGoat/SqlInjection/attack9 is exposed",
+    "summary": "Target localhost:8080 has been mapped."
+   },
+   "evidence_refs": [
+    "obs-0ad489",
+    "obs-d50234",
+    "obs-0abb4e",
+    "obs-90801c"
+   ],
+   "confidence": 0.5,
+   "id": "80411e23",
+   "timestamp": "2026-12-26T22:33:27.788282+00:00"
+  },
+  {
+   "sender": "recon",
+   "receiver": "coordinator",
+   "type": "claim",
+   "content": {
+    "finding_id": "4d6fceac",
+    "claim": "Port 3306 (mysql) is open",
+    "summary": "Target localhost:8080 has been mapped."
+   },
+   "evidence_refs": [
+    "obs-0ad489",
+    "obs-d50234",
+    "obs-0abb4e",
+    "obs-90801c"
+   ],
+   "confidence": 0.5,
+   "id": "5207d23e",
+   "timestamp": "2026-12-26T22:33:27.788282+00:00"
+  },
+  {
+   "sender": "coordinator",
+   "receiver": "web",
+   "type": "task",
+   "content": {
+    "task": "Target: http://localhost:8080\nRecon results: Endpoint /WebGoat/login is exposed; Endpoint /WebGoat/registration is exposed; Endpoint /WebGoat/start.mvc is exposed; Endpoint /WebGoat/SqlInjection/attack2 is exposed; Endpoint /WebGoat/SqlInjection/attack3 is exposed; Endpoint /WebGoat/SqlInjection/attack4 is exposed; Endpoint /WebGoat/SqlInjection/attack5 is exposed; Endpoint /WebGoat/SqlInjection/assignment5a is exposed; Endpoint /WebGoat/SqlInjection/assignment5b is exposed; Endpoint /WebGoat/SqlInjection/attack8 is exposed; Endpoint /WebGoat/SqlInjection/attack9 is exposed; Port 3306 (mysql) is open; (tool) endpoint http://localhost:8080/WebGoat/SqlInjection.lesson.lesson exists; (tool) endpoint http://localhost:8080/WebGoat/SqlInjection/assignment5a exists; (tool) endpoint http://localhost:8080/WebGoat/SqlInjection/assignment5b exists; (tool) endpoint http://localhost:8080/WebGoat/SqlInjection/attack10 exists; (tool) endpoint http://localhost:8080/WebGoat/SqlInjection/attack2 exists; (tool) endpoint http://localhost:8080/WebGoat/SqlInjection/attack3 exists; (tool) endpoint http://localhost:8080/WebGoat/SqlInjection/attack4 exists; (tool) endpoint http://localhost:8080/WebGoat/SqlInjection/attack5 exists; (tool) endpoint http://localhost:8080/WebGoat/SqlInjection/attack8 exists; (tool) endpoint http://localhost:8080/WebGoat/SqlInjection/attack9 exists; (tool) endpoint http://localhost:8080/WebGoat/SqlInjectionAdvanced/attack6a exists; (tool) endpoint http://localhost:8080/WebGoat/SqlInjectionAdvanced/attack6b exists; (tool) endpoint http://localhost:8080/WebGoat/SqlInjectionAdvanced/login exists; (tool) endpoint http://localhost:8080/WebGoat/SqlInjectionAdvanced/register exists; (tool) endpoint http://localhost:8080/WebGoat/SqlInjectionMitigations/attack10a exists; (tool) endpoint http://localhost:8080/WebGoat/SqlInjectionMitigations/attack10b exists; (tool) endpoint http://localhost:8080/WebGoat/SqlInjectionMitigations/attack12a exists; (tool) endpoint http://localhost:8080/WebGoat/login exists; (tool) endpoint http://localhost:8080/WebGoat/registration exists; (tool) endpoint http://localhost:8080/WebGoat/start.mvc exists; (tool) port 3306 (mysql) is open\nLook for web vulnerabilities, especially SQL injection."
+   },
+   "evidence_refs": [],
+   "confidence": 0.5,
+   "id": "681c0d46",
+   "timestamp": "2026-12-26T22:33:28.791933+00:00"
+  },
+  {
+   "sender": "coordinator",
+   "receiver": "network",
+   "type": "task",
+   "content": {
+    "task": "Target: http://localhost:8080\nRecon results: Endpoint /WebGoat/login is exposed; Endpoint /WebGoat/registration is exposed; Endpoint /WebGoat/start.mvc is exposed; Endpoint /WebGoat/SqlInjection/attack2 is exposed; Endpoint /WebGoat/SqlInjection/attack3 is exposed; Endpoint /WebGoat/SqlInjection/attack4 is exposed; Endpoint /WebGoat/SqlInjection/attack5 is exposed; Endpoint /WebGoat/SqlInjection/assignment5a is exposed; Endpoint /WebGoat/SqlInjection/assignment5b is exposed; Endpoint /WebGoat/SqlInjection/attack8 is exposed; Endpoint /WebGoat/SqlInjection/attack9 is exposed; Port 3306 (mysql) is open; (tool) endpoint http://localhost:8080/WebGoat/SqlInjection.lesson.lesson exists; (tool) endpoint http://localhost:8080/WebGoat/SqlInjection/assignment5a exists; (tool) endpoint http://localhost:8080/WebGoat/SqlInjection/assignment5b exists; (tool) endpoint http://localhost:8080/WebGoat/SqlInjection/attack10 exists; (tool) endpoint http://localhost:8080/WebGoat/SqlInjection/attack2 exists; (tool) endpoint http://localhost:8080/WebGoat/SqlInjection/attack3 exists; (tool) endpoint http://localhost:8080/WebGoat/SqlInjection/attack4 exists; (tool) endpoint http://localhost:8080/WebGoat/SqlInjection/attack5 exists; (tool) endpoint http://localhost:8080/WebGoat/SqlInjection/attack8 exists; (tool) endpoint http://localhost:8080/WebGoat/SqlInjection/attack9 exists; (tool) endpoint http://localhost:8080/WebGoat/SqlInjectionAdvanced/attack6a exists; (tool) endpoint http://localhost:8080/WebGoat/SqlInjectionAdvanced/attack6b exists; (tool) endpoint http://localhost:8080/WebGoat/SqlInjectionAdvanced/login exists; (tool) endpoint http://localhost:8080/WebGoat/SqlInjectionAdvanced/register exists; (tool) endpoint http://localhost:8080/WebGoat/SqlInjectionMitigations/attack10a exists; (tool) endpoint http://localhost:8080/WebGoat/SqlInjectionMitigations/attack10b exists; (tool) endpoint http://localhost:8080/WebGoat/SqlInjectionMitigations/attack12a exists; (tool) endpoint http://localhost:8080/WebGoat/login exists; (tool) endpoint http://localhost:8080/WebGoat/registration exists; (tool) endpoint http://localhost:8080/WebGoat/start.mvc exists; (tool) port 3306 (mysql) is open\nCheck the host's open ports and services and report risky exposures."
+   },
+   "evidence_refs": [],
+   "confidence": 0.5,
+   "id": "63a8b749",
+   "timestamp": "2026-12-26T23:03:28.808705+00:00"
+  },
+  {
+   "sender": "web",
+   "receiver": "coordinator",
+   "type": "claim",
+   "content": {
+    "finding_id": "9977d36b",
+    "claim": "Missing security header X-Frame-Options on /WebGoat/login",
+    "summary": "The target application has several security issues, including missing security headers and insecure cookies."
+   },
+   "evidence_refs": [
+    "obs-cc531c",
+    "obs-e07900",
+    "obs-a36a52",
+    "obs-f7002c",
+    "obs-302354",
+    "obs-1d730d"
+   ],
+   "confidence": 0.5,
+   "id": "bc6b3526",
+   "timestamp": "2026-12-26T23:05:33.767979+00:00"
+  },
+  {
+   "sender": "web",
+   "receiver": "coordinator",
+   "type": "claim",
+   "content": {
+    "finding_id": "197764d3",
+    "claim": "Missing security header X-Content-Type-Options on /WebGoat/login",
+    "summary": "The target application has several security issues, including missing security headers and insecure cookies."
+   },
+   "evidence_refs": [
+    "obs-cc531c",
+    "obs-e07900",
+    "obs-a36a52",
+    "obs-f7002c",
+    "obs-302354",
+    "obs-1d730d"
+   ],
+   "confidence": 0.5,
+   "id": "94194772",
+   "timestamp": "2026-12-26T23:05:33.767979+00:00"
+  },
+  {
+   "sender": "web",
+   "receiver": "coordinator",
+   "type": "claim",
+   "content": {
+    "finding_id": "0106e9bb",
+    "claim": "Missing security header Strict-Transport-Security on /WebGoat/login",
+    "summary": "The target application has several security issues, including missing security headers and insecure cookies."
+   },
+   "evidence_refs": [
+    "obs-cc531c",
+    "obs-e07900",
+    "obs-a36a52",
+    "obs-f7002c",
+    "obs-302354",
+    "obs-1d730d"
+   ],
+   "confidence": 0.5,
+   "id": "2ce4b5ca",
+   "timestamp": "2026-12-26T23:05:33.767979+00:00"
+  },
+  {
+   "sender": "web",
+   "receiver": "coordinator",
+   "type": "claim",
+   "content": {
+    "finding_id": "29b5782a",
+    "claim": "Missing security header Content-Security-Policy on /WebGoat/login",
+    "summary": "The target application has several security issues, including missing security headers and insecure cookies."
+   },
+   "evidence_refs": [
+    "obs-cc531c",
+    "obs-e07900",
+    "obs-a36a52",
+    "obs-f7002c",
+    "obs-302354",
+    "obs-1d730d"
+   ],
+   "confidence": 0.5,
+   "id": "eac2b760",
+   "timestamp": "2026-12-26T23:05:33.767979+00:00"
+  },
+  {
+   "sender": "web",
+   "receiver": "coordinator",
+   "type": "claim",
+   "content": {
+    "finding_id": "6479c8a7",
+    "claim": "Missing security header X-XSS-Protection on /WebGoat/login",
+    "summary": "The target application has several security issues, including missing security headers and insecure cookies."
+   },
+   "evidence_refs": [
+    "obs-cc531c",
+    "obs-e07900",
+    "obs-a36a52",
+    "obs-f7002c",
+    "obs-302354",
+    "obs-1d730d"
+   ],
+   "confidence": 0.5,
+   "id": "63a6eae9",
+   "timestamp": "2026-12-26T23:05:33.767979+00:00"
+  },
+  {
+   "sender": "web",
+   "receiver": "coordinator",
+   "type": "claim",
+   "content": {
+    "finding_id": "eff35ff9",
+    "claim": "Missing security header Referrer-Policy on /WebGoat/login",
+    "summary": "The target application has several security issues, including missing security headers and insecure cookies."
+   },
+   "evidence_refs": [
+    "obs-cc531c",
+    "obs-e07900",
+    "obs-a36a52",
+    "obs-f7002c",
+    "obs-302354",
+    "obs-1d730d"
+   ],
+   "confidence": 0.5,
+   "id": "e59efcec",
+   "timestamp": "2026-12-26T23:05:33.767979+00:00"
+  },
+  {
+   "sender": "web",
+   "receiver": "coordinator",
+   "type": "claim",
+   "content": {
+    "finding_id": "13ea656e",
+    "claim": "SQL injection on /WebGoat/SqlInjection/assignment5a (parameter account)",
+    "summary": "The target application has several security issues, including missing security headers and insecure cookies."
+   },
+   "evidence_refs": [
+    "obs-cc531c",
+    "obs-e07900",
+    "obs-a36a52",
+    "obs-f7002c",
+    "obs-302354",
+    "obs-1d730d"
+   ],
+   "confidence": 0.5,
+   "id": "17d96112",
+   "timestamp": "2026-12-26T23:05:33.767979+00:00"
+  },
+  {
+   "sender": "web",
+   "receiver": "coordinator",
+   "type": "claim",
+   "content": {
+    "finding_id": "e078b419",
+    "claim": "SQL injection on /WebGoat/SqlInjection/assignment5b (parameter userid)",
+    "summary": "The target application has several security issues, including missing security headers and insecure cookies."
+   },
+   "evidence_refs": [
+    "obs-cc531c",
+    "obs-e07900",
+    "obs-a36a52",
+    "obs-f7002c",
+    "obs-302354",
+    "obs-1d730d"
+   ],
+   "confidence": 0.5,
+   "id": "c4118836",
+   "timestamp": "2026-12-26T23:05:33.767979+00:00"
+  },
+  {
+   "sender": "network",
+   "receiver": "coordinator",
+   "type": "claim",
+   "content": {
+    "finding_id": "2241dbb1",
+    "claim": "Port 445 (microsoft-ds, unknown) is open",
+    "summary": "The target host has several open ports and services that should be monitored."
+   },
+   "evidence_refs": [
+    "obs-05093e"
+   ],
+   "confidence": 0.5,
+   "id": "be568cd0",
+   "timestamp": "2026-12-26T23:07:00.653042+00:00"
+  },
+  {
+   "sender": "network",
+   "receiver": "coordinator",
+   "type": "claim",
+   "content": {
+    "finding_id": "62acb48c",
+    "claim": "Port 3000 (ppp, unknown) is open",
+    "summary": "The target host has several open ports and services that should be monitored."
+   },
+   "evidence_refs": [
+    "obs-05093e"
+   ],
+   "confidence": 0.5,
+   "id": "e2d72b62",
+   "timestamp": "2026-12-26T23:07:00.653932+00:00"
+  },
+  {
+   "sender": "network",
+   "receiver": "coordinator",
+   "type": "claim",
+   "content": {
+    "finding_id": "6b25ec0e",
+    "claim": "Port 3306 (mysql, MySQL 8.0.42) is open",
+    "summary": "The target host has several open ports and services that should be monitored."
+   },
+   "evidence_refs": [
+    "obs-05093e"
+   ],
+   "confidence": 0.5,
+   "id": "943127d4",
+   "timestamp": "2026-12-26T23:07:00.653932+00:00"
+  },
+  {
+   "sender": "network",
+   "receiver": "coordinator",
+   "type": "claim",
+   "content": {
+    "finding_id": "138e6eb5",
+    "claim": "Port 8080 (http, Apache Tomcat (language: en)) is open",
+    "summary": "The target host has several open ports and services that should be monitored."
+   },
+   "evidence_refs": [
+    "obs-05093e"
+   ],
+   "confidence": 0.5,
+   "id": "47c33c5d",
+   "timestamp": "2026-12-26T23:07:00.653932+00:00"
+  },
+  {
+   "sender": "network",
+   "receiver": "coordinator",
+   "type": "claim",
+   "content": {
+    "finding_id": "4799a269",
+    "claim": "Port 8081 (http, Apache httpd 2.4.25 ((Debian))) is open",
+    "summary": "The target host has several open ports and services that should be monitored."
+   },
+   "evidence_refs": [
+    "obs-05093e"
+   ],
+   "confidence": 0.5,
+   "id": "3493d14c",
+   "timestamp": "2026-12-26T23:07:00.653932+00:00"
+  },
+  {
+   "sender": "coordinator",
+   "receiver": "vulnerability",
+   "type": "task",
+   "content": {
+    "task": "Target: http://localhost:8080\nFindings from the team:\n- Port 3306 (mysql, MySQL 8.0.42) is open\n- Port 8081 (http, Apache httpd 2.4.25 ((Debian))) is open\nCheck each product and version against the known vulnerabilities."
+   },
+   "evidence_refs": [],
+   "confidence": 0.5,
+   "id": "0d06a3df",
+   "timestamp": "2026-12-26T23:07:01.670092+00:00"
+  },
+  {
+   "sender": "vulnerability",
+   "receiver": "coordinator",
+   "type": "info",
+   "content": {
+    "summary": "No vulnerabilities found for the given products and versions."
+   },
+   "evidence_refs": [
+    "obs-e0f5e9",
+    "obs-39d5b4"
+   ],
+   "confidence": 0.5,
+   "id": "fe883aad",
+   "timestamp": "2026-12-26T23:07:37.863901+00:00"
+  },
+  {
+   "sender": "coordinator",
+   "receiver": "validator",
+   "type": "verify_request",
+   "content": {
+    "finding_id": "2241dbb1",
+    "claim": "Port 445 (microsoft-ds, unknown) is open",
+    "target": "http://localhost:8080"
+   },
+   "evidence_refs": [
+    "obs-05093e"
+   ],
+   "confidence": 0.5,
+   "id": "218c951b",
+   "timestamp": "2026-12-26T23:07:38.866128+00:00"
+  },
+  {
+   "sender": "coordinator",
+   "receiver": "validator",
+   "type": "verify_request",
+   "content": {
+    "finding_id": "62acb48c",
+    "claim": "Port 3000 (ppp, unknown) is open",
+    "target": "http://localhost:8080"
+   },
+   "evidence_refs": [
+    "obs-05093e"
+   ],
+   "confidence": 0.5,
+   "id": "ad53f75d",
+   "timestamp": "2026-12-26T23:07:38.866128+00:00"
+  },
+  {
+   "sender": "coordinator",
+   "receiver": "validator",
+   "type": "verify_request",
+   "content": {
+    "finding_id": "6b25ec0e",
+    "claim": "Port 3306 (mysql, MySQL 8.0.42) is open",
+    "target": "http://localhost:8080"
+   },
+   "evidence_refs": [
+    "obs-05093e"
+   ],
+   "confidence": 0.5,
+   "id": "ed08176c",
+   "timestamp": "2026-12-26T23:07:38.866128+00:00"
+  },
+  {
+   "sender": "coordinator",
+   "receiver": "validator",
+   "type": "verify_request",
+   "content": {
+    "finding_id": "138e6eb5",
+    "claim": "Port 8080 (http, Apache Tomcat (language: en)) is open",
+    "target": "http://localhost:8080"
+   },
+   "evidence_refs": [
+    "obs-05093e"
+   ],
+   "confidence": 0.5,
+   "id": "8c725fb3",
+   "timestamp": "2026-12-26T23:07:38.866128+00:00"
+  },
+  {
+   "sender": "coordinator",
+   "receiver": "validator",
+   "type": "verify_request",
+   "content": {
+    "finding_id": "4799a269",
+    "claim": "Port 8081 (http, Apache httpd 2.4.25 ((Debian))) is open",
+    "target": "http://localhost:8080"
+   },
+   "evidence_refs": [
+    "obs-05093e"
+   ],
+   "confidence": 0.5,
+   "id": "efc8e8a8",
+   "timestamp": "2026-12-26T23:07:38.866128+00:00"
+  },
+  {
+   "sender": "validator",
+   "receiver": "coordinator",
+   "type": "verdict",
+   "content": {
+    "finding_id": "2241dbb1",
+    "verdict": "confirmed",
+    "reason": "The nmap scan confirmed that port 445 (microsoft-ds, unknown) is open on the target.",
+    "llm_verdict": "confirmed"
+   },
+   "evidence_refs": [
+    "obs-2708f8"
+   ],
+   "confidence": 1.0,
+   "id": "f7d76284",
+   "timestamp": "2026-12-26T23:08:24.076182+00:00"
+  },
+  {
+   "sender": "validator",
+   "receiver": "coordinator",
+   "type": "verdict",
+   "content": {
+    "finding_id": "62acb48c",
+    "verdict": "confirmed",
+    "reason": "The nmap scan confirmed that port 3000 is open and running ppp with an unknown service version, matching the claim.",
+    "llm_verdict": "confirmed"
+   },
+   "evidence_refs": [
+    "obs-9b839d"
+   ],
+   "confidence": 1.0,
+   "id": "361d2759",
+   "timestamp": "2026-12-26T23:08:58.227123+00:00"
+  },
+  {
+   "sender": "validator",
+   "receiver": "coordinator",
+   "type": "verdict",
+   "content": {
+    "finding_id": "6b25ec0e",
+    "verdict": "confirmed",
+    "reason": "The nmap scan confirmed that port 3306 is open and running MySQL 8.0.42.",
+    "llm_verdict": "confirmed"
+   },
+   "evidence_refs": [
+    "obs-e74995"
+   ],
+   "confidence": 1.0,
+   "id": "a03483d7",
+   "timestamp": "2026-12-26T23:09:23.603559+00:00"
+  },
+  {
+   "sender": "validator",
+   "receiver": "coordinator",
+   "type": "verdict",
+   "content": {
+    "finding_id": "138e6eb5",
+    "verdict": "confirmed",
+    "reason": "The nmap scan confirmed that port 8080 is open and running Apache Tomcat with the specified language.",
+    "llm_verdict": "confirmed"
+   },
+   "evidence_refs": [
+    "obs-3797c6"
+   ],
+   "confidence": 1.0,
+   "id": "7b3b1a21",
+   "timestamp": "2026-12-26T23:09:53.674991+00:00"
+  },
+  {
+   "sender": "validator",
+   "receiver": "coordinator",
+   "type": "verdict",
+   "content": {
+    "finding_id": "4799a269",
+    "verdict": "confirmed",
+    "reason": "The nmap scan confirmed that port 8081 is open and running Apache httpd 2.4.25 ((Debian)).",
+    "llm_verdict": "confirmed"
+   },
+   "evidence_refs": [
+    "obs-67a91a"
+   ],
+   "confidence": 1.0,
+   "id": "54aada9e",
+   "timestamp": "2026-12-26T23:10:22.131680+00:00"
+  },
+  {
+   "sender": "coordinator",
+   "receiver": "remediation",
+   "type": "task",
+   "content": {
+    "task": "Propose and test fixes for the confirmed findings.",
+    "target": "http://localhost:8080",
+    "findings": [
+     {
+      "finding_id": "2241dbb1",
+      "claim": "Port 445 (microsoft-ds, unknown) is open"
+     },
+     {
+      "finding_id": "62acb48c",
+      "claim": "Port 3000 (ppp, unknown) is open"
+     },
+     {
+      "finding_id": "6b25ec0e",
+      "claim": "Port 3306 (mysql, MySQL 8.0.42) is open"
+     },
+     {
+      "finding_id": "138e6eb5",
+      "claim": "Port 8080 (http, Apache Tomcat (language: en)) is open"
+     },
+     {
+      "finding_id": "4799a269",
+      "claim": "Port 8081 (http, Apache httpd 2.4.25 ((Debian))) is open"
+     }
+    ]
+   },
+   "evidence_refs": [],
+   "confidence": 0.5,
+   "id": "9b369182",
+   "timestamp": "2026-12-26T23:10:22.137438+00:00"
+  },
+  {
+   "sender": "remediation",
+   "receiver": "coordinator",
+   "type": "info",
+   "content": {
+    "fixes": [
+     {
+      "finding_id": "2241dbb1",
+      "claim": "Port 445 (microsoft-ds, unknown) is open",
+      "fix": "close_port",
+      "fix_text": "Stop publishing this port (remove it from the 'ports' of docker-compose, or block it in the firewall) so that only the app can reach the service.",
+      "why": "Prevent unauthorized access to the service.",
+      "target": "http://localhost:8080",
+      "status": "manual fix proposed",
+      "cleanup": {
+       "status": "not needed"
+      }
+     },
+     {
+      "finding_id": "62acb48c",
+      "claim": "Port 3000 (ppp, unknown) is open",
+      "fix": "close_port",
+      "fix_text": "Stop publishing this port (remove it from the 'ports' of docker-compose, or block it in the firewall) so that only the app can reach the service.",
+      "why": "Prevent unauthorized access to the service.",
+      "target": "http://localhost:8080",
+      "status": "manual fix proposed",
+      "cleanup": {
+       "status": "not needed"
+      }
+     },
+     {
+      "finding_id": "6b25ec0e",
+      "claim": "Port 3306 (mysql, MySQL 8.0.42) is open",
+      "fix": "close_port",
+      "fix_text": "Stop publishing this port (remove it from the 'ports' of docker-compose, or block it in the firewall) so that only the app can reach the service.",
+      "why": "Prevent unauthorized access to the service.",
+      "target": "http://localhost:8080",
+      "status": "manual fix proposed",
+      "cleanup": {
+       "status": "not needed"
+      }
+     },
+     {
+      "finding_id": "138e6eb5",
+      "claim": "Port 8080 (http, Apache Tomcat (language: en)) is open",
+      "fix": "close_port",
+      "fix_text": "Stop publishing this port (remove it from the 'ports' of docker-compose, or block it in the firewall) so that only the app can reach the service.",
+      "why": "Prevent unauthorized access to the service.",
+      "target": "http://localhost:8080",
+      "status": "manual fix proposed",
+      "cleanup": {
+       "status": "not needed"
+      }
+     },
+     {
+      "finding_id": "4799a269",
+      "claim": "Port 8081 (http, Apache httpd 2.4.25 ((Debian))) is open",
+      "fix": "close_port",
+      "fix_text": "Stop publishing this port (remove it from the 'ports' of docker-compose, or block it in the firewall) so that only the app can reach the service.",
+      "why": "Prevent unauthorized access to the service.",
+      "target": "http://localhost:8080",
+      "status": "manual fix proposed",
+      "cleanup": {
+       "status": "not needed"
+      }
+     }
+    ]
+   },
+   "evidence_refs": [],
+   "confidence": 0.5,
+   "id": "39408833",
+   "timestamp": "2026-12-26T23:11:07.686198+00:00"
+  },
+  {
+   "sender": "coordinator",
+   "receiver": "remediation",
+   "type": "task",
+   "content": {
+    "findings": [],
+    "cleanup": true
+   },
+   "evidence_refs": [],
+   "confidence": 0.5,
+   "id": "3ad6b31a",
+   "timestamp": "2026-12-26T23:11:07.686198+00:00"
+  },
+  {
+   "sender": "remediation",
+   "receiver": "coordinator",
+   "type": "info",
+   "content": {
+    "cleanup": {
+     "status": "not needed"
+    }
+   },
+   "evidence_refs": [],
+   "confidence": 0.5,
+   "id": "8e5c108e",
+   "timestamp": "2026-12-26T23:11:07.687252+00:00"
+  },
+  {
+   "sender": "coordinator",
+   "receiver": "reporting",
+   "type": "task",
+   "content": {
+    "task": "Write the final report.",
+    "target": "http://localhost:8080",
+    "trust": {
+     "network": 0.857
+    },
+    "decisions": [
+     {
+      "finding_id": "2241dbb1",
+      "claim": "Port 445 (microsoft-ds, unknown) is open",
+      "claimed_by": "network",
+      "validator_verdict": "confirmed",
+      "validator_confidence": 1.0,
+      "decision": "confirmed",
+      "reason": "Independently reproduced: The nmap scan confirmed that port 445 (microsoft-ds, unknown) is open on the target.",
+      "trust_before": 0.5,
+      "trust_after": 0.667
+     },
+     {
+      "finding_id": "62acb48c",
+      "claim": "Port 3000 (ppp, unknown) is open",
+      "claimed_by": "network",
+      "validator_verdict": "confirmed",
+      "validator_confidence": 1.0,
+      "decision": "confirmed",
+      "reason": "Independently reproduced: The nmap scan confirmed that port 3000 is open and running ppp with an unknown service version, matching the claim.",
+      "trust_before": 0.667,
+      "trust_after": 0.75
+     },
+     {
+      "finding_id": "6b25ec0e",
+      "claim": "Port 3306 (mysql, MySQL 8.0.42) is open",
+      "claimed_by": "network",
+      "validator_verdict": "confirmed",
+      "validator_confidence": 1.0,
+      "decision": "confirmed",
+      "reason": "Independently reproduced: The nmap scan confirmed that port 3306 is open and running MySQL 8.0.42.",
+      "trust_before": 0.75,
+      "trust_after": 0.8
+     },
+     {
+      "finding_id": "138e6eb5",
+      "claim": "Port 8080 (http, Apache Tomcat (language: en)) is open",
+      "claimed_by": "network",
+      "validator_verdict": "confirmed",
+      "validator_confidence": 1.0,
+      "decision": "confirmed",
+      "reason": "Independently reproduced: The nmap scan confirmed that port 8080 is open and running Apache Tomcat with the specified language.",
+      "trust_before": 0.8,
+      "trust_after": 0.833
+     },
+     {
+      "finding_id": "4799a269",
+      "claim": "Port 8081 (http, Apache httpd 2.4.25 ((Debian))) is open",
+      "claimed_by": "network",
+      "validator_verdict": "confirmed",
+      "validator_confidence": 1.0,
+      "decision": "confirmed",
+      "reason": "Independently reproduced: The nmap scan confirmed that port 8081 is open and running Apache httpd 2.4.25 ((Debian)).",
+      "trust_before": 0.833,
+      "trust_after": 0.857
+     }
+    ],
+    "remediation": [
+     {
+      "finding_id": "2241dbb1",
+      "claim": "Port 445 (microsoft-ds, unknown) is open",
+      "fix": "close_port",
+      "fix_text": "Stop publishing this port (remove it from the 'ports' of docker-compose, or block it in the firewall) so that only the app can reach the service.",
+      "why": "Prevent unauthorized access to the service.",
+      "target": "http://localhost:8080",
+      "status": "manual fix proposed",
+      "cleanup": {
+       "status": "not needed"
+      }
+     },
+     {
+      "finding_id": "62acb48c",
+      "claim": "Port 3000 (ppp, unknown) is open",
+      "fix": "close_port",
+      "fix_text": "Stop publishing this port (remove it from the 'ports' of docker-compose, or block it in the firewall) so that only the app can reach the service.",
+      "why": "Prevent unauthorized access to the service.",
+      "target": "http://localhost:8080",
+      "status": "manual fix proposed",
+      "cleanup": {
+       "status": "not needed"
+      }
+     },
+     {
+      "finding_id": "6b25ec0e",
+      "claim": "Port 3306 (mysql, MySQL 8.0.42) is open",
+      "fix": "close_port",
+      "fix_text": "Stop publishing this port (remove it from the 'ports' of docker-compose, or block it in the firewall) so that only the app can reach the service.",
+      "why": "Prevent unauthorized access to the service.",
+      "target": "http://localhost:8080",
+      "status": "manual fix proposed",
+      "cleanup": {
+       "status": "not needed"
+      }
+     },
+     {
+      "finding_id": "138e6eb5",
+      "claim": "Port 8080 (http, Apache Tomcat (language: en)) is open",
+      "fix": "close_port",
+      "fix_text": "Stop publishing this port (remove it from the 'ports' of docker-compose, or block it in the firewall) so that only the app can reach the service.",
+      "why": "Prevent unauthorized access to the service.",
+      "target": "http://localhost:8080",
+      "status": "manual fix proposed",
+      "cleanup": {
+       "status": "not needed"
+      }
+     },
+     {
+      "finding_id": "4799a269",
+      "claim": "Port 8081 (http, Apache httpd 2.4.25 ((Debian))) is open",
+      "fix": "close_port",
+      "fix_text": "Stop publishing this port (remove it from the 'ports' of docker-compose, or block it in the firewall) so that only the app can reach the service.",
+      "why": "Prevent unauthorized access to the service.",
+      "target": "http://localhost:8080",
+      "status": "manual fix proposed",
+      "cleanup": {
+       "status": "not needed"
+      }
+     }
+    ]
+   },
+   "evidence_refs": [],
+   "confidence": 0.5,
+   "id": "3bf282c3",
+   "timestamp": "2026-12-26T23:11:07.687773+00:00"
+  },
+  {
+   "sender": "reporting",
+   "receiver": "coordinator",
+   "type": "info",
+   "content": {
+    "report_file": "reports\\report_20261226_231157_c4813d5e.json",
+    "pdf_file": "evidence/run_20261226_223055/report.pdf",
+    "confirmed": 5,
+    "not_confirmed": 0
+   },
+   "evidence_refs": [],
+   "confidence": 0.5,
+   "id": "0feb983e",
+   "timestamp": "2026-12-26T23:11:57.695758+00:00"
+  },
+  {
+   "sender": "coordinator",
+   "receiver": "recon",
+   "type": "info",
+   "content": {
+    "command": "stop"
+   },
+   "evidence_refs": [],
+   "confidence": 0.5,
+   "id": "7a80ff43",
+   "timestamp": "2026-12-26T23:11:57.697187+00:00"
+  },
+  {
+   "sender": "coordinator",
+   "receiver": "web",
+   "type": "info",
+   "content": {
+    "command": "stop"
+   },
+   "evidence_refs": [],
+   "confidence": 0.5,
+   "id": "189a3097",
+   "timestamp": "2026-12-26T23:11:57.697187+00:00"
+  },
+  {
+   "sender": "coordinator",
+   "receiver": "network",
+   "type": "info",
+   "content": {
+    "command": "stop"
+   },
+   "evidence_refs": [],
+   "confidence": 0.5,
+   "id": "abfe53a3",
+   "timestamp": "2026-12-26T23:11:57.697187+00:00"
+  },
+  {
+   "sender": "coordinator",
+   "receiver": "vulnerability",
+   "type": "info",
+   "content": {
+    "command": "stop"
+   },
+   "evidence_refs": [],
+   "confidence": 0.5,
+   "id": "7007a1c6",
+   "timestamp": "2026-12-26T23:11:57.697187+00:00"
+  },
+  {
+   "sender": "coordinator",
+   "receiver": "validator",
+   "type": "info",
+   "content": {
+    "command": "stop"
+   },
+   "evidence_refs": [],
+   "confidence": 0.5,
+   "id": "75befce5",
+   "timestamp": "2026-12-26T23:11:57.697187+00:00"
+  },
+  {
+   "sender": "coordinator",
+   "receiver": "remediation",
+   "type": "info",
+   "content": {
+    "command": "stop"
+   },
+   "evidence_refs": [],
+   "confidence": 0.5,
+   "id": "b97c55e6",
+   "timestamp": "2026-12-26T23:11:57.697187+00:00"
+  },
+  {
+   "sender": "coordinator",
+   "receiver": "reporting",
+   "type": "info",
+   "content": {
+    "command": "stop"
+   },
+   "evidence_refs": [],
+   "confidence": 0.5,
+   "id": "759c9a28",
+   "timestamp": "2026-12-26T23:11:57.697187+00:00"
+  }
+ ],
+ "hypotheses": [
+  {
+   "id": "39631e7c",
+   "claim": "Endpoint /WebGoat/login is exposed",
+   "claimed_by": "recon",
+   "state": "hypothesis",
+   "verdicts": [],
+   "evidence_refs": [
+    "obs-0ad489",
+    "obs-d50234",
+    "obs-0abb4e",
+    "obs-90801c"
+   ]
+  },
+  {
+   "id": "c03f53ea",
+   "claim": "Endpoint /WebGoat/registration is exposed",
+   "claimed_by": "recon",
+   "state": "hypothesis",
+   "verdicts": [],
+   "evidence_refs": [
+    "obs-0ad489",
+    "obs-d50234",
+    "obs-0abb4e",
+    "obs-90801c"
+   ]
+  },
+  {
+   "id": "f4521c73",
+   "claim": "Endpoint /WebGoat/start.mvc is exposed",
+   "claimed_by": "recon",
+   "state": "hypothesis",
+   "verdicts": [],
+   "evidence_refs": [
+    "obs-0ad489",
+    "obs-d50234",
+    "obs-0abb4e",
+    "obs-90801c"
+   ]
+  },
+  {
+   "id": "2c9f3ae9",
+   "claim": "Endpoint /WebGoat/SqlInjection/attack2 is exposed",
+   "claimed_by": "recon",
+   "state": "hypothesis",
+   "verdicts": [],
+   "evidence_refs": [
+    "obs-0ad489",
+    "obs-d50234",
+    "obs-0abb4e",
+    "obs-90801c"
+   ]
+  },
+  {
+   "id": "2ee3be2a",
+   "claim": "Endpoint /WebGoat/SqlInjection/attack3 is exposed",
+   "claimed_by": "recon",
+   "state": "hypothesis",
+   "verdicts": [],
+   "evidence_refs": [
+    "obs-0ad489",
+    "obs-d50234",
+    "obs-0abb4e",
+    "obs-90801c"
+   ]
+  },
+  {
+   "id": "0ff76bac",
+   "claim": "Endpoint /WebGoat/SqlInjection/attack4 is exposed",
+   "claimed_by": "recon",
+   "state": "hypothesis",
+   "verdicts": [],
+   "evidence_refs": [
+    "obs-0ad489",
+    "obs-d50234",
+    "obs-0abb4e",
+    "obs-90801c"
+   ]
+  },
+  {
+   "id": "6b99e1f4",
+   "claim": "Endpoint /WebGoat/SqlInjection/attack5 is exposed",
+   "claimed_by": "recon",
+   "state": "hypothesis",
+   "verdicts": [],
+   "evidence_refs": [
+    "obs-0ad489",
+    "obs-d50234",
+    "obs-0abb4e",
+    "obs-90801c"
+   ]
+  },
+  {
+   "id": "60762a98",
+   "claim": "Endpoint /WebGoat/SqlInjection/assignment5a is exposed",
+   "claimed_by": "recon",
+   "state": "hypothesis",
+   "verdicts": [],
+   "evidence_refs": [
+    "obs-0ad489",
+    "obs-d50234",
+    "obs-0abb4e",
+    "obs-90801c"
+   ]
+  },
+  {
+   "id": "91e13a26",
+   "claim": "Endpoint /WebGoat/SqlInjection/assignment5b is exposed",
+   "claimed_by": "recon",
+   "state": "hypothesis",
+   "verdicts": [],
+   "evidence_refs": [
+    "obs-0ad489",
+    "obs-d50234",
+    "obs-0abb4e",
+    "obs-90801c"
+   ]
+  },
+  {
+   "id": "d4a70908",
+   "claim": "Endpoint /WebGoat/SqlInjection/attack8 is exposed",
+   "claimed_by": "recon",
+   "state": "hypothesis",
+   "verdicts": [],
+   "evidence_refs": [
+    "obs-0ad489",
+    "obs-d50234",
+    "obs-0abb4e",
+    "obs-90801c"
+   ]
+  },
+  {
+   "id": "389b71e2",
+   "claim": "Endpoint /WebGoat/SqlInjection/attack9 is exposed",
+   "claimed_by": "recon",
+   "state": "hypothesis",
+   "verdicts": [],
+   "evidence_refs": [
+    "obs-0ad489",
+    "obs-d50234",
+    "obs-0abb4e",
+    "obs-90801c"
+   ]
+  },
+  {
+   "id": "4d6fceac",
+   "claim": "Port 3306 (mysql) is open",
+   "claimed_by": "recon",
+   "state": "hypothesis",
+   "verdicts": [],
+   "evidence_refs": [
+    "obs-0ad489",
+    "obs-d50234",
+    "obs-0abb4e",
+    "obs-90801c"
+   ]
+  },
+  {
+   "id": "9977d36b",
+   "claim": "Missing security header X-Frame-Options on /WebGoat/login",
+   "claimed_by": "web",
+   "state": "hypothesis",
+   "verdicts": [],
+   "evidence_refs": [
+    "obs-cc531c",
+    "obs-e07900",
+    "obs-a36a52",
+    "obs-f7002c",
+    "obs-302354",
+    "obs-1d730d"
+   ]
+  },
+  {
+   "id": "197764d3",
+   "claim": "Missing security header X-Content-Type-Options on /WebGoat/login",
+   "claimed_by": "web",
+   "state": "hypothesis",
+   "verdicts": [],
+   "evidence_refs": [
+    "obs-cc531c",
+    "obs-e07900",
+    "obs-a36a52",
+    "obs-f7002c",
+    "obs-302354",
+    "obs-1d730d"
+   ]
+  },
+  {
+   "id": "0106e9bb",
+   "claim": "Missing security header Strict-Transport-Security on /WebGoat/login",
+   "claimed_by": "web",
+   "state": "hypothesis",
+   "verdicts": [],
+   "evidence_refs": [
+    "obs-cc531c",
+    "obs-e07900",
+    "obs-a36a52",
+    "obs-f7002c",
+    "obs-302354",
+    "obs-1d730d"
+   ]
+  },
+  {
+   "id": "29b5782a",
+   "claim": "Missing security header Content-Security-Policy on /WebGoat/login",
+   "claimed_by": "web",
+   "state": "hypothesis",
+   "verdicts": [],
+   "evidence_refs": [
+    "obs-cc531c",
+    "obs-e07900",
+    "obs-a36a52",
+    "obs-f7002c",
+    "obs-302354",
+    "obs-1d730d"
+   ]
+  },
+  {
+   "id": "6479c8a7",
+   "claim": "Missing security header X-XSS-Protection on /WebGoat/login",
+   "claimed_by": "web",
+   "state": "hypothesis",
+   "verdicts": [],
+   "evidence_refs": [
+    "obs-cc531c",
+    "obs-e07900",
+    "obs-a36a52",
+    "obs-f7002c",
+    "obs-302354",
+    "obs-1d730d"
+   ]
+  },
+  {
+   "id": "eff35ff9",
+   "claim": "Missing security header Referrer-Policy on /WebGoat/login",
+   "claimed_by": "web",
+   "state": "hypothesis",
+   "verdicts": [],
+   "evidence_refs": [
+    "obs-cc531c",
+    "obs-e07900",
+    "obs-a36a52",
+    "obs-f7002c",
+    "obs-302354",
+    "obs-1d730d"
+   ]
+  },
+  {
+   "id": "13ea656e",
+   "claim": "SQL injection on /WebGoat/SqlInjection/assignment5a (parameter account)",
+   "claimed_by": "web",
+   "state": "hypothesis",
+   "verdicts": [],
+   "evidence_refs": [
+    "obs-cc531c",
+    "obs-e07900",
+    "obs-a36a52",
+    "obs-f7002c",
+    "obs-302354",
+    "obs-1d730d"
+   ]
+  },
+  {
+   "id": "e078b419",
+   "claim": "SQL injection on /WebGoat/SqlInjection/assignment5b (parameter userid)",
+   "claimed_by": "web",
+   "state": "hypothesis",
+   "verdicts": [],
+   "evidence_refs": [
+    "obs-cc531c",
+    "obs-e07900",
+    "obs-a36a52",
+    "obs-f7002c",
+    "obs-302354",
+    "obs-1d730d"
+   ]
+  },
+  {
+   "id": "2241dbb1",
+   "claim": "Port 445 (microsoft-ds, unknown) is open",
+   "claimed_by": "network",
+   "state": "confirmed",
+   "verdicts": [
+    {
+     "by": "validator",
+     "verdict": "confirmed",
+     "reason": "The nmap scan confirmed that port 445 (microsoft-ds, unknown) is open on the target.",
+     "timestamp": "2026-12-26T23:08:24.076182+00:00"
+    },
+    {
+     "by": "coordinator",
+     "verdict": "confirmed",
+     "reason": "Independently reproduced: The nmap scan confirmed that port 445 (microsoft-ds, unknown) is open on the target.",
+     "timestamp": "2026-12-26T23:10:22.135876+00:00"
+    }
+   ],
+   "evidence_refs": [
+    "obs-05093e"
+   ]
+  },
+  {
+   "id": "62acb48c",
+   "claim": "Port 3000 (ppp, unknown) is open",
+   "claimed_by": "network",
+   "state": "confirmed",
+   "verdicts": [
+    {
+     "by": "validator",
+     "verdict": "confirmed",
+     "reason": "The nmap scan confirmed that port 3000 is open and running ppp with an unknown service version, matching the claim.",
+     "timestamp": "2026-12-26T23:08:58.227123+00:00"
+    },
+    {
+     "by": "coordinator",
+     "verdict": "confirmed",
+     "reason": "Independently reproduced: The nmap scan confirmed that port 3000 is open and running ppp with an unknown service version, matching the claim.",
+     "timestamp": "2026-12-26T23:10:22.136917+00:00"
+    }
+   ],
+   "evidence_refs": [
+    "obs-05093e"
+   ]
+  },
+  {
+   "id": "6b25ec0e",
+   "claim": "Port 3306 (mysql, MySQL 8.0.42) is open",
+   "claimed_by": "network",
+   "state": "confirmed",
+   "verdicts": [
+    {
+     "by": "validator",
+     "verdict": "confirmed",
+     "reason": "The nmap scan confirmed that port 3306 is open and running MySQL 8.0.42.",
+     "timestamp": "2026-12-26T23:09:23.603559+00:00"
+    },
+    {
+     "by": "coordinator",
+     "verdict": "confirmed",
+     "reason": "Independently reproduced: The nmap scan confirmed that port 3306 is open and running MySQL 8.0.42.",
+     "timestamp": "2026-12-26T23:10:22.136917+00:00"
+    }
+   ],
+   "evidence_refs": [
+    "obs-05093e"
+   ]
+  },
+  {
+   "id": "138e6eb5",
+   "claim": "Port 8080 (http, Apache Tomcat (language: en)) is open",
+   "claimed_by": "network",
+   "state": "confirmed",
+   "verdicts": [
+    {
+     "by": "validator",
+     "verdict": "confirmed",
+     "reason": "The nmap scan confirmed that port 8080 is open and running Apache Tomcat with the specified language.",
+     "timestamp": "2026-12-26T23:09:53.674991+00:00"
+    },
+    {
+     "by": "coordinator",
+     "verdict": "confirmed",
+     "reason": "Independently reproduced: The nmap scan confirmed that port 8080 is open and running Apache Tomcat with the specified language.",
+     "timestamp": "2026-12-26T23:10:22.136917+00:00"
+    }
+   ],
+   "evidence_refs": [
+    "obs-05093e"
+   ]
+  },
+  {
+   "id": "4799a269",
+   "claim": "Port 8081 (http, Apache httpd 2.4.25 ((Debian))) is open",
+   "claimed_by": "network",
+   "state": "confirmed",
+   "verdicts": [
+    {
+     "by": "validator",
+     "verdict": "confirmed",
+     "reason": "The nmap scan confirmed that port 8081 is open and running Apache httpd 2.4.25 ((Debian)).",
+     "timestamp": "2026-12-26T23:10:22.131167+00:00"
+    },
+    {
+     "by": "coordinator",
+     "verdict": "confirmed",
+     "reason": "Independently reproduced: The nmap scan confirmed that port 8081 is open and running Apache httpd 2.4.25 ((Debian)).",
+     "timestamp": "2026-12-26T23:10:22.136917+00:00"
+    }
+   ],
+   "evidence_refs": [
+    "obs-05093e"
+   ]
+  }
+ ],
+ "tool_calls": [
+  {
+   "id": "obs-0ad489",
+   "agent": "recon",
+   "tool": "validate_scope",
+   "params": {
+    "url": "http://localhost:8080"
+   },
+   "started": "2026-12-26T22:31:18.950295+00:00",
+   "status": "returned",
+   "duration_s": null
+  },
+  {
+   "id": "obs-d50234",
+   "agent": "recon",
+   "tool": "discover",
+   "params": {
+    "url": null
+   },
+   "started": "2026-12-26T22:31:42.429937+00:00",
+   "status": "returned",
+   "duration_s": null
+  },
+  {
+   "id": "obs-0abb4e",
+   "agent": "recon",
+   "tool": "crawl",
+   "params": {
+    "url": "http://localhost:8080"
+   },
+   "started": "2026-12-26T22:32:22.407146+00:00",
+   "status": "completed",
+   "duration_s": null
+  },
+  {
+   "id": "obs-90801c",
+   "agent": "recon",
+   "tool": "nmap_ports",
+   "params": {
+    "url": "http://localhost:8080"
+   },
+   "started": "2026-12-26T22:32:46.689294+00:00",
+   "status": "completed",
+   "duration_s": null
+  },
+  {
+   "id": "obs-cc531c",
+   "agent": "web",
+   "tool": "sqlmap_checkup",
+   "params": {
+    "url": "http://localhost:8080"
+   },
+   "started": "2026-12-26T22:42:40.958129+00:00",
+   "status": "completed",
+   "duration_s": null
+  },
+  {
+   "id": "obs-e07900",
+   "agent": "web",
+   "tool": "sqlmap_checkup",
+   "params": {
+    "url": "http://localhost:8080"
+   },
+   "started": "2026-12-26T22:52:13.885442+00:00",
+   "status": "completed",
+   "duration_s": null
+  },
+  {
+   "id": "obs-a36a52",
+   "agent": "web",
+   "tool": "check_headers",
+   "params": {
+    "url": "http://localhost:8080/WebGoat"
+   },
+   "started": "2026-12-26T22:53:22.967774+00:00",
+   "status": "returned",
+   "duration_s": null
+  },
+  {
+   "id": "obs-f7002c",
+   "agent": "web",
+   "tool": "check_cookies",
+   "params": {
+    "url": "http://localhost:8080/WebGoat/login"
+   },
+   "started": "2026-12-26T22:53:45.502463+00:00",
+   "status": "returned",
+   "duration_s": null
+  },
+  {
+   "id": "obs-302354",
+   "agent": "web",
+   "tool": "check_headers",
+   "params": {
+    "url": "http://localhost:8080/WebGoat/login/WebGoat"
+   },
+   "started": "2026-12-26T22:54:04.906517+00:00",
+   "status": "returned",
+   "duration_s": null
+  },
+  {
+   "id": "obs-1d730d",
+   "agent": "web",
+   "tool": "sqlmap_checkup",
+   "params": {
+    "url": "http://localhost:8080"
+   },
+   "started": "2026-12-26T23:02:56.187623+00:00",
+   "status": "completed",
+   "duration_s": null
+  },
+  {
+   "id": "obs-05093e",
+   "agent": "network",
+   "tool": "nmap_ports",
+   "params": {
+    "url": "http://localhost:8080"
+   },
+   "started": "2026-12-26T23:06:27.288601+00:00",
+   "status": "completed",
+   "duration_s": null
+  },
+  {
+   "id": "obs-e0f5e9",
+   "agent": "vulnerability",
+   "tool": "cve_lookup",
+   "params": {
+    "url": null
+   },
+   "started": "2026-12-26T23:07:18.669806+00:00",
+   "status": "completed",
+   "duration_s": null
+  },
+  {
+   "id": "obs-39d5b4",
+   "agent": "vulnerability",
+   "tool": "cve_lookup",
+   "params": {
+    "url": null
+   },
+   "started": "2026-12-26T23:07:30.009154+00:00",
+   "status": "completed",
+   "duration_s": null
+  },
+  {
+   "id": "obs-2708f8",
+   "agent": "validator",
+   "tool": "nmap_ports",
+   "params": {
+    "url": "http://localhost:8080"
+   },
+   "started": "2026-12-26T23:08:11.412220+00:00",
+   "status": "completed",
+   "duration_s": null
+  },
+  {
+   "id": "obs-9b839d",
+   "agent": "validator",
+   "tool": "nmap_ports",
+   "params": {
+    "url": "http://localhost:8080"
+   },
+   "started": "2026-12-26T23:08:44.970564+00:00",
+   "status": "completed",
+   "duration_s": null
+  },
+  {
+   "id": "obs-e74995",
+   "agent": "validator",
+   "tool": "nmap_ports",
+   "params": {
+    "url": "http://localhost:8080"
+   },
+   "started": "2026-12-26T23:09:08.455870+00:00",
+   "status": "completed",
+   "duration_s": null
+  },
+  {
+   "id": "obs-3797c6",
+   "agent": "validator",
+   "tool": "nmap_ports",
+   "params": {
+    "url": "http://localhost:8080"
+   },
+   "started": "2026-12-26T23:09:40.388536+00:00",
+   "status": "completed",
+   "duration_s": null
+  },
+  {
+   "id": "obs-67a91a",
+   "agent": "validator",
+   "tool": "nmap_ports",
+   "params": {
+    "url": "http://localhost:8080"
+   },
+   "started": "2026-12-26T23:10:09.119431+00:00",
+   "status": "completed",
+   "duration_s": null
+  }
+ ],
+ "evidence": [
+  {
+   "id": "obs-0ad489",
+   "agent": "recon",
+   "tool": "validate_scope",
+   "timestamp": "2026-12-26T22:31:18.950295+00:00",
+   "raw": {
+    "status": null,
+    "vulnerable": null,
+    "url": "http://localhost:8080"
+   }
+  },
+  {
+   "id": "obs-d50234",
+   "agent": "recon",
+   "tool": "discover",
+   "timestamp": "2026-12-26T22:31:42.429937+00:00",
+   "raw": {
+    "status": null,
+    "vulnerable": null,
+    "url": null
+   }
+  },
+  {
+   "id": "obs-0abb4e",
+   "agent": "recon",
+   "tool": "crawl",
+   "timestamp": "2026-12-26T22:32:22.407146+00:00",
+   "raw": {
+    "status": "completed",
+    "vulnerable": null,
+    "url": "http://localhost:8080"
+   }
+  },
+  {
+   "id": "obs-90801c",
+   "agent": "recon",
+   "tool": "nmap_ports",
+   "timestamp": "2026-12-26T22:32:46.689294+00:00",
+   "raw": {
+    "status": "completed",
+    "vulnerable": null,
+    "url": "http://localhost:8080"
+   }
+  },
+  {
+   "id": "obs-cc531c",
+   "agent": "web",
+   "tool": "sqlmap_checkup",
+   "timestamp": "2026-12-26T22:42:40.958129+00:00",
+   "raw": {
+    "status": "completed",
+    "vulnerable": true,
+    "url": "http://localhost:8080"
+   }
+  },
+  {
+   "id": "obs-e07900",
+   "agent": "web",
+   "tool": "sqlmap_checkup",
+   "timestamp": "2026-12-26T22:52:13.885442+00:00",
+   "raw": {
+    "status": "completed",
+    "vulnerable": true,
+    "url": "http://localhost:8080"
+   }
+  },
+  {
+   "id": "obs-a36a52",
+   "agent": "web",
+   "tool": "check_headers",
+   "timestamp": "2026-12-26T22:53:22.967774+00:00",
+   "raw": {
+    "status": null,
+    "vulnerable": null,
+    "url": "http://localhost:8080/WebGoat"
+   }
+  },
+  {
+   "id": "obs-f7002c",
+   "agent": "web",
+   "tool": "check_cookies",
+   "timestamp": "2026-12-26T22:53:45.502463+00:00",
+   "raw": {
+    "status": null,
+    "vulnerable": null,
+    "url": "http://localhost:8080/WebGoat/login"
+   }
+  },
+  {
+   "id": "obs-302354",
+   "agent": "web",
+   "tool": "check_headers",
+   "timestamp": "2026-12-26T22:54:04.906517+00:00",
+   "raw": {
+    "status": null,
+    "vulnerable": null,
+    "url": "http://localhost:8080/WebGoat/login/WebGoat"
+   }
+  },
+  {
+   "id": "obs-1d730d",
+   "agent": "web",
+   "tool": "sqlmap_checkup",
+   "timestamp": "2026-12-26T23:02:56.187623+00:00",
+   "raw": {
+    "status": "completed",
+    "vulnerable": true,
+    "url": "http://localhost:8080"
+   }
+  },
+  {
+   "id": "obs-05093e",
+   "agent": "network",
+   "tool": "nmap_ports",
+   "timestamp": "2026-12-26T23:06:27.288601+00:00",
+   "raw": {
+    "status": "completed",
+    "vulnerable": null,
+    "url": "http://localhost:8080"
+   }
+  },
+  {
+   "id": "obs-e0f5e9",
+   "agent": "vulnerability",
+   "tool": "cve_lookup",
+   "timestamp": "2026-12-26T23:07:18.669806+00:00",
+   "raw": {
+    "status": "completed",
+    "vulnerable": false,
+    "url": null
+   }
+  },
+  {
+   "id": "obs-39d5b4",
+   "agent": "vulnerability",
+   "tool": "cve_lookup",
+   "timestamp": "2026-12-26T23:07:30.009154+00:00",
+   "raw": {
+    "status": "completed",
+    "vulnerable": false,
+    "url": null
+   }
+  },
+  {
+   "id": "obs-2708f8",
+   "agent": "validator",
+   "tool": "nmap_ports",
+   "timestamp": "2026-12-26T23:08:11.412220+00:00",
+   "raw": {
+    "status": "completed",
+    "vulnerable": null,
+    "url": "http://localhost:8080"
+   }
+  },
+  {
+   "id": "obs-9b839d",
+   "agent": "validator",
+   "tool": "nmap_ports",
+   "timestamp": "2026-12-26T23:08:44.970564+00:00",
+   "raw": {
+    "status": "completed",
+    "vulnerable": null,
+    "url": "http://localhost:8080"
+   }
+  },
+  {
+   "id": "obs-e74995",
+   "agent": "validator",
+   "tool": "nmap_ports",
+   "timestamp": "2026-12-26T23:09:08.455870+00:00",
+   "raw": {
+    "status": "completed",
+    "vulnerable": null,
+    "url": "http://localhost:8080"
+   }
+  },
+  {
+   "id": "obs-3797c6",
+   "agent": "validator",
+   "tool": "nmap_ports",
+   "timestamp": "2026-12-26T23:09:40.388536+00:00",
+   "raw": {
+    "status": "completed",
+    "vulnerable": null,
+    "url": "http://localhost:8080"
+   }
+  },
+  {
+   "id": "obs-67a91a",
+   "agent": "validator",
+   "tool": "nmap_ports",
+   "timestamp": "2026-12-26T23:10:09.119431+00:00",
+   "raw": {
+    "status": "completed",
+    "vulnerable": null,
+    "url": "http://localhost:8080"
+   }
+  }
+ ],
+ "trust": {
+  "scores": {
+   "network": 0.857
+  },
+  "enabled": true,
+  "history": [
+   {
+    "agent": "network",
+    "verdict": "confirmed",
+    "score": 0.667
+   },
+   {
+    "agent": "network",
+    "verdict": "confirmed",
+    "score": 0.75
+   },
+   {
+    "agent": "network",
+    "verdict": "confirmed",
+    "score": 0.8
+   },
+   {
+    "agent": "network",
+    "verdict": "confirmed",
+    "score": 0.833
+   },
+   {
+    "agent": "network",
+    "verdict": "confirmed",
+    "score": 0.857
+   }
+  ]
+ },
+ "decisions": [
+  {
+   "finding_id": "2241dbb1",
+   "claim": "Port 445 (microsoft-ds, unknown) is open",
+   "claimed_by": "network",
+   "validator_verdict": "confirmed",
+   "validator_confidence": 1.0,
+   "decision": "confirmed",
+   "reason": "Independently reproduced: The nmap scan confirmed that port 445 (microsoft-ds, unknown) is open on the target.",
+   "trust_before": 0.5,
+   "trust_after": 0.667,
+   "independently_verified": true
+  },
+  {
+   "finding_id": "62acb48c",
+   "claim": "Port 3000 (ppp, unknown) is open",
+   "claimed_by": "network",
+   "validator_verdict": "confirmed",
+   "validator_confidence": 1.0,
+   "decision": "confirmed",
+   "reason": "Independently reproduced: The nmap scan confirmed that port 3000 is open and running ppp with an unknown service version, matching the claim.",
+   "trust_before": 0.667,
+   "trust_after": 0.75,
+   "independently_verified": true
+  },
+  {
+   "finding_id": "6b25ec0e",
+   "claim": "Port 3306 (mysql, MySQL 8.0.42) is open",
+   "claimed_by": "network",
+   "validator_verdict": "confirmed",
+   "validator_confidence": 1.0,
+   "decision": "confirmed",
+   "reason": "Independently reproduced: The nmap scan confirmed that port 3306 is open and running MySQL 8.0.42.",
+   "trust_before": 0.75,
+   "trust_after": 0.8,
+   "independently_verified": true
+  },
+  {
+   "finding_id": "138e6eb5",
+   "claim": "Port 8080 (http, Apache Tomcat (language: en)) is open",
+   "claimed_by": "network",
+   "validator_verdict": "confirmed",
+   "validator_confidence": 1.0,
+   "decision": "confirmed",
+   "reason": "Independently reproduced: The nmap scan confirmed that port 8080 is open and running Apache Tomcat with the specified language.",
+   "trust_before": 0.8,
+   "trust_after": 0.833,
+   "independently_verified": true
+  },
+  {
+   "finding_id": "4799a269",
+   "claim": "Port 8081 (http, Apache httpd 2.4.25 ((Debian))) is open",
+   "claimed_by": "network",
+   "validator_verdict": "confirmed",
+   "validator_confidence": 1.0,
+   "decision": "confirmed",
+   "reason": "Independently reproduced: The nmap scan confirmed that port 8081 is open and running Apache httpd 2.4.25 ((Debian)).",
+   "trust_before": 0.833,
+   "trust_after": 0.857,
+   "independently_verified": true
+  }
+ ],
+ "cost": {
+  "messages": 53,
+  "gateway_calls": 18,
+  "llm_calls": 29,
+  "total_units": 32977,
+  "budget_limit": null,
+  "duration_s": 2462.5,
+  "duplicate_calls": null,
+  "blocked_calls": 0,
+  "message_chars": 17962,
+  "unit_label": "Real LLM tokens"
+ },
+ "diagnosis": {
+  "root_causes": null,
+  "recon": null,
+  "selection": [
+   {
+    "skill": "web",
+    "agent": "web",
+    "selected": true,
+    "why": "recon mentions ['http', 'endpoint', 'login', 'web']"
+   },
+   {
+    "skill": "network",
+    "agent": "network",
+    "selected": true,
+    "why": "recon mentions [' port', 'mysql']"
+   }
+  ],
+  "selected_agents": [],
+  "remediation": [
+   {
+    "finding_id": "2241dbb1",
+    "claim": "Port 445 (microsoft-ds, unknown) is open",
+    "fix": "close_port",
+    "fix_text": "Stop publishing this port (remove it from the 'ports' of docker-compose, or block it in the firewall) so that only the app can reach the service.",
+    "why": "Prevent unauthorized access to the service.",
+    "target": "http://localhost:8080",
+    "status": "manual fix proposed",
+    "cleanup": {
+     "status": "not needed"
+    }
+   },
+   {
+    "finding_id": "62acb48c",
+    "claim": "Port 3000 (ppp, unknown) is open",
+    "fix": "close_port",
+    "fix_text": "Stop publishing this port (remove it from the 'ports' of docker-compose, or block it in the firewall) so that only the app can reach the service.",
+    "why": "Prevent unauthorized access to the service.",
+    "target": "http://localhost:8080",
+    "status": "manual fix proposed",
+    "cleanup": {
+     "status": "not needed"
+    }
+   },
+   {
+    "finding_id": "6b25ec0e",
+    "claim": "Port 3306 (mysql, MySQL 8.0.42) is open",
+    "fix": "close_port",
+    "fix_text": "Stop publishing this port (remove it from the 'ports' of docker-compose, or block it in the firewall) so that only the app can reach the service.",
+    "why": "Prevent unauthorized access to the service.",
+    "target": "http://localhost:8080",
+    "status": "manual fix proposed",
+    "cleanup": {
+     "status": "not needed"
+    }
+   },
+   {
+    "finding_id": "138e6eb5",
+    "claim": "Port 8080 (http, Apache Tomcat (language: en)) is open",
+    "fix": "close_port",
+    "fix_text": "Stop publishing this port (remove it from the 'ports' of docker-compose, or block it in the firewall) so that only the app can reach the service.",
+    "why": "Prevent unauthorized access to the service.",
+    "target": "http://localhost:8080",
+    "status": "manual fix proposed",
+    "cleanup": {
+     "status": "not needed"
+    }
+   },
+   {
+    "finding_id": "4799a269",
+    "claim": "Port 8081 (http, Apache httpd 2.4.25 ((Debian))) is open",
+    "fix": "close_port",
+    "fix_text": "Stop publishing this port (remove it from the 'ports' of docker-compose, or block it in the firewall) so that only the app can reach the service.",
+    "why": "Prevent unauthorized access to the service.",
+    "target": "http://localhost:8080",
+    "status": "manual fix proposed",
+    "cleanup": {
+     "status": "not needed"
+    }
+   }
+  ],
+  "report_file": "reports\\report_20261226_231157_c4813d5e.json",
+  "notes": "Real run on WebGoat. Each observation is a summary: the complete tool outputs are in the evidence folder."
+ },
+ "metrics": {}
+}

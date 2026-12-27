@@ -1,5 +1,6 @@
 """Read-only Phase 12 API. No tool execution, arbitrary paths, or private truth files."""
 import json
+import mimetypes
 import os
 import re
 from pathlib import Path
@@ -8,6 +9,8 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
+mimetypes.add_type('text/javascript','.js')
+mimetypes.add_type('text/css','.css')
 STATIC=Path(__file__).resolve().parent/'static'
 RUN_ID=re.compile(r'^[a-f0-9]{32}$')
 NAME=re.compile(r'^phase(?:10|11)[A-Za-z0-9_-]*$')

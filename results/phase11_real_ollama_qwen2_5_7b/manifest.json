@@ -1,0 +1,7 @@
+{
+ "mode": "real",
+ "budget_unit": "tokens",
+ "model": "qwen2.5:7b",
+ "budget": 80000,
+ "discovery": "crawl"
+}
