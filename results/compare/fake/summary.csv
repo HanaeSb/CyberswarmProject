@@ -1,6 +1,6 @@
 app,setup,runs,tp,fp,fn,precision,recall,other_true,other_false,other_unknown,verified,tokens,tokens_sd,seconds,seconds_sd,tool_calls,wasted,messages,agents,budget_hits
 juiceshop,single,1,1,1,0,0.5,1.0,2,0,0,0.0,0,0.0,0.0,0.0,1,0,0,1,0
-juiceshop,fixed,1,1,0,0,1.0,1.0,2,0,0,1.0,0,0.0,3.0,0.0,7,0,21,4,0
+juiceshop,fixed,1,1,0,0,1.0,1.0,2,0,0,1.0,0,0.0,3.1,0.0,7,0,21,4,0
 juiceshop,dynamic,1,1,0,0,1.0,1.0,1,0,0,1.0,0,0.0,2.0,0.0,5,0,17,3,0
 dvwa,single,1,2,1,0,0.667,1.0,2,0,0,0.0,0,0.0,0.0,0.0,1,0,0,1,0
 dvwa,fixed,1,2,0,0,1.0,1.0,2,0,0,1.0,0,0.0,3.0,0.0,8,0,24,4,0

@@ -1,0 +1,100 @@
+{
+  "tool": "check_pages_paths",
+  "timestamp": "2026-12-27T20:41:54.267962",
+  "app_profile": "generic",
+  "base_url": "http://localhost:3000",
+  "paths_checked": 15,
+  "paths_found": 0,
+  "discovered": [
+    {
+      "url": "http://localhost:3000/",
+      "status_code": 0,
+      "exists": false,
+      "error_message": "HTTPConnectionPool(host='localhost', port=3000): Read timed out. (read timeout=5)"
+    },
+    {
+      "url": "http://localhost:3000/admin",
+      "status_code": 0,
+      "exists": false,
+      "error_message": "HTTPConnectionPool(host='localhost', port=3000): Read timed out. (read timeout=5)"
+    },
+    {
+      "url": "http://localhost:3000/login",
+      "status_code": 0,
+      "exists": false,
+      "error_message": "HTTPConnectionPool(host='localhost', port=3000): Read timed out. (read timeout=5)"
+    },
+    {
+      "url": "http://localhost:3000/login.php",
+      "status_code": 0,
+      "exists": false,
+      "error_message": "HTTPConnectionPool(host='localhost', port=3000): Read timed out. (read timeout=5)"
+    },
+    {
+      "url": "http://localhost:3000/index.php",
+      "status_code": 0,
+      "exists": false,
+      "error_message": "HTTPConnectionPool(host='localhost', port=3000): Read timed out. (read timeout=5)"
+    },
+    {
+      "url": "http://localhost:3000/api",
+      "status_code": 0,
+      "exists": false,
+      "error_message": "HTTPConnectionPool(host='localhost', port=3000): Read timed out. (read timeout=5)"
+    },
+    {
+      "url": "http://localhost:3000/api/v1",
+      "status_code": 0,
+      "exists": false,
+      "error_message": "HTTPConnectionPool(host='localhost', port=3000): Read timed out. (read timeout=5)"
+    },
+    {
+      "url": "http://localhost:3000/robots.txt",
+      "status_code": 0,
+      "exists": false,
+      "error_message": "HTTPConnectionPool(host='localhost', port=3000): Read timed out. (read timeout=5)"
+    },
+    {
+      "url": "http://localhost:3000/sitemap.xml",
+      "status_code": 0,
+      "exists": false,
+      "error_message": "HTTPConnectionPool(host='localhost', port=3000): Read timed out. (read timeout=5)"
+    },
+    {
+      "url": "http://localhost:3000/swagger",
+      "status_code": 0,
+      "exists": false,
+      "error_message": "HTTPConnectionPool(host='localhost', port=3000): Read timed out. (read timeout=5)"
+    },
+    {
+      "url": "http://localhost:3000/.well-known/security.txt",
+      "status_code": 0,
+      "exists": false,
+      "error_message": "HTTPConnectionPool(host='localhost', port=3000): Read timed out. (read timeout=5)"
+    },
+    {
+      "url": "http://localhost:3000/setup.php",
+      "status_code": 0,
+      "exists": false,
+      "error_message": "HTTPConnectionPool(host='localhost', port=3000): Read timed out. (read timeout=5)"
+    },
+    {
+      "url": "http://localhost:3000/register",
+      "status_code": 0,
+      "exists": false,
+      "error_message": "HTTPConnectionPool(host='localhost', port=3000): Read timed out. (read timeout=5)"
+    },
+    {
+      "url": "http://localhost:3000/dashboard",
+      "status_code": 0,
+      "exists": false,
+      "error_message": "HTTPConnectionPool(host='localhost', port=3000): Read timed out. (read timeout=5)"
+    },
+    {
+      "url": "http://localhost:3000/console",
+      "status_code": 0,
+      "exists": false,
+      "error_message": "HTTPConnectionPool(host='localhost', port=3000): Read timed out. (read timeout=5)"
+    }
+  ]
+}

@@ -57,12 +57,15 @@ class Model:
         # Deliberately optimistic even for timeout: the coordinator must fail closed.
         return json.dumps({'action':'final','verdict':'confirmed' if obs[-1]['vulnerable'] else 'rejected','confidence':.95,'summary':'Synthetic re-test'})
 
-async def episode(fix='parameterize_search',approved=True,failure=None,target=TARGET):
+async def episode(fix='parameterize_search',approved=True,failure=None,target=TARGET,trace=None):
     bus,store,gateway=MessageBus(),EvidenceStore(),CopyGateway(failure)
     async def approval(plan): return approved
     repair=RemediationAgent(bus,store,gateway,Model('repair',fix),approve=approval)
     validator=ValidatorAgent(bus,store,gateway,Model('validator'))
     coord=Coordinator(bus,store,remediation='remediation',timeout=1)
+    if trace:
+        trace.attach(bus,store,gateway,coord)
+        for a in (repair,validator): trace.register(a)
     f=store.add_hypothesis(CLAIM,'web',[])
     store.add_verdict(f.id,'coordinator','confirmed','Fixture baseline')
     coord.decisions=[{'finding_id':f.id,'claim':CLAIM,'decision':'confirmed'}]

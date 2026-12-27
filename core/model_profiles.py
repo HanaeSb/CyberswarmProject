@@ -1,5 +1,6 @@
 """Local model adapter and shared investigation budget; no automatic model downloads."""
 import json
+import os
 import re
 from dataclasses import dataclass
 import httpx
@@ -28,6 +29,10 @@ def estimate(text):
     return len(re.findall(r'\w+|[^\w\s]', text))
 
 
+def ollama_url():
+    return os.environ.get('OLLAMA_BASE_URL','http://127.0.0.1:11434').rstrip('/')
+
+
 class BudgetedModel:
     def __init__(self, model, budget, seed=42, scripted=None):
         self.model, self.budget, self.seed, self.scripted = model, budget, seed, scripted
@@ -49,7 +54,7 @@ class BudgetedModel:
             # Ollama does not expose an exact preflight tokenizer via chat. Reserve
             # estimated prompt tokens and cap generation; flag measured overruns.
             async with httpx.AsyncClient(timeout=300) as client:
-                r = await client.post('http://127.0.0.1:11434/api/chat', json={
+                r = await client.post(ollama_url()+'/api/chat', json={
                     'model':self.model,'messages':messages,'format':'json','stream':False,
                     'keep_alive':0,'options':{'temperature':0,'seed':self.seed+self.calls,
                     'num_ctx':4096,'num_predict':min(256,b.remaining-p)}})
@@ -62,5 +67,5 @@ class BudgetedModel:
 
 async def installed_models():
     async with httpx.AsyncClient(timeout=10) as client:
-        r=await client.get('http://127.0.0.1:11434/api/tags');r.raise_for_status()
+        r=await client.get(ollama_url()+'/api/tags');r.raise_for_status()
     return {m['name']:m.get('digest') for m in r.json()['models']}

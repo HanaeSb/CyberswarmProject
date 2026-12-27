@@ -1,0 +1,13 @@
+FROM python:3.11-slim
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 MPLCONFIGDIR=/tmp/matplotlib CYBERSWARM_RESULTS=/app/results
+WORKDIR /app
+COPY requirements.phase12.txt ./
+RUN pip install --no-cache-dir -r requirements.phase12.txt && useradd --create-home --uid 10001 worker && mkdir -p /app/results /app/reports && chown -R worker:worker /app
+COPY --chown=worker:worker core/ core/
+COPY --chown=worker:worker agents/ agents/
+COPY --chown=worker:worker scenarios/ scenarios/
+COPY --chown=worker:worker dashboard/ dashboard/
+COPY --chown=worker:worker run_phase7_demo.py run_phase9_demo.py run_phase10.py run_phase11.py run_phase12.py ./
+USER worker
+EXPOSE 8000
+CMD ["python", "-m", "uvicorn", "dashboard.app:app", "--host", "0.0.0.0", "--port", "8000"]

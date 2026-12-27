@@ -74,7 +74,7 @@ class DemoCoordinator(Coordinator):
     async def _collect(self, sender, types, expected=None, idle=.01):
         return await super()._collect(sender,types,expected,idle)
 
-async def episode(dynamic=True, network_hint=True):
+async def episode(dynamic=True, network_hint=True, trace=None):
     bus, store, gateway = MessageBus(), EvidenceStore(), FixtureGateway()
     agents = [Agent('recon','fixture recon',[],bus,store,gateway,ScriptedLLM('recon',network_hint)),
               WebSecurityAgent(bus,store,gateway,ScriptedLLM('web')),
@@ -83,6 +83,9 @@ async def episode(dynamic=True, network_hint=True):
               ValidatorAgent(bus,store,gateway,ScriptedLLM('validator')),
               ReportingAgent(bus,store,gateway,ScriptedLLM('reporting'))]
     coord = DemoCoordinator(bus,store,network='network',vulnerability='vulnerability',reporting='reporting',dynamic=dynamic,timeout=2)
+    if trace:
+        trace.attach(bus,store,gateway,coord)
+        for a in agents: trace.register(a)
     tasks = [asyncio.create_task(a.run()) for a in agents]
     try:
         result = await coord.investigate(TARGET)
