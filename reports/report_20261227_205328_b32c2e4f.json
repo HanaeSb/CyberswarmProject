@@ -1,0 +1,186 @@
+{
+  "title": "Security report for http://localhost:3000",
+  "generated": "2026-12-27T20:53:28",
+  "target": "http://localhost:3000",
+  "mode": "unspecified",
+  "summary": "Address critical open ports to prevent unauthorized access. Focus on closing or securing ports 3000, 8080, and 8081.",
+  "confirmed_findings": [
+    {
+      "id": "b753db88",
+      "title": "Port 3000 (ppp?, unknown) is open",
+      "found_by": "network",
+      "confirmed_by": [
+        "validator"
+      ],
+      "verification_evidence": [
+        {
+          "validator": "validator",
+          "evidence_refs": [
+            "obs-56b92f"
+          ],
+          "confidence": 1.0
+        }
+      ],
+      "evidence_tools": [
+        "nmap_ports"
+      ],
+      "verified_with": [
+        "nmap_ports"
+      ],
+      "evidence_refs": [
+        "obs-71813f"
+      ],
+      "verdicts": [
+        {
+          "by": "validator",
+          "verdict": "confirmed",
+          "reason": "The nmap scan confirmed that port 3000 is open and running ppp? with an unknown service version, matching the claim.",
+          "timestamp": "2026-12-27T20:49:12.470722+00:00"
+        },
+        {
+          "by": "coordinator",
+          "verdict": "confirmed",
+          "reason": "Independently reproduced: The nmap scan confirmed that port 3000 is open and running ppp? with an unknown service version, matching the claim.",
+          "timestamp": "2026-12-27T20:52:41.073133+00:00"
+        }
+      ],
+      "severity": "high",
+      "remediation": "Close port 3000 or secure it with proper authentication.",
+      "advice_source": "llm",
+      "fix_tested": {
+        "fix": "close_port",
+        "fix_text": "Stop publishing this port (remove it from the 'ports' of docker-compose, or block it in the firewall) so that only the app can reach the service.",
+        "status": "manual fix proposed",
+        "approved_by": null,
+        "app_ok": null,
+        "retest": null,
+        "retest_reason": null,
+        "retest_evidence_refs": null,
+        "cleanup": {
+          "status": "not needed"
+        }
+      }
+    },
+    {
+      "id": "456d71a8",
+      "title": "Port 8080 (http, Apache Tomcat 11.0.24) is open",
+      "found_by": "network",
+      "confirmed_by": [
+        "validator"
+      ],
+      "verification_evidence": [
+        {
+          "validator": "validator",
+          "evidence_refs": [
+            "obs-d9a984"
+          ],
+          "confidence": 1.0
+        }
+      ],
+      "evidence_tools": [
+        "nmap_ports"
+      ],
+      "verified_with": [
+        "nmap_ports"
+      ],
+      "evidence_refs": [
+        "obs-71813f"
+      ],
+      "verdicts": [
+        {
+          "by": "validator",
+          "verdict": "confirmed",
+          "reason": "The nmap scan confirmed that port 8080 is open and running Apache Tomcat 11.0.24, matching the claim.",
+          "timestamp": "2026-12-27T20:49:35.238520+00:00"
+        },
+        {
+          "by": "coordinator",
+          "verdict": "confirmed",
+          "reason": "Independently reproduced: The nmap scan confirmed that port 8080 is open and running Apache Tomcat 11.0.24, matching the claim.",
+          "timestamp": "2026-12-27T20:52:41.073778+00:00"
+        }
+      ],
+      "severity": "high",
+      "remediation": "Secure or replace Apache Tomcat 11.0.24 with a known good configuration.",
+      "advice_source": "llm",
+      "fix_tested": {
+        "fix": "close_port",
+        "fix_text": "Stop publishing this port (remove it from the 'ports' of docker-compose, or block it in the firewall) so that only the app can reach the service.",
+        "status": "manual fix proposed",
+        "approved_by": null,
+        "app_ok": null,
+        "retest": null,
+        "retest_reason": null,
+        "retest_evidence_refs": null,
+        "cleanup": {
+          "status": "not needed"
+        }
+      }
+    },
+    {
+      "id": "f9cf5f57",
+      "title": "Port 8081 (blackice-icecap?, unknown) is open",
+      "found_by": "network",
+      "confirmed_by": [
+        "validator"
+      ],
+      "verification_evidence": [
+        {
+          "validator": "validator",
+          "evidence_refs": [
+            "obs-babcb4"
+          ],
+          "confidence": 1.0
+        }
+      ],
+      "evidence_tools": [
+        "nmap_ports"
+      ],
+      "verified_with": [
+        "nmap_ports"
+      ],
+      "evidence_refs": [
+        "obs-71813f"
+      ],
+      "verdicts": [
+        {
+          "by": "validator",
+          "verdict": "confirmed",
+          "reason": "The nmap scan confirmed that port 8081 is open and running blackice-icecap with an unknown version, matching the claim.",
+          "timestamp": "2026-12-27T20:52:41.072073+00:00"
+        },
+        {
+          "by": "coordinator",
+          "verdict": "confirmed",
+          "reason": "Independently reproduced: The nmap scan confirmed that port 8081 is open and running blackice-icecap with an unknown version, matching the claim.",
+          "timestamp": "2026-12-27T20:52:41.073807+00:00"
+        }
+      ],
+      "severity": "medium",
+      "remediation": "Research and secure or close port 8081.",
+      "advice_source": "llm",
+      "fix_tested": {
+        "fix": "close_port",
+        "fix_text": "Stop publishing this port (remove it from the 'ports' of docker-compose, or block it in the firewall) so that only the app can reach the service.",
+        "status": "manual fix proposed",
+        "approved_by": null,
+        "app_ok": null,
+        "retest": null,
+        "retest_reason": null,
+        "retest_evidence_refs": null,
+        "cleanup": {
+          "status": "not needed"
+        }
+      }
+    }
+  ],
+  "checked_but_not_confirmed": [],
+  "remediation_summary": {
+    "fixes_tried": 0,
+    "fixed": 0
+  },
+  "cost": {},
+  "trust": {
+    "network": 0.8
+  }
+}

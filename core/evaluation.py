@@ -72,7 +72,7 @@ class Scripted:
             else: out={'action':'final','claims':ids,'summary':'Preliminary signals'}
         return json.dumps(out)
 
-async def investigate(public,setup,trust_enabled,fault,trust,seed,limit,models=None):
+async def investigate(public,setup,trust_enabled,fault,trust,seed,limit,models=None,trace=None):
     """No private truth input. A synchronous A2A fixture driver uses coordinator rules.
     Same candidate tools available to single (self-check) and MAS (separate validators)."""
     start=time.perf_counter(); target=public['target']; bus=MessageBus();store=EvidenceStore(); gateway=FixtureGateway(public)
@@ -89,7 +89,9 @@ async def investigate(public,setup,trust_enabled,fault,trust,seed,limit,models=N
         return llm
     def scout(name):
         role='single' if name=='single' else 'scout'
-        a=Scout(name,'Investigate fictional signals', ['observe_signals','independent_check'] if role=='single' else ['observe_signals'],bus,store,gateway,model(role,name),max_steps=6); agents.append(a);return a
+        a=Scout(name,'Investigate fictional signals', ['observe_signals','independent_check'] if role=='single' else ['observe_signals'],bus,store,gateway,model(role,name),max_steps=6); agents.append(a)
+        if trace: trace.register(a)
+        return a
     async def dispatch(agent,msg):
         await bus.send(msg); incoming=await bus.receive(agent.name)
         drop=getattr(agent.llm,'should_drop_reply',None)
@@ -97,6 +99,7 @@ async def investigate(public,setup,trust_enabled,fault,trust,seed,limit,models=N
         return [m for m in bus.log if m.sender==agent.name and m.receiver=='coordinator' and m.type in ('claim','info','verdict')]
     decisions=[];causes=set(); selected=[]
     coord=Coordinator(bus,store,trust=trust,use_trust=trust_enabled,dynamic=setup=='dynamic',web_team=['web','backup'] if setup=='dynamic' else ['web'],rng=random.Random(seed),explore=0)
+    if trace: trace.attach(bus,store,gateway,coord)
     if setup=='single':
         a=scout('single'); selected=['single']
         replies=await dispatch(a,Message('coordinator',a.name,'task',{'task':f'Inspect fixture target {target}'}))
@@ -118,6 +121,7 @@ async def investigate(public,setup,trust_enabled,fault,trust,seed,limit,models=N
         vals=[]
         for name in ('validator','validator2'):
             v=FixtureValidator(bus,store,gateway,model('validator',name),name=name,max_steps=3);v.allowed_tools=['independent_check'];agents.append(v);vals.append(v)
+            if trace: trace.register(v)
         seen=set()
         for m in replies:
             if m.type!='claim' or not isinstance(m.content['claim'],str) or m.content['claim'] in seen:continue

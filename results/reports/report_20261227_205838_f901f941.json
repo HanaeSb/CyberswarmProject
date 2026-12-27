@@ -1,0 +1,161 @@
+{
+  "title": "Security report for http://localhost:3000",
+  "generated": "2026-12-27T20:58:38",
+  "target": "http://localhost:3000",
+  "mode": "synthetic",
+  "summary": "Fictional fixture report",
+  "confirmed_findings": [
+    {
+      "id": "c7f185eb",
+      "title": "Missing security header X-Content-Type-Options on /",
+      "found_by": "web",
+      "confirmed_by": [
+        "validator"
+      ],
+      "verification_evidence": [
+        {
+          "validator": "validator",
+          "evidence_refs": [
+            "obs-92c685"
+          ],
+          "confidence": 0.95
+        }
+      ],
+      "evidence_tools": [
+        "check_headers"
+      ],
+      "verified_with": [
+        "check_headers"
+      ],
+      "evidence_refs": [
+        "obs-298c1b"
+      ],
+      "verdicts": [
+        {
+          "by": "validator",
+          "verdict": "confirmed",
+          "reason": "Independent fictional observation",
+          "timestamp": "2026-12-27T20:58:38.895574+00:00"
+        },
+        {
+          "by": "coordinator",
+          "verdict": "confirmed",
+          "reason": "Independently reproduced: Independent fictional observation",
+          "timestamp": "2026-12-27T20:58:38.922792+00:00"
+        }
+      ],
+      "severity": "low",
+      "remediation": "(no recommendation written)",
+      "advice_source": "default rule",
+      "fix_tested": null
+    },
+    {
+      "id": "c340650a",
+      "title": "Port 12345 (DemoService 1.0.0) is open",
+      "found_by": "network",
+      "confirmed_by": [
+        "validator"
+      ],
+      "verification_evidence": [
+        {
+          "validator": "validator",
+          "evidence_refs": [
+            "obs-fb8924"
+          ],
+          "confidence": 0.95
+        }
+      ],
+      "evidence_tools": [
+        "nmap_ports"
+      ],
+      "verified_with": [
+        "nmap_ports"
+      ],
+      "evidence_refs": [
+        "obs-4d59a2"
+      ],
+      "verdicts": [
+        {
+          "by": "validator",
+          "verdict": "confirmed",
+          "reason": "Independent fictional observation",
+          "timestamp": "2026-12-27T20:58:38.908945+00:00"
+        },
+        {
+          "by": "coordinator",
+          "verdict": "confirmed",
+          "reason": "Independently reproduced: Independent fictional observation",
+          "timestamp": "2026-12-27T20:58:38.922831+00:00"
+        }
+      ],
+      "severity": "medium",
+      "remediation": "(no recommendation written)",
+      "advice_source": "default rule",
+      "fix_tested": null
+    },
+    {
+      "id": "d5c97b31",
+      "title": "DemoService 1.0.0 on port 12345 is affected by CVE-2099-0001",
+      "found_by": "vulnerability",
+      "confirmed_by": [
+        "validator"
+      ],
+      "verification_evidence": [
+        {
+          "validator": "validator",
+          "evidence_refs": [
+            "obs-79e1c6",
+            "obs-5ebf5d"
+          ],
+          "confidence": 0.95
+        }
+      ],
+      "evidence_tools": [
+        "cve_lookup"
+      ],
+      "verified_with": [
+        "cve_lookup",
+        "nmap_ports"
+      ],
+      "evidence_refs": [
+        "obs-dc96e5"
+      ],
+      "verdicts": [
+        {
+          "by": "validator",
+          "verdict": "confirmed",
+          "reason": "Independent fictional observation",
+          "timestamp": "2026-12-27T20:58:38.919815+00:00"
+        },
+        {
+          "by": "coordinator",
+          "verdict": "confirmed",
+          "reason": "Independently reproduced: Independent fictional observation",
+          "timestamp": "2026-12-27T20:58:38.922840+00:00"
+        }
+      ],
+      "severity": "high",
+      "remediation": "(no recommendation written)",
+      "advice_source": "default rule",
+      "fix_tested": null
+    }
+  ],
+  "checked_but_not_confirmed": [
+    {
+      "title": "Missing security header X-Frame-Options on /",
+      "found_by": "web",
+      "state": "rejected",
+      "reason": "Validator could not reproduce it: Independent fictional observation"
+    }
+  ],
+  "remediation_summary": {
+    "fixes_tried": 0,
+    "fixed": 0
+  },
+  "cost": {},
+  "trust": {
+    "network": 0.667,
+    "vulnerability": 0.667,
+    "web": 0.5
+  }
+}

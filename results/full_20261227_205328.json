@@ -1,0 +1,837 @@
+{
+  "settings": {
+    "target": "http://localhost:3000",
+    "brains": "ollama:qwen2.5:7b",
+    "approval": "auto_approve",
+    "discovery": "crawl"
+  },
+  "selection": [
+    {
+      "skill": "web",
+      "agent": "web",
+      "selected": true,
+      "why": "recon mentions ['endpoint']"
+    },
+    {
+      "skill": "network",
+      "agent": "network",
+      "selected": true,
+      "why": "recon mentions [' port']"
+    }
+  ],
+  "decisions": [
+    {
+      "finding_id": "b753db88",
+      "claim": "Port 3000 (ppp?, unknown) is open",
+      "claimed_by": "network",
+      "validator_verdict": "confirmed",
+      "validator_confidence": 1.0,
+      "decision": "confirmed",
+      "reason": "Independently reproduced: The nmap scan confirmed that port 3000 is open and running ppp? with an unknown service version, matching the claim.",
+      "trust_before": 0.5,
+      "trust_after": 0.667
+    },
+    {
+      "finding_id": "456d71a8",
+      "claim": "Port 8080 (http, Apache Tomcat 11.0.24) is open",
+      "claimed_by": "network",
+      "validator_verdict": "confirmed",
+      "validator_confidence": 1.0,
+      "decision": "confirmed",
+      "reason": "Independently reproduced: The nmap scan confirmed that port 8080 is open and running Apache Tomcat 11.0.24, matching the claim.",
+      "trust_before": 0.667,
+      "trust_after": 0.75
+    },
+    {
+      "finding_id": "f9cf5f57",
+      "claim": "Port 8081 (blackice-icecap?, unknown) is open",
+      "claimed_by": "network",
+      "validator_verdict": "confirmed",
+      "validator_confidence": 1.0,
+      "decision": "confirmed",
+      "reason": "Independently reproduced: The nmap scan confirmed that port 8081 is open and running blackice-icecap with an unknown version, matching the claim.",
+      "trust_before": 0.75,
+      "trust_after": 0.8
+    }
+  ],
+  "remediation": [
+    {
+      "finding_id": "b753db88",
+      "claim": "Port 3000 (ppp?, unknown) is open",
+      "fix": "close_port",
+      "fix_text": "Stop publishing this port (remove it from the 'ports' of docker-compose, or block it in the firewall) so that only the app can reach the service.",
+      "why": "Prevent unauthorized access to the service.",
+      "target": "http://localhost:3000",
+      "status": "manual fix proposed",
+      "cleanup": {
+        "status": "not needed"
+      }
+    },
+    {
+      "finding_id": "456d71a8",
+      "claim": "Port 8080 (http, Apache Tomcat 11.0.24) is open",
+      "fix": "close_port",
+      "fix_text": "Stop publishing this port (remove it from the 'ports' of docker-compose, or block it in the firewall) so that only the app can reach the service.",
+      "why": "Enhance security by setting appropriate headers.",
+      "target": "http://localhost:3000",
+      "status": "manual fix proposed",
+      "cleanup": {
+        "status": "not needed"
+      }
+    },
+    {
+      "finding_id": "f9cf5f57",
+      "claim": "Port 8081 (blackice-icecap?, unknown) is open",
+      "fix": "close_port",
+      "fix_text": "Stop publishing this port (remove it from the 'ports' of docker-compose, or block it in the firewall) so that only the app can reach the service.",
+      "why": "Prevent unauthorized access to the service.",
+      "target": "http://localhost:3000",
+      "status": "manual fix proposed",
+      "cleanup": {
+        "status": "not needed"
+      }
+    }
+  ],
+  "report_file": "reports/report_20261227_205328_b32c2e4f.json",
+  "pdf_file": "evidence/run_20261227_204003/report.pdf",
+  "trust": {
+    "network": 0.8
+  },
+  "cost": {
+    "seconds": 805.9,
+    "messages": 29,
+    "llm_calls": 18,
+    "tokens": 10736,
+    "tool_calls": 9
+  },
+  "per_agent": {
+    "recon": {
+      "llm_calls": 4,
+      "tokens": 3017,
+      "tool_calls": 3,
+      "blocked_calls": 0
+    },
+    "web": {
+      "llm_calls": 2,
+      "tokens": 743,
+      "tool_calls": 1,
+      "blocked_calls": 0
+    },
+    "network": {
+      "llm_calls": 2,
+      "tokens": 988,
+      "tool_calls": 1,
+      "blocked_calls": 0
+    },
+    "vulnerability": {
+      "llm_calls": 2,
+      "tokens": 786,
+      "tool_calls": 1,
+      "blocked_calls": 0
+    },
+    "validator": {
+      "llm_calls": 6,
+      "tokens": 4318,
+      "tool_calls": 3,
+      "blocked_calls": 0
+    },
+    "remediation": {
+      "llm_calls": 1,
+      "tokens": 519,
+      "tool_calls": 0,
+      "blocked_calls": 0
+    },
+    "reporting": {
+      "llm_calls": 1,
+      "tokens": 365,
+      "tool_calls": 0,
+      "blocked_calls": 0
+    }
+  },
+  "messages": [
+    {
+      "sender": "coordinator",
+      "receiver": "recon",
+      "type": "task",
+      "content": {
+        "task": "Map the target http://localhost:3000: report its exposed endpoints AND its open ports."
+      },
+      "evidence_refs": [],
+      "confidence": 0.5,
+      "id": "4648c230",
+      "timestamp": "2026-12-27T20:40:03.087693+00:00"
+    },
+    {
+      "sender": "recon",
+      "receiver": "coordinator",
+      "type": "info",
+      "content": {
+        "summary": "No open ports were found and no exposed endpoints were discovered."
+      },
+      "evidence_refs": [
+        "obs-c34036",
+        "obs-d461de",
+        "obs-895736"
+      ],
+      "confidence": 0.5,
+      "id": "e169e95b",
+      "timestamp": "2026-12-27T20:42:12.418291+00:00"
+    },
+    {
+      "sender": "coordinator",
+      "receiver": "web",
+      "type": "task",
+      "content": {
+        "task": "Target: http://localhost:3000\nRecon results: No open ports were found and no exposed endpoints were discovered.\nLook for web vulnerabilities, especially SQL injection."
+      },
+      "evidence_refs": [],
+      "confidence": 0.5,
+      "id": "908bb054",
+      "timestamp": "2026-12-27T20:42:13.421342+00:00"
+    },
+    {
+      "sender": "web",
+      "receiver": "coordinator",
+      "type": "info",
+      "content": {
+        "summary": "The target application is not reachable."
+      },
+      "evidence_refs": [
+        "obs-9ef2c1"
+      ],
+      "confidence": 0.5,
+      "id": "dd4d1236",
+      "timestamp": "2026-12-27T20:42:37.454042+00:00"
+    },
+    {
+      "sender": "coordinator",
+      "receiver": "network",
+      "type": "task",
+      "content": {
+        "task": "Target: http://localhost:3000\nRecon results: No open ports were found and no exposed endpoints were discovered.\nCheck the host's open ports and services and report risky exposures."
+      },
+      "evidence_refs": [],
+      "confidence": 0.5,
+      "id": "02538cae",
+      "timestamp": "2026-12-27T20:42:38.455885+00:00"
+    },
+    {
+      "sender": "network",
+      "receiver": "coordinator",
+      "type": "claim",
+      "content": {
+        "finding_id": "b753db88",
+        "claim": "Port 3000 (ppp?, unknown) is open",
+        "summary": "The target host has open ports with services that should be monitored."
+      },
+      "evidence_refs": [
+        "obs-71813f"
+      ],
+      "confidence": 0.5,
+      "id": "c5711ba7",
+      "timestamp": "2026-12-27T20:45:52.820071+00:00"
+    },
+    {
+      "sender": "network",
+      "receiver": "coordinator",
+      "type": "claim",
+      "content": {
+        "finding_id": "456d71a8",
+        "claim": "Port 8080 (http, Apache Tomcat 11.0.24) is open",
+        "summary": "The target host has open ports with services that should be monitored."
+      },
+      "evidence_refs": [
+        "obs-71813f"
+      ],
+      "confidence": 0.5,
+      "id": "863d441d",
+      "timestamp": "2026-12-27T20:45:52.820115+00:00"
+    },
+    {
+      "sender": "network",
+      "receiver": "coordinator",
+      "type": "claim",
+      "content": {
+        "finding_id": "f9cf5f57",
+        "claim": "Port 8081 (blackice-icecap?, unknown) is open",
+        "summary": "The target host has open ports with services that should be monitored."
+      },
+      "evidence_refs": [
+        "obs-71813f"
+      ],
+      "confidence": 0.5,
+      "id": "c2a57026",
+      "timestamp": "2026-12-27T20:45:52.820132+00:00"
+    },
+    {
+      "sender": "coordinator",
+      "receiver": "vulnerability",
+      "type": "task",
+      "content": {
+        "task": "Target: http://localhost:3000\nFindings from the team:\n- Port 8080 (http, Apache Tomcat 11.0.24) is open\nCheck each product and version against the known vulnerabilities."
+      },
+      "evidence_refs": [],
+      "confidence": 0.5,
+      "id": "229c345d",
+      "timestamp": "2026-12-27T20:45:53.822030+00:00"
+    },
+    {
+      "sender": "vulnerability",
+      "receiver": "coordinator",
+      "type": "info",
+      "content": {
+        "summary": "No known vulnerabilities for Apache Tomcat 11.0.24 on port 8080."
+      },
+      "evidence_refs": [
+        "obs-83c93b"
+      ],
+      "confidence": 0.5,
+      "id": "b2f4fd1c",
+      "timestamp": "2026-12-27T20:46:09.612225+00:00"
+    },
+    {
+      "sender": "coordinator",
+      "receiver": "validator",
+      "type": "verify_request",
+      "content": {
+        "finding_id": "b753db88",
+        "claim": "Port 3000 (ppp?, unknown) is open",
+        "target": "http://localhost:3000"
+      },
+      "evidence_refs": [
+        "obs-71813f"
+      ],
+      "confidence": 0.5,
+      "id": "61a54e38",
+      "timestamp": "2026-12-27T20:46:10.614175+00:00"
+    },
+    {
+      "sender": "coordinator",
+      "receiver": "validator",
+      "type": "verify_request",
+      "content": {
+        "finding_id": "456d71a8",
+        "claim": "Port 8080 (http, Apache Tomcat 11.0.24) is open",
+        "target": "http://localhost:3000"
+      },
+      "evidence_refs": [
+        "obs-71813f"
+      ],
+      "confidence": 0.5,
+      "id": "9e523aab",
+      "timestamp": "2026-12-27T20:46:10.614237+00:00"
+    },
+    {
+      "sender": "coordinator",
+      "receiver": "validator",
+      "type": "verify_request",
+      "content": {
+        "finding_id": "f9cf5f57",
+        "claim": "Port 8081 (blackice-icecap?, unknown) is open",
+        "target": "http://localhost:3000"
+      },
+      "evidence_refs": [
+        "obs-71813f"
+      ],
+      "confidence": 0.5,
+      "id": "e9678bdc",
+      "timestamp": "2026-12-27T20:46:10.614255+00:00"
+    },
+    {
+      "sender": "validator",
+      "receiver": "coordinator",
+      "type": "verdict",
+      "content": {
+        "finding_id": "b753db88",
+        "verdict": "confirmed",
+        "reason": "The nmap scan confirmed that port 3000 is open and running ppp? with an unknown service version, matching the claim.",
+        "llm_verdict": "confirmed"
+      },
+      "evidence_refs": [
+        "obs-56b92f"
+      ],
+      "confidence": 1.0,
+      "id": "12ff6046",
+      "timestamp": "2026-12-27T20:49:12.471609+00:00"
+    },
+    {
+      "sender": "validator",
+      "receiver": "coordinator",
+      "type": "verdict",
+      "content": {
+        "finding_id": "456d71a8",
+        "verdict": "confirmed",
+        "reason": "The nmap scan confirmed that port 8080 is open and running Apache Tomcat 11.0.24, matching the claim.",
+        "llm_verdict": "confirmed"
+      },
+      "evidence_refs": [
+        "obs-d9a984"
+      ],
+      "confidence": 1.0,
+      "id": "30e3558b",
+      "timestamp": "2026-12-27T20:49:35.238627+00:00"
+    },
+    {
+      "sender": "validator",
+      "receiver": "coordinator",
+      "type": "verdict",
+      "content": {
+        "finding_id": "f9cf5f57",
+        "verdict": "confirmed",
+        "reason": "The nmap scan confirmed that port 8081 is open and running blackice-icecap with an unknown version, matching the claim.",
+        "llm_verdict": "confirmed"
+      },
+      "evidence_refs": [
+        "obs-babcb4"
+      ],
+      "confidence": 1.0,
+      "id": "140d369d",
+      "timestamp": "2026-12-27T20:52:41.072200+00:00"
+    },
+    {
+      "sender": "coordinator",
+      "receiver": "remediation",
+      "type": "task",
+      "content": {
+        "task": "Propose and test fixes for the confirmed findings.",
+        "target": "http://localhost:3000",
+        "findings": [
+          {
+            "finding_id": "b753db88",
+            "claim": "Port 3000 (ppp?, unknown) is open"
+          },
+          {
+            "finding_id": "456d71a8",
+            "claim": "Port 8080 (http, Apache Tomcat 11.0.24) is open"
+          },
+          {
+            "finding_id": "f9cf5f57",
+            "claim": "Port 8081 (blackice-icecap?, unknown) is open"
+          }
+        ]
+      },
+      "evidence_refs": [],
+      "confidence": 0.5,
+      "id": "61823f05",
+      "timestamp": "2026-12-27T20:52:41.073887+00:00"
+    },
+    {
+      "sender": "remediation",
+      "receiver": "coordinator",
+      "type": "info",
+      "content": {
+        "fixes": [
+          {
+            "finding_id": "b753db88",
+            "claim": "Port 3000 (ppp?, unknown) is open",
+            "fix": "close_port",
+            "fix_text": "Stop publishing this port (remove it from the 'ports' of docker-compose, or block it in the firewall) so that only the app can reach the service.",
+            "why": "Prevent unauthorized access to the service.",
+            "target": "http://localhost:3000",
+            "status": "manual fix proposed",
+            "cleanup": {
+              "status": "not needed"
+            }
+          },
+          {
+            "finding_id": "456d71a8",
+            "claim": "Port 8080 (http, Apache Tomcat 11.0.24) is open",
+            "fix": "close_port",
+            "fix_text": "Stop publishing this port (remove it from the 'ports' of docker-compose, or block it in the firewall) so that only the app can reach the service.",
+            "why": "Enhance security by setting appropriate headers.",
+            "target": "http://localhost:3000",
+            "status": "manual fix proposed",
+            "cleanup": {
+              "status": "not needed"
+            }
+          },
+          {
+            "finding_id": "f9cf5f57",
+            "claim": "Port 8081 (blackice-icecap?, unknown) is open",
+            "fix": "close_port",
+            "fix_text": "Stop publishing this port (remove it from the 'ports' of docker-compose, or block it in the firewall) so that only the app can reach the service.",
+            "why": "Prevent unauthorized access to the service.",
+            "target": "http://localhost:3000",
+            "status": "manual fix proposed",
+            "cleanup": {
+              "status": "not needed"
+            }
+          }
+        ]
+      },
+      "evidence_refs": [],
+      "confidence": 0.5,
+      "id": "322c67dd",
+      "timestamp": "2026-12-27T20:53:02.612686+00:00"
+    },
+    {
+      "sender": "coordinator",
+      "receiver": "remediation",
+      "type": "task",
+      "content": {
+        "findings": [],
+        "cleanup": true
+      },
+      "evidence_refs": [],
+      "confidence": 0.5,
+      "id": "441e6b56",
+      "timestamp": "2026-12-27T20:53:02.613187+00:00"
+    },
+    {
+      "sender": "remediation",
+      "receiver": "coordinator",
+      "type": "info",
+      "content": {
+        "cleanup": {
+          "status": "not needed"
+        }
+      },
+      "evidence_refs": [],
+      "confidence": 0.5,
+      "id": "c68eaf48",
+      "timestamp": "2026-12-27T20:53:02.613430+00:00"
+    },
+    {
+      "sender": "coordinator",
+      "receiver": "reporting",
+      "type": "task",
+      "content": {
+        "task": "Write the final report.",
+        "target": "http://localhost:3000",
+        "trust": {
+          "network": 0.8
+        },
+        "decisions": [
+          {
+            "finding_id": "b753db88",
+            "claim": "Port 3000 (ppp?, unknown) is open",
+            "claimed_by": "network",
+            "validator_verdict": "confirmed",
+            "validator_confidence": 1.0,
+            "decision": "confirmed",
+            "reason": "Independently reproduced: The nmap scan confirmed that port 3000 is open and running ppp? with an unknown service version, matching the claim.",
+            "trust_before": 0.5,
+            "trust_after": 0.667
+          },
+          {
+            "finding_id": "456d71a8",
+            "claim": "Port 8080 (http, Apache Tomcat 11.0.24) is open",
+            "claimed_by": "network",
+            "validator_verdict": "confirmed",
+            "validator_confidence": 1.0,
+            "decision": "confirmed",
+            "reason": "Independently reproduced: The nmap scan confirmed that port 8080 is open and running Apache Tomcat 11.0.24, matching the claim.",
+            "trust_before": 0.667,
+            "trust_after": 0.75
+          },
+          {
+            "finding_id": "f9cf5f57",
+            "claim": "Port 8081 (blackice-icecap?, unknown) is open",
+            "claimed_by": "network",
+            "validator_verdict": "confirmed",
+            "validator_confidence": 1.0,
+            "decision": "confirmed",
+            "reason": "Independently reproduced: The nmap scan confirmed that port 8081 is open and running blackice-icecap with an unknown version, matching the claim.",
+            "trust_before": 0.75,
+            "trust_after": 0.8
+          }
+        ],
+        "remediation": [
+          {
+            "finding_id": "b753db88",
+            "claim": "Port 3000 (ppp?, unknown) is open",
+            "fix": "close_port",
+            "fix_text": "Stop publishing this port (remove it from the 'ports' of docker-compose, or block it in the firewall) so that only the app can reach the service.",
+            "why": "Prevent unauthorized access to the service.",
+            "target": "http://localhost:3000",
+            "status": "manual fix proposed",
+            "cleanup": {
+              "status": "not needed"
+            }
+          },
+          {
+            "finding_id": "456d71a8",
+            "claim": "Port 8080 (http, Apache Tomcat 11.0.24) is open",
+            "fix": "close_port",
+            "fix_text": "Stop publishing this port (remove it from the 'ports' of docker-compose, or block it in the firewall) so that only the app can reach the service.",
+            "why": "Enhance security by setting appropriate headers.",
+            "target": "http://localhost:3000",
+            "status": "manual fix proposed",
+            "cleanup": {
+              "status": "not needed"
+            }
+          },
+          {
+            "finding_id": "f9cf5f57",
+            "claim": "Port 8081 (blackice-icecap?, unknown) is open",
+            "fix": "close_port",
+            "fix_text": "Stop publishing this port (remove it from the 'ports' of docker-compose, or block it in the firewall) so that only the app can reach the service.",
+            "why": "Prevent unauthorized access to the service.",
+            "target": "http://localhost:3000",
+            "status": "manual fix proposed",
+            "cleanup": {
+              "status": "not needed"
+            }
+          }
+        ]
+      },
+      "evidence_refs": [],
+      "confidence": 0.5,
+      "id": "7fe48f83",
+      "timestamp": "2026-12-27T20:53:02.613568+00:00"
+    },
+    {
+      "sender": "reporting",
+      "receiver": "coordinator",
+      "type": "info",
+      "content": {
+        "report_file": "reports/report_20261227_205328_b32c2e4f.json",
+        "pdf_file": "evidence/run_20261227_204003/report.pdf",
+        "confirmed": 3,
+        "not_confirmed": 0
+      },
+      "evidence_refs": [],
+      "confidence": 0.5,
+      "id": "05c73344",
+      "timestamp": "2026-12-27T20:53:28.956345+00:00"
+    },
+    {
+      "sender": "coordinator",
+      "receiver": "recon",
+      "type": "info",
+      "content": {
+        "command": "stop"
+      },
+      "evidence_refs": [],
+      "confidence": 0.5,
+      "id": "ecd3dc12",
+      "timestamp": "2026-12-27T20:53:28.956828+00:00"
+    },
+    {
+      "sender": "coordinator",
+      "receiver": "web",
+      "type": "info",
+      "content": {
+        "command": "stop"
+      },
+      "evidence_refs": [],
+      "confidence": 0.5,
+      "id": "a39c7a17",
+      "timestamp": "2026-12-27T20:53:28.956865+00:00"
+    },
+    {
+      "sender": "coordinator",
+      "receiver": "network",
+      "type": "info",
+      "content": {
+        "command": "stop"
+      },
+      "evidence_refs": [],
+      "confidence": 0.5,
+      "id": "4c26e3a6",
+      "timestamp": "2026-12-27T20:53:28.956881+00:00"
+    },
+    {
+      "sender": "coordinator",
+      "receiver": "vulnerability",
+      "type": "info",
+      "content": {
+        "command": "stop"
+      },
+      "evidence_refs": [],
+      "confidence": 0.5,
+      "id": "f7562c9c",
+      "timestamp": "2026-12-27T20:53:28.956892+00:00"
+    },
+    {
+      "sender": "coordinator",
+      "receiver": "validator",
+      "type": "info",
+      "content": {
+        "command": "stop"
+      },
+      "evidence_refs": [],
+      "confidence": 0.5,
+      "id": "fed82801",
+      "timestamp": "2026-12-27T20:53:28.956902+00:00"
+    },
+    {
+      "sender": "coordinator",
+      "receiver": "remediation",
+      "type": "info",
+      "content": {
+        "command": "stop"
+      },
+      "evidence_refs": [],
+      "confidence": 0.5,
+      "id": "80f67316",
+      "timestamp": "2026-12-27T20:53:28.956914+00:00"
+    },
+    {
+      "sender": "coordinator",
+      "receiver": "reporting",
+      "type": "info",
+      "content": {
+        "command": "stop"
+      },
+      "evidence_refs": [],
+      "confidence": 0.5,
+      "id": "8d2210ed",
+      "timestamp": "2026-12-27T20:53:28.956922+00:00"
+    }
+  ],
+  "observations": [
+    {
+      "id": "obs-c34036",
+      "agent": "recon",
+      "tool": "validate_scope",
+      "timestamp": "2026-12-27T20:40:23.946701+00:00",
+      "status": null,
+      "vulnerable": null,
+      "url": "http://localhost:3000"
+    },
+    {
+      "id": "obs-d461de",
+      "agent": "recon",
+      "tool": "discover",
+      "timestamp": "2026-12-27T20:41:54.283553+00:00",
+      "status": null,
+      "vulnerable": null,
+      "url": null
+    },
+    {
+      "id": "obs-895736",
+      "agent": "recon",
+      "tool": "nmap_ports",
+      "timestamp": "2026-12-27T20:42:07.559838+00:00",
+      "status": "completed",
+      "vulnerable": null,
+      "url": "http://localhost:3000"
+    },
+    {
+      "id": "obs-9ef2c1",
+      "agent": "web",
+      "tool": "sqlmap_checkup",
+      "timestamp": "2026-12-27T20:42:33.352599+00:00",
+      "status": "failed",
+      "vulnerable": null,
+      "url": "http://localhost:3000"
+    },
+    {
+      "id": "obs-71813f",
+      "agent": "network",
+      "tool": "nmap_ports",
+      "timestamp": "2026-12-27T20:45:37.281274+00:00",
+      "status": "completed",
+      "vulnerable": null,
+      "url": "http://localhost:3000"
+    },
+    {
+      "id": "obs-83c93b",
+      "agent": "vulnerability",
+      "tool": "cve_lookup",
+      "timestamp": "2026-12-27T20:46:03.321344+00:00",
+      "status": "completed",
+      "vulnerable": false,
+      "url": null
+    },
+    {
+      "id": "obs-56b92f",
+      "agent": "validator",
+      "tool": "nmap_ports",
+      "timestamp": "2026-12-27T20:49:03.130772+00:00",
+      "status": "completed",
+      "vulnerable": null,
+      "url": "http://localhost"
+    },
+    {
+      "id": "obs-d9a984",
+      "agent": "validator",
+      "tool": "nmap_ports",
+      "timestamp": "2026-12-27T20:49:25.611500+00:00",
+      "status": "completed",
+      "vulnerable": null,
+      "url": "http://localhost:3000"
+    },
+    {
+      "id": "obs-babcb4",
+      "agent": "validator",
+      "tool": "nmap_ports",
+      "timestamp": "2026-12-27T20:52:32.149506+00:00",
+      "status": "completed",
+      "vulnerable": null,
+      "url": "http://localhost:3000"
+    }
+  ],
+  "findings": [
+    {
+      "id": "b753db88",
+      "claim": "Port 3000 (ppp?, unknown) is open",
+      "claimed_by": "network",
+      "state": "confirmed",
+      "verdicts": [
+        {
+          "by": "validator",
+          "verdict": "confirmed",
+          "reason": "The nmap scan confirmed that port 3000 is open and running ppp? with an unknown service version, matching the claim.",
+          "timestamp": "2026-12-27T20:49:12.470722+00:00"
+        },
+        {
+          "by": "coordinator",
+          "verdict": "confirmed",
+          "reason": "Independently reproduced: The nmap scan confirmed that port 3000 is open and running ppp? with an unknown service version, matching the claim.",
+          "timestamp": "2026-12-27T20:52:41.073133+00:00"
+        }
+      ],
+      "evidence_refs": [
+        "obs-71813f"
+      ]
+    },
+    {
+      "id": "456d71a8",
+      "claim": "Port 8080 (http, Apache Tomcat 11.0.24) is open",
+      "claimed_by": "network",
+      "state": "confirmed",
+      "verdicts": [
+        {
+          "by": "validator",
+          "verdict": "confirmed",
+          "reason": "The nmap scan confirmed that port 8080 is open and running Apache Tomcat 11.0.24, matching the claim.",
+          "timestamp": "2026-12-27T20:49:35.238520+00:00"
+        },
+        {
+          "by": "coordinator",
+          "verdict": "confirmed",
+          "reason": "Independently reproduced: The nmap scan confirmed that port 8080 is open and running Apache Tomcat 11.0.24, matching the claim.",
+          "timestamp": "2026-12-27T20:52:41.073778+00:00"
+        }
+      ],
+      "evidence_refs": [
+        "obs-71813f"
+      ]
+    },
+    {
+      "id": "f9cf5f57",
+      "claim": "Port 8081 (blackice-icecap?, unknown) is open",
+      "claimed_by": "network",
+      "state": "confirmed",
+      "verdicts": [
+        {
+          "by": "validator",
+          "verdict": "confirmed",
+          "reason": "The nmap scan confirmed that port 8081 is open and running blackice-icecap with an unknown version, matching the claim.",
+          "timestamp": "2026-12-27T20:52:41.072073+00:00"
+        },
+        {
+          "by": "coordinator",
+          "verdict": "confirmed",
+          "reason": "Independently reproduced: The nmap scan confirmed that port 8081 is open and running blackice-icecap with an unknown version, matching the claim.",
+          "timestamp": "2026-12-27T20:52:41.073807+00:00"
+        }
+      ],
+      "evidence_refs": [
+        "obs-71813f"
+      ]
+    }
+  ]
+}

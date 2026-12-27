@@ -1,0 +1,69 @@
+# Local research deployment. The worker only executes offline fixture workflows.
+name: cyberswarm-observatory
+x-platform: &platform
+  build:
+    context: .
+    dockerfile: Dockerfile.phase12
+  image: cyberswarmbench-phase12:local
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+services:
+  dashboard:
+    <<: *platform
+    ports: ['127.0.0.1:8000:8000']
+    read_only: true
+    tmpfs: ['/tmp']
+    volumes: ['results:/app/results:ro']
+    networks: [ui]
+    healthcheck:
+      test: ['CMD','python','-c','import urllib.request; urllib.request.urlopen("http://127.0.0.1:8000/api/health",timeout=3)']
+      interval: 15s
+      timeout: 5s
+      retries: 4
+  worker:
+    <<: *platform
+    profiles: [jobs]
+    environment:
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://ollama:11434}
+    volumes: ['results:/app/results']
+    networks: [models]
+    command: ['python','run_phase12.py','--demo','all']
+  ollama:
+    image: ${OLLAMA_IMAGE:-ollama/ollama:latest}
+    profiles: [models]
+    volumes: ['ollama_models:/root/.ollama']
+    networks: [models]
+    # No host port is published; access via the worker or compose exec.
+  juiceshop:
+    image: ${JUICESHOP_IMAGE:-bkimminich/juice-shop:latest}
+    profiles: [range]
+    ports: ['127.0.0.1:3000:3000']
+    networks: [juice]
+  dvwa:
+    image: ${DVWA_IMAGE:-ghcr.io/digininja/dvwa:latest}
+    profiles: [range]
+    environment: {DB_SERVER: db}
+    depends_on: [db]
+    ports: ['127.0.0.1:8081:80']
+    networks: [dvwa]
+  db:
+    image: ${MARIADB_IMAGE:-mariadb:10}
+    profiles: [range]
+    environment: {MYSQL_ROOT_PASSWORD: dvwa, MYSQL_DATABASE: dvwa, MYSQL_USER: dvwa, MYSQL_PASSWORD: 'p@ssw0rd'}
+    volumes: ['dvwa_db:/var/lib/mysql']
+    networks: [dvwa]
+  webgoat:
+    image: ${WEBGOAT_IMAGE:-webgoat/webgoat:latest}
+    profiles: [range]
+    ports: ['127.0.0.1:8080:8080','127.0.0.1:9090:9090']
+    networks: [goat]
+networks:
+  ui: {}
+  models: {}
+  juice: {}
+  dvwa: {}
+  goat: {}
+volumes:
+  results: {}
+  ollama_models: {}
+  dvwa_db: {}

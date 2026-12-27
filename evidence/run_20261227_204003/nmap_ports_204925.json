@@ -1,0 +1,17 @@
+{
+  "tool": "nmap_ports",
+  "url": "http://localhost:3000",
+  "ports_scanned": "8080",
+  "status": "completed",
+  "host": "localhost",
+  "num_open_ports": 1,
+  "open_ports": [
+    {
+      "port": 8080,
+      "protocol": "tcp",
+      "state": "open",
+      "service": "http",
+      "version": "Apache Tomcat 11.0.24"
+    }
+  ]
+}

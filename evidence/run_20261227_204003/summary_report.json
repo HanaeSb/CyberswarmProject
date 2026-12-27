@@ -1,0 +1,31 @@
+{
+  "report_generated": "2026-12-27T20:53:28.863971",
+  "evidence_directory": "evidence/run_20261227_204003",
+  "run_id": "report_20261227_205328_b32c2e4f",
+  "title": "Security report for http://localhost:3000",
+  "target": "http://localhost:3000",
+  "total_checks": 3,
+  "findings_summary": [
+    {
+      "tool": "verified_finding",
+      "title": "Port 3000 (ppp?, unknown) is open",
+      "severity": "high",
+      "description": "found by network, confirmed by validator (re-tested with: nmap_ports)",
+      "remediation": "Close port 3000 or secure it with proper authentication. [tested fix 'close_port': manual fix proposed]"
+    },
+    {
+      "tool": "verified_finding",
+      "title": "Port 8080 (http, Apache Tomcat 11.0.24) is open",
+      "severity": "high",
+      "description": "found by network, confirmed by validator (re-tested with: nmap_ports)",
+      "remediation": "Secure or replace Apache Tomcat 11.0.24 with a known good configuration. [tested fix 'close_port': manual fix proposed]"
+    },
+    {
+      "tool": "verified_finding",
+      "title": "Port 8081 (blackice-icecap?, unknown) is open",
+      "severity": "medium",
+      "description": "found by network, confirmed by validator (re-tested with: nmap_ports)",
+      "remediation": "Research and secure or close port 8081. [tested fix 'close_port': manual fix proposed]"
+    }
+  ]
+}
