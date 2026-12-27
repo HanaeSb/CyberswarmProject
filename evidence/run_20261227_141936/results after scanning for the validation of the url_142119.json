@@ -1,0 +1,7 @@
+{
+  "host": "localhost",
+  "timestamp": "2026-12-27T14:21:19.275807",
+  "url": "http://localhost:8080/WebGoat/SqlInjection/attack3",
+  "is_allowed": true,
+  "message": "Target localhost is within allowed scope"
+}

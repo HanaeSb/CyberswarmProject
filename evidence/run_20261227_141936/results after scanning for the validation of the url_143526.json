@@ -1,0 +1,7 @@
+{
+  "host": "localhost",
+  "timestamp": "2026-12-27T14:35:26.074897",
+  "url": "http://localhost:8080/webgoat/login",
+  "is_allowed": true,
+  "message": "Target localhost is within allowed scope"
+}

@@ -671,7 +671,15 @@ class ToolGateway:
                       timeout=10)
             # the DB reset can drop the session, so log in once more
             sess.post(root + "/login.php", data={**creds, "user_token": token("/login.php")}, timeout=5)
-            phpsessid = sess.cookies.get("PHPSESSID", "")
+            # Recent DVWA versions send several PHPSESSID cookies (one per page setting),
+            # and only one of them is logged in: keep the one that opens the home page
+            # instead of being sent back to the login page.
+            phpsessid = ""
+            for value in dict.fromkeys(c.value for c in sess.cookies if c.name == "PHPSESSID"):
+                home = requests.get(root + "/index.php", timeout=5,
+                                    cookies={"PHPSESSID": value, "security": "low"})
+                if home.status_code == 200 and "login.php" not in home.url:
+                    phpsessid = value
             cookie = f"PHPSESSID={phpsessid}; security=low" if phpsessid else ""
             print(f"[Gateway] DVWA login: {'ok' if phpsessid else 'FAILED'} ({cookie})")
             return cookie

@@ -1,0 +1,7 @@
+{
+  "host": "localhost",
+  "timestamp": "2026-12-27T14:53:05.985410",
+  "url": "http://localhost:8081/vulnerabilities/open_redirect/source/low.php",
+  "is_allowed": true,
+  "message": "Target localhost is within allowed scope"
+}

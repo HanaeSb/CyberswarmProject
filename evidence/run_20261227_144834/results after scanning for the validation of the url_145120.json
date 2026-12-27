@@ -1,0 +1,7 @@
+{
+  "host": "localhost",
+  "timestamp": "2026-12-27T14:51:20.527317",
+  "url": "http://localhost:8081/instructions.php",
+  "is_allowed": true,
+  "message": "Target localhost is within allowed scope"
+}

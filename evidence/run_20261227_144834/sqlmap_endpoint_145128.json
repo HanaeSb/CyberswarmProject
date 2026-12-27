@@ -1,0 +1,10 @@
+{
+  "tool": "sqlmap_endpoint",
+  "url": "http://localhost:8081/instructions.php",
+  "param": "doc",
+  "method": "GET",
+  "http_status": 200,
+  "status": "inconclusive",
+  "vulnerable": false,
+  "note": "parameter 'doc' does not change the response: it is probably not a parameter of this endpoint, so this test cannot confirm or reject the claim"
+}

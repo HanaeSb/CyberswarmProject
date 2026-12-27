@@ -1,0 +1,106 @@
+{
+  "tool": "check_pages_paths",
+  "timestamp": "2026-12-27T19:14:32.005128",
+  "app_profile": "dvwa",
+  "base_url": "http://localhost:8081",
+  "paths_checked": 12,
+  "paths_found": 12,
+  "discovered": [
+    {
+      "url": "http://localhost:8081/login.php",
+      "status_code": 200,
+      "exists": true,
+      "redirects": false,
+      "redirect_to": null,
+      "forbidden": false
+    },
+    {
+      "url": "http://localhost:8081/index.php",
+      "status_code": 302,
+      "exists": true,
+      "redirects": true,
+      "redirect_to": "login.php",
+      "forbidden": false
+    },
+    {
+      "url": "http://localhost:8081/setup.php",
+      "status_code": 200,
+      "exists": true,
+      "redirects": false,
+      "redirect_to": null,
+      "forbidden": false
+    },
+    {
+      "url": "http://localhost:8081/vulnerabilities/sqli/",
+      "status_code": 302,
+      "exists": true,
+      "redirects": true,
+      "redirect_to": "../../login.php",
+      "forbidden": false
+    },
+    {
+      "url": "http://localhost:8081/vulnerabilities/sqli_blind/",
+      "status_code": 302,
+      "exists": true,
+      "redirects": true,
+      "redirect_to": "../../login.php",
+      "forbidden": false
+    },
+    {
+      "url": "http://localhost:8081/vulnerabilities/xss_r/",
+      "status_code": 302,
+      "exists": true,
+      "redirects": true,
+      "redirect_to": "../../login.php",
+      "forbidden": false
+    },
+    {
+      "url": "http://localhost:8081/vulnerabilities/xss_s/",
+      "status_code": 302,
+      "exists": true,
+      "redirects": true,
+      "redirect_to": "../../login.php",
+      "forbidden": false
+    },
+    {
+      "url": "http://localhost:8081/vulnerabilities/exec/",
+      "status_code": 302,
+      "exists": true,
+      "redirects": true,
+      "redirect_to": "../../login.php",
+      "forbidden": false
+    },
+    {
+      "url": "http://localhost:8081/vulnerabilities/upload/",
+      "status_code": 302,
+      "exists": true,
+      "redirects": true,
+      "redirect_to": "../../login.php",
+      "forbidden": false
+    },
+    {
+      "url": "http://localhost:8081/vulnerabilities/fi/",
+      "status_code": 302,
+      "exists": true,
+      "redirects": true,
+      "redirect_to": "../../login.php",
+      "forbidden": false
+    },
+    {
+      "url": "http://localhost:8081/security.php",
+      "status_code": 302,
+      "exists": true,
+      "redirects": true,
+      "redirect_to": "login.php",
+      "forbidden": false
+    },
+    {
+      "url": "http://localhost:8081/",
+      "status_code": 302,
+      "exists": true,
+      "redirects": true,
+      "redirect_to": "login.php",
+      "forbidden": false
+    }
+  ]
+}

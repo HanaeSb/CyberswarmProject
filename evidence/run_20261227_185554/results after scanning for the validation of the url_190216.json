@@ -1,0 +1,7 @@
+{
+  "host": "localhost",
+  "timestamp": "2026-12-27T19:02:16.050599",
+  "url": "http://localhost:8081/vulnerabilities/sqli/",
+  "is_allowed": true,
+  "message": "Target localhost is within allowed scope"
+}

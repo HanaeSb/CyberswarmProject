@@ -1,0 +1,7 @@
+{
+  "host": "localhost",
+  "timestamp": "2026-12-27T14:53:12.205016",
+  "url": "http://localhost:8081/vulnerabilities/ai/",
+  "is_allowed": true,
+  "message": "Target localhost is within allowed scope"
+}

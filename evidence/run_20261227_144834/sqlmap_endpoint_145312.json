@@ -1,0 +1,10 @@
+{
+  "tool": "sqlmap_endpoint",
+  "url": "http://localhost:8081/vulnerabilities/open_redirect/source/low.php",
+  "param": "redirect",
+  "method": "GET",
+  "http_status": 404,
+  "status": "completed",
+  "vulnerable": false,
+  "note": "endpoint answers HTTP 404: not found or not reachable, so the claim cannot be reproduced"
+}

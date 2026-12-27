@@ -1,0 +1,58 @@
+{
+  "tool": "check_cookies",
+  "timestamp": "2026-12-27T19:11:07.220162",
+  "url": "http://localhost:8081/login.php/login.php",
+  "cookies_found": 3,
+  "total_issues": 4,
+  "findings": [
+    {
+      "cookie_name": "security",
+      "domain": "localhost.local",
+      "path": "/",
+      "issues": [
+        {
+          "flag": "Secure",
+          "status": "missing",
+          "severity": "medium",
+          "impact": "Cookie can be transmitted over unencrypted HTTP"
+        },
+        {
+          "flag": "SameSite",
+          "status": "missing",
+          "severity": "medium",
+          "impact": "Cookie vulnerable to CSRF(cross site request forgerie) attacks"
+        }
+      ],
+      "issue_count": 2
+    },
+    {
+      "cookie_name": "PHPSESSID",
+      "domain": "localhost.local",
+      "path": "/",
+      "issues": [
+        {
+          "flag": "Secure",
+          "status": "missing",
+          "severity": "medium",
+          "impact": "Cookie can be transmitted over unencrypted HTTP"
+        }
+      ],
+      "issue_count": 1
+    },
+    {
+      "cookie_name": "PHPSESSID",
+      "domain": ".localhost",
+      "path": "/",
+      "issues": [
+        {
+          "flag": "Secure",
+          "status": "missing",
+          "severity": "medium",
+          "impact": "Cookie can be transmitted over unencrypted HTTP"
+        }
+      ],
+      "issue_count": 1
+    }
+  ],
+  "risk_level": "medium"
+}
