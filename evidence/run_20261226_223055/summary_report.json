@@ -1,0 +1,45 @@
+{
+  "report_generated": "2026-12-26T23:11:57.603621",
+  "evidence_directory": "evidence/run_20261226_223055",
+  "run_id": "report_20261226_231157_c4813d5e",
+  "title": "Security report for http://localhost:8080",
+  "target": "http://localhost:8080",
+  "total_checks": 5,
+  "findings_summary": [
+    {
+      "tool": "verified_finding",
+      "title": "Port 445 (microsoft-ds, unknown) is open",
+      "severity": "high",
+      "description": "found by network, confirmed by validator (re-tested with: nmap_ports)",
+      "remediation": "Close port 445 or secure it with proper firewall rules and authentication. [tested fix 'close_port': manual fix proposed]"
+    },
+    {
+      "tool": "verified_finding",
+      "title": "Port 3000 (ppp, unknown) is open",
+      "severity": "medium",
+      "description": "found by network, confirmed by validator (re-tested with: nmap_ports)",
+      "remediation": "Close port 3000 or secure it with proper firewall rules. [tested fix 'close_port': manual fix proposed]"
+    },
+    {
+      "tool": "verified_finding",
+      "title": "Port 3306 (mysql, MySQL 8.0.42) is open",
+      "severity": "high",
+      "description": "found by network, confirmed by validator (re-tested with: nmap_ports)",
+      "remediation": "Secure MySQL with strong passwords, disable root access from network, and limit privileges. [tested fix 'close_port': manual fix proposed]"
+    },
+    {
+      "tool": "verified_finding",
+      "title": "Port 8080 (http, Apache Tomcat (language: en)) is open",
+      "severity": "low",
+      "description": "found by network, confirmed by validator (re-tested with: nmap_ports)",
+      "remediation": "Configure Apache Tomcat to use HTTPS and strong authentication. [tested fix 'close_port': manual fix proposed]"
+    },
+    {
+      "tool": "verified_finding",
+      "title": "Port 8081 (http, Apache httpd 2.4.25 ((Debian))) is open",
+      "severity": "low",
+      "description": "found by network, confirmed by validator (re-tested with: nmap_ports)",
+      "remediation": "Secure Apache httpd with HTTPS and strong authentication. [tested fix 'close_port': manual fix proposed]"
+    }
+  ]
+}

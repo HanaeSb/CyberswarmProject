@@ -1,0 +1,59 @@
+{
+  "report_generated": "2026-12-26T21:52:54.941173",
+  "evidence_directory": "evidence/run_20261226_214204",
+  "run_id": "report_20261226_215254_12199bfb",
+  "title": "Security report for http://localhost:3000",
+  "target": "http://localhost:3000",
+  "total_checks": 7,
+  "findings_summary": [
+    {
+      "tool": "verified_finding",
+      "title": "SQL injection on /rest/products/search (parameter q)",
+      "severity": "critical",
+      "description": "found by web, confirmed by validator (re-tested with: sqlmap_endpoint)",
+      "remediation": "Sanitize input and use prepared statements to prevent SQL injection. [tested fix 'use_parameterized_query': manual fix proposed]"
+    },
+    {
+      "tool": "verified_finding",
+      "title": "Missing security header Strict-Transport-Security on /",
+      "severity": "high",
+      "description": "found by web, confirmed by validator (re-tested with: check_headers)",
+      "remediation": "Implement Strict-Transport-Security header to enforce HTTPS. [tested fix 'add_security_header': manual fix proposed]"
+    },
+    {
+      "tool": "verified_finding",
+      "title": "Missing security header Content-Security-Policy on /",
+      "severity": "high",
+      "description": "found by web, confirmed by validator (re-tested with: check_headers)",
+      "remediation": "Add Content-Security-Policy header to mitigate code injection risks. [tested fix 'add_security_header': manual fix proposed]"
+    },
+    {
+      "tool": "verified_finding",
+      "title": "Missing security header X-XSS-Protection on /",
+      "severity": "high",
+      "description": "found by web, confirmed by validator (re-tested with: check_headers)",
+      "remediation": "Enable X-XSS-Protection to help defend against cross-site scripting attacks. [tested fix 'add_security_header': manual fix proposed]"
+    },
+    {
+      "tool": "verified_finding",
+      "title": "Missing security header Referrer-Policy on /",
+      "severity": "high",
+      "description": "found by web, confirmed by validator (re-tested with: check_headers)",
+      "remediation": "Set Referrer-Policy header to control how referrer information is sent with requests. [tested fix 'add_security_header': manual fix proposed]"
+    },
+    {
+      "tool": "verified_finding",
+      "title": "Missing security header Permissions-Policy on /",
+      "severity": "high",
+      "description": "found by web, confirmed by validator (re-tested with: check_headers)",
+      "remediation": "Configure Permissions-Policy header to restrict browser features. [tested fix 'None': no fix proposed]"
+    },
+    {
+      "tool": "verified_finding",
+      "title": "Port 3306 (mysql, MySQL 8.0.42) is open",
+      "severity": "critical",
+      "description": "found by network, confirmed by validator (re-tested with: nmap_ports)",
+      "remediation": "Secure or close port 3306 to prevent direct database access. [tested fix 'None': no fix proposed]"
+    }
+  ]
+}

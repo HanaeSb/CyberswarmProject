@@ -1,0 +1,435 @@
+{
+  "title": "Security report for http://localhost:3000",
+  "generated": "2026-12-26T21:52:54",
+  "target": "http://localhost:3000",
+  "mode": "unspecified",
+  "summary": "Address critical security vulnerabilities and open ports to prevent unauthorized access and data breaches.",
+  "confirmed_findings": [
+    {
+      "id": "894601da",
+      "title": "SQL injection on /rest/products/search (parameter q)",
+      "found_by": "web",
+      "confirmed_by": [
+        "validator"
+      ],
+      "verification_evidence": [
+        {
+          "validator": "validator",
+          "evidence_refs": [
+            "obs-fe2d11"
+          ],
+          "confidence": 1.0
+        }
+      ],
+      "evidence_tools": [
+        "check_cookies",
+        "check_headers",
+        "sqlmap_checkup"
+      ],
+      "verified_with": [
+        "sqlmap_endpoint"
+      ],
+      "evidence_refs": [
+        "obs-b7eb1e",
+        "obs-897472",
+        "obs-d5808a"
+      ],
+      "verdicts": [
+        {
+          "by": "validator",
+          "verdict": "confirmed",
+          "reason": "The sqlmap test on the endpoint http://localhost:3000/rest/products/search with parameter q identified multiple types of SQL injection vulnerabilities, including boolean-based blind and error-based injection. This confirms the claim is true.",
+          "timestamp": "2026-12-26T21:47:38.255635+00:00"
+        },
+        {
+          "by": "coordinator",
+          "verdict": "confirmed",
+          "reason": "Independently reproduced: The sqlmap test on the endpoint http://localhost:3000/rest/products/search with parameter q identified multiple types of SQL injection vulnerabilities, including boolean-based blind and error-based injection. This confirms the claim is true.",
+          "timestamp": "2026-12-26T21:51:00.118113+00:00"
+        }
+      ],
+      "severity": "critical",
+      "remediation": "Sanitize input and use prepared statements to prevent SQL injection.",
+      "advice_source": "llm",
+      "fix_tested": {
+        "fix": "use_parameterized_query",
+        "fix_text": "Rewrite this query as a parameterized (prepared) query: the user's input is sent as a value and can never change the SQL.",
+        "status": "manual fix proposed",
+        "approved_by": null,
+        "app_ok": null,
+        "retest": null,
+        "retest_reason": null,
+        "retest_evidence_refs": null,
+        "cleanup": {
+          "status": "not needed"
+        }
+      }
+    },
+    {
+      "id": "ce8e3825",
+      "title": "Missing security header Strict-Transport-Security on /",
+      "found_by": "web",
+      "confirmed_by": [
+        "validator"
+      ],
+      "verification_evidence": [
+        {
+          "validator": "validator",
+          "evidence_refs": [
+            "obs-9409df"
+          ],
+          "confidence": 1.0
+        }
+      ],
+      "evidence_tools": [
+        "check_cookies",
+        "check_headers",
+        "sqlmap_checkup"
+      ],
+      "verified_with": [
+        "check_headers"
+      ],
+      "evidence_refs": [
+        "obs-b7eb1e",
+        "obs-897472",
+        "obs-d5808a"
+      ],
+      "verdicts": [
+        {
+          "by": "validator",
+          "verdict": "confirmed",
+          "reason": "The 'Strict-Transport-Security' header is missing on the target URL http://localhost:3000, as observed by the 'check_headers' tool. This confirms the claim.",
+          "timestamp": "2026-12-26T21:48:11.068927+00:00"
+        },
+        {
+          "by": "coordinator",
+          "verdict": "confirmed",
+          "reason": "Independently reproduced: The 'Strict-Transport-Security' header is missing on the target URL http://localhost:3000, as observed by the 'check_headers' tool. This confirms the claim.",
+          "timestamp": "2026-12-26T21:51:00.118113+00:00"
+        }
+      ],
+      "severity": "high",
+      "remediation": "Implement Strict-Transport-Security header to enforce HTTPS.",
+      "advice_source": "llm",
+      "fix_tested": {
+        "fix": "add_security_header",
+        "fix_text": "Make the web server send this header on every response (in Express, for example with the helmet middleware), with a value suited to the app.",
+        "status": "manual fix proposed",
+        "approved_by": null,
+        "app_ok": null,
+        "retest": null,
+        "retest_reason": null,
+        "retest_evidence_refs": null,
+        "cleanup": {
+          "status": "not needed"
+        }
+      }
+    },
+    {
+      "id": "48407d2f",
+      "title": "Missing security header Content-Security-Policy on /",
+      "found_by": "web",
+      "confirmed_by": [
+        "validator"
+      ],
+      "verification_evidence": [
+        {
+          "validator": "validator",
+          "evidence_refs": [
+            "obs-375c49"
+          ],
+          "confidence": 1.0
+        }
+      ],
+      "evidence_tools": [
+        "check_cookies",
+        "check_headers",
+        "sqlmap_checkup"
+      ],
+      "verified_with": [
+        "check_headers"
+      ],
+      "evidence_refs": [
+        "obs-b7eb1e",
+        "obs-897472",
+        "obs-d5808a"
+      ],
+      "verdicts": [
+        {
+          "by": "validator",
+          "verdict": "confirmed",
+          "reason": "The test confirmed the claim that the security header Content-Security-Policy is missing on the target URL http://localhost:3000. The tool identified that this header is indeed absent, which aligns with the claim.",
+          "timestamp": "2026-12-26T21:48:44.383159+00:00"
+        },
+        {
+          "by": "coordinator",
+          "verdict": "confirmed",
+          "reason": "Independently reproduced: The test confirmed the claim that the security header Content-Security-Policy is missing on the target URL http://localhost:3000. The tool identified that this header is indeed absent, which aligns with the claim.",
+          "timestamp": "2026-12-26T21:51:00.118113+00:00"
+        }
+      ],
+      "severity": "high",
+      "remediation": "Add Content-Security-Policy header to mitigate code injection risks.",
+      "advice_source": "llm",
+      "fix_tested": {
+        "fix": "add_security_header",
+        "fix_text": "Make the web server send this header on every response (in Express, for example with the helmet middleware), with a value suited to the app.",
+        "status": "manual fix proposed",
+        "approved_by": null,
+        "app_ok": null,
+        "retest": null,
+        "retest_reason": null,
+        "retest_evidence_refs": null,
+        "cleanup": {
+          "status": "not needed"
+        }
+      }
+    },
+    {
+      "id": "dae029fc",
+      "title": "Missing security header X-XSS-Protection on /",
+      "found_by": "web",
+      "confirmed_by": [
+        "validator"
+      ],
+      "verification_evidence": [
+        {
+          "validator": "validator",
+          "evidence_refs": [
+            "obs-6abfff"
+          ],
+          "confidence": 1.0
+        }
+      ],
+      "evidence_tools": [
+        "check_cookies",
+        "check_headers",
+        "sqlmap_checkup"
+      ],
+      "verified_with": [
+        "check_headers"
+      ],
+      "evidence_refs": [
+        "obs-b7eb1e",
+        "obs-897472",
+        "obs-d5808a"
+      ],
+      "verdicts": [
+        {
+          "by": "validator",
+          "verdict": "confirmed",
+          "reason": "The claim is true. The tool 'check_headers' confirmed that the security header 'X-XSS-Protection' is missing on the target URL http://localhost:3000.",
+          "timestamp": "2026-12-26T21:49:14.664878+00:00"
+        },
+        {
+          "by": "coordinator",
+          "verdict": "confirmed",
+          "reason": "Independently reproduced: The claim is true. The tool 'check_headers' confirmed that the security header 'X-XSS-Protection' is missing on the target URL http://localhost:3000.",
+          "timestamp": "2026-12-26T21:51:00.118113+00:00"
+        }
+      ],
+      "severity": "high",
+      "remediation": "Enable X-XSS-Protection to help defend against cross-site scripting attacks.",
+      "advice_source": "llm",
+      "fix_tested": {
+        "fix": "add_security_header",
+        "fix_text": "Make the web server send this header on every response (in Express, for example with the helmet middleware), with a value suited to the app.",
+        "status": "manual fix proposed",
+        "approved_by": null,
+        "app_ok": null,
+        "retest": null,
+        "retest_reason": null,
+        "retest_evidence_refs": null,
+        "cleanup": {
+          "status": "not needed"
+        }
+      }
+    },
+    {
+      "id": "90d8f8ca",
+      "title": "Missing security header Referrer-Policy on /",
+      "found_by": "web",
+      "confirmed_by": [
+        "validator"
+      ],
+      "verification_evidence": [
+        {
+          "validator": "validator",
+          "evidence_refs": [
+            "obs-06f099"
+          ],
+          "confidence": 1.0
+        }
+      ],
+      "evidence_tools": [
+        "check_cookies",
+        "check_headers",
+        "sqlmap_checkup"
+      ],
+      "verified_with": [
+        "check_headers"
+      ],
+      "evidence_refs": [
+        "obs-b7eb1e",
+        "obs-897472",
+        "obs-d5808a"
+      ],
+      "verdicts": [
+        {
+          "by": "validator",
+          "verdict": "confirmed",
+          "reason": "The check_headers tool confirmed that the Referrer-Policy header is missing on the target URL http://localhost:3000, as stated in the claim.",
+          "timestamp": "2026-12-26T21:50:01.488257+00:00"
+        },
+        {
+          "by": "coordinator",
+          "verdict": "confirmed",
+          "reason": "Independently reproduced: The check_headers tool confirmed that the Referrer-Policy header is missing on the target URL http://localhost:3000, as stated in the claim.",
+          "timestamp": "2026-12-26T21:51:00.118113+00:00"
+        }
+      ],
+      "severity": "high",
+      "remediation": "Set Referrer-Policy header to control how referrer information is sent with requests.",
+      "advice_source": "llm",
+      "fix_tested": {
+        "fix": "add_security_header",
+        "fix_text": "Make the web server send this header on every response (in Express, for example with the helmet middleware), with a value suited to the app.",
+        "status": "manual fix proposed",
+        "approved_by": null,
+        "app_ok": null,
+        "retest": null,
+        "retest_reason": null,
+        "retest_evidence_refs": null,
+        "cleanup": {
+          "status": "not needed"
+        }
+      }
+    },
+    {
+      "id": "b3c6a8b0",
+      "title": "Missing security header Permissions-Policy on /",
+      "found_by": "web",
+      "confirmed_by": [
+        "validator"
+      ],
+      "verification_evidence": [
+        {
+          "validator": "validator",
+          "evidence_refs": [
+            "obs-3bd9cd"
+          ],
+          "confidence": 1.0
+        }
+      ],
+      "evidence_tools": [
+        "check_cookies",
+        "check_headers",
+        "sqlmap_checkup"
+      ],
+      "verified_with": [
+        "check_headers"
+      ],
+      "evidence_refs": [
+        "obs-b7eb1e",
+        "obs-897472",
+        "obs-d5808a"
+      ],
+      "verdicts": [
+        {
+          "by": "validator",
+          "verdict": "confirmed",
+          "reason": "The check_headers tool confirmed that the Permissions-Policy header is missing on the target URL http://localhost:3000, as claimed.",
+          "timestamp": "2026-12-26T21:50:36.274834+00:00"
+        },
+        {
+          "by": "coordinator",
+          "verdict": "confirmed",
+          "reason": "Independently reproduced: The check_headers tool confirmed that the Permissions-Policy header is missing on the target URL http://localhost:3000, as claimed.",
+          "timestamp": "2026-12-26T21:51:00.118113+00:00"
+        }
+      ],
+      "severity": "high",
+      "remediation": "Configure Permissions-Policy header to restrict browser features.",
+      "advice_source": "llm",
+      "fix_tested": {
+        "fix": null,
+        "fix_text": "",
+        "status": "no fix proposed",
+        "approved_by": null,
+        "app_ok": null,
+        "retest": null,
+        "retest_reason": null,
+        "retest_evidence_refs": null,
+        "cleanup": {
+          "status": "not needed"
+        }
+      }
+    },
+    {
+      "id": "1fd46931",
+      "title": "Port 3306 (mysql, MySQL 8.0.42) is open",
+      "found_by": "network",
+      "confirmed_by": [
+        "validator"
+      ],
+      "verification_evidence": [
+        {
+          "validator": "validator",
+          "evidence_refs": [
+            "obs-039adf"
+          ],
+          "confidence": 1.0
+        }
+      ],
+      "evidence_tools": [
+        "nmap_ports"
+      ],
+      "verified_with": [
+        "nmap_ports"
+      ],
+      "evidence_refs": [
+        "obs-eae73b"
+      ],
+      "verdicts": [
+        {
+          "by": "validator",
+          "verdict": "confirmed",
+          "reason": "The nmap scan confirmed that port 3306 is open and running MySQL 8.0.42.",
+          "timestamp": "2026-12-26T21:51:00.117530+00:00"
+        },
+        {
+          "by": "coordinator",
+          "verdict": "confirmed",
+          "reason": "Independently reproduced: The nmap scan confirmed that port 3306 is open and running MySQL 8.0.42.",
+          "timestamp": "2026-12-26T21:51:00.118113+00:00"
+        }
+      ],
+      "severity": "critical",
+      "remediation": "Secure or close port 3306 to prevent direct database access.",
+      "advice_source": "llm",
+      "fix_tested": {
+        "fix": null,
+        "fix_text": "",
+        "status": "no fix proposed",
+        "approved_by": null,
+        "app_ok": null,
+        "retest": null,
+        "retest_reason": null,
+        "retest_evidence_refs": null,
+        "cleanup": {
+          "status": "not needed"
+        }
+      }
+    }
+  ],
+  "checked_but_not_confirmed": [],
+  "remediation_summary": {
+    "fixes_tried": 0,
+    "fixed": 0
+  },
+  "cost": {},
+  "trust": {
+    "network": 0.667,
+    "web": 0.875
+  }
+}

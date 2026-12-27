@@ -1,0 +1,15 @@
+{
+  "title": "Security report for http://localhost:8080",
+  "generated": "2026-12-27T00:53:27",
+  "target": "http://localhost:8080",
+  "mode": "unspecified",
+  "summary": "No vulnerability was confirmed by the team.",
+  "confirmed_findings": [],
+  "checked_but_not_confirmed": [],
+  "remediation_summary": {
+    "fixes_tried": 0,
+    "fixed": 0
+  },
+  "cost": {},
+  "trust": {}
+}

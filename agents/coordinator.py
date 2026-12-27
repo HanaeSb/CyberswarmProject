@@ -261,6 +261,18 @@ class Coordinator:
                 "\nCheck each product and version against the known vulnerabilities.")
             claims += [m for m in replies if m.type == "claim"]
 
+        # 2c. Safety net: a specialist slower than its collection window (e.g. a big
+        #     WebGoat scan that runs past the timeout) has its claims land in the
+        #     backlog after we moved on. In one real run this silently dropped the web
+        #     agent's SQL-injection claims, so only the ports were ever validated.
+        #     Recover any claim still waiting so every finding reaches validation.
+        seen_ids = {c.content.get("finding_id") for c in claims}
+        pending = [m for m in self.backlog if m.type == "claim"
+                   and m.content.get("finding_id") not in seen_ids]
+        self.backlog = [m for m in self.backlog if not (m.type == "claim"
+                        and m.content.get("finding_id") not in seen_ids)]
+        claims += pending
+
         # 3. Each claim is verified independently by every validator
         for c in claims:
             for v in self.validators:

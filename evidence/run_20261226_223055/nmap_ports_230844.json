@@ -1,0 +1,17 @@
+{
+  "tool": "nmap_ports",
+  "url": "http://localhost:8080",
+  "ports_scanned": "3000",
+  "status": "completed",
+  "host": "localhost",
+  "num_open_ports": 1,
+  "open_ports": [
+    {
+      "port": 3000,
+      "protocol": "tcp",
+      "state": "open",
+      "service": "ppp?",
+      "version": "unknown"
+    }
+  ]
+}

@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CyberSwarmBench — System Dashboard</title>
+<style>
+  :root{
+    --bg:#0b0e14; --bg2:#0f141f; --panel:#141b29; --panel2:#18212f;
+    --line:#243049; --line2:#2e3b57;
+    --ink:#e8edf5; --mut:#93a1b8; --mut2:#6c7a93;
+    --teal:#39d5c3; --cyan:#4fb6f0; --violet:#9b8cf6; --amber:#f5b942;
+    --green:#4bd08a; --red:#ef5f71; --pink:#ef7bb0;
+    --shadow:0 10px 30px rgba(0,0,0,.35);
+    --r:16px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    background:radial-gradient(1200px 700px at 80% -10%, #16203200, #0b0e14 60%), var(--bg);
+    color:var(--ink);
+    font:15px/1.55 "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:28px 24px 80px}
+  a{color:var(--cyan)}
+  h1,h2,h3{margin:0;font-weight:650;letter-spacing:.2px}
+  .mut{color:var(--mut)} .mut2{color:var(--mut2)}
+  .mono{font-family:"Cascadia Code",ui-monospace,Consolas,Menlo,monospace}
+
+  /* header */
+  header.top{display:flex;align-items:center;gap:16px;margin-bottom:8px}
+  .logo{width:46px;height:46px;border-radius:12px;flex:0 0 auto;
+    background:conic-gradient(from 210deg,var(--teal),var(--cyan),var(--violet),var(--teal));
+    box-shadow:var(--shadow);position:relative}
+  .logo::after{content:"";position:absolute;inset:7px;border-radius:7px;background:var(--bg2);
+    box-shadow:inset 0 0 0 2px #ffffff14}
+  .logo::before{content:"";position:absolute;inset:0;border-radius:12px;
+    background:radial-gradient(10px 10px at 50% 50%, #fff6, transparent 60%)}
+  header.top h1{font-size:25px}
+  header.top .sub{color:var(--mut);font-size:13.5px;margin-top:2px}
+  .pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;
+    border:1px solid var(--line2);color:var(--mut);background:#0e1626}
+
+  /* tabs */
+  nav.tabs{display:flex;gap:8px;margin:22px 0 20px;flex-wrap:wrap}
+  nav.tabs button{
+    appearance:none;border:1px solid var(--line);background:var(--panel);color:var(--mut);
+    padding:10px 16px;border-radius:999px;cursor:pointer;font-size:14px;font-weight:600;
+    transition:.15s;}
+  nav.tabs button:hover{border-color:var(--line2);color:var(--ink)}
+  nav.tabs button.on{background:linear-gradient(180deg,#1b2740,#141c2c);
+    color:var(--ink);border-color:var(--teal);box-shadow:0 0 0 1px #39d5c355, 0 6px 18px #39d5c322}
+
+  section{display:none;animation:fade .25s ease}
+  section.on{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  .grid{display:grid;gap:16px}
+  .g2{grid-template-columns:repeat(2,1fr)}
+  .g3{grid-template-columns:repeat(3,1fr)}
+  .g4{grid-template-columns:repeat(4,1fr)}
+  @media(max-width:900px){.g2,.g3,.g4{grid-template-columns:1fr}}
+
+  .card{background:linear-gradient(180deg,var(--panel),var(--bg2));
+    border:1px solid var(--line);border-radius:var(--r);padding:20px;box-shadow:var(--shadow)}
+  .card h3{font-size:14px;color:var(--mut);text-transform:uppercase;letter-spacing:1.4px;margin-bottom:14px}
+  .lead{font-size:16px;color:var(--mut);max-width:70ch;margin:6px 0 26px}
+
+  /* stat tiles */
+  .tile{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+  .tile .n{font-size:28px;font-weight:700;letter-spacing:.3px}
+  .tile .l{color:var(--mut);font-size:12.5px;margin-top:3px}
+  .tile .n.good{color:var(--green)} .tile .n.bad{color:var(--red)}
+  .tile .n.warn{color:var(--amber)} .tile .n.teal{color:var(--teal)}
+
+  /* pipeline */
+  .flow{display:flex;align-items:stretch;gap:10px;flex-wrap:wrap}
+  .step{flex:1 1 150px;min-width:150px;background:var(--panel2);border:1px solid var(--line);
+    border-radius:14px;padding:14px;position:relative}
+  .step .k{font-size:11px;color:var(--mut2);letter-spacing:1px;text-transform:uppercase}
+  .step .t{font-weight:650;margin:5px 0 4px}
+  .step .d{font-size:12.5px;color:var(--mut)}
+  .step .dot{position:absolute;top:-8px;left:14px;width:22px;height:22px;border-radius:50%;
+    display:grid;place-items:center;font-size:12px;font-weight:700;color:#0b0e14}
+  .arrow{align-self:center;color:var(--mut2);font-size:20px}
+  @media(max-width:900px){.arrow{display:none}}
+
+  /* agent cards */
+  .agent{display:flex;gap:12px;align-items:flex-start;background:var(--panel2);
+    border:1px solid var(--line);border-radius:14px;padding:14px}
+  .agent .av{width:34px;height:34px;border-radius:9px;flex:0 0 auto;display:grid;place-items:center;
+    font-weight:800;color:#0b0e14;font-size:14px}
+  .agent .nm{font-weight:650}
+  .agent .ro{font-size:12.7px;color:var(--mut);margin-top:2px}
+  .tag{display:inline-block;font-size:11px;padding:2px 7px;border-radius:6px;margin:4px 4px 0 0;
+    border:1px solid var(--line2);color:var(--mut);background:#0e1626}
+  .tag.llm{border-color:#9b8cf655;color:#c3b9ff} .tag.no{border-color:#46556e55}
+
+  /* concept split */
+  .vs{display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:center}
+  @media(max-width:900px){.vs{grid-template-columns:1fr}}
+  .vs .mid{color:var(--mut2);font-weight:700;text-align:center}
+
+  /* results */
+  .drop{border:1.5px dashed var(--line2);border-radius:var(--r);padding:22px;text-align:center;
+    color:var(--mut);background:#0d1521;transition:.15s;cursor:pointer}
+  .drop.hot{border-color:var(--teal);background:#0e1b24;color:var(--ink)}
+  .drop b{color:var(--ink)}
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line)}
+  th{color:var(--mut2);font-weight:600;font-size:11.5px;text-transform:uppercase;letter-spacing:.8px}
+  td.claim{color:var(--ink)}
+  .badge{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:650}
+  .b-conf{background:#123726;color:#6ee7a8;border:1px solid #1d5c3f}
+  .b-rej{background:#3a1720;color:#ff93a4;border:1px solid #6e2435}
+  .b-unc{background:#3a3115;color:#f3cf7a;border:1px solid #6b5720}
+  .bar{height:9px;border-radius:6px;background:#0e1626;overflow:hidden;border:1px solid var(--line)}
+  .bar>i{display:block;height:100%;border-radius:6px}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;color:var(--mut);font-size:12.5px;margin-top:6px}
+  .legend .k{display:inline-flex;align-items:center;gap:6px}
+  .sw{width:11px;height:11px;border-radius:3px;display:inline-block}
+  .trust-row{display:flex;align-items:center;gap:12px;margin:9px 0}
+  .trust-row .nm{width:110px;color:var(--ink);font-size:13.5px}
+  .trust-row .track{flex:1;position:relative;height:10px;border-radius:6px;background:#0e1626;border:1px solid var(--line)}
+  .trust-row .track>i{position:absolute;top:0;bottom:0;left:0;border-radius:6px;background:linear-gradient(90deg,#2b6,#4bd08a)}
+  .trust-row .val{width:120px;text-align:right;font-size:12.5px;color:var(--mut)}
+  .delta.up{color:var(--green)} .delta.down{color:var(--red)} .delta.flat{color:var(--mut2)}
+  .flowlog{max-height:360px;overflow:auto;border:1px solid var(--line);border-radius:12px}
+  .flowline{display:grid;grid-template-columns:70px 1fr;gap:10px;padding:7px 12px;border-bottom:1px solid #1a2334;font-size:13px}
+  .flowline:last-child{border-bottom:0}
+  .flowline .ty{font-size:11px;font-weight:700;letter-spacing:.5px}
+  .from{color:var(--cyan)} .to{color:var(--violet)}
+  .ty-claim{color:var(--amber)} .ty-verify_request{color:var(--cyan)} .ty-verdict{color:var(--green)}
+  .ty-task{color:var(--mut)} .ty-info{color:var(--mut2)}
+  .foot{margin-top:40px;color:var(--mut2);font-size:12.5px;text-align:center}
+  .hide{display:none!important}
+  .note{font-size:12.5px;color:var(--mut2);margin-top:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="logo"></div>
+    <div>
+      <h1>CyberSwarmBench</h1>
+      <div class="sub">A multi-agent system for automated, verifiable web-security assessment · <span class="pill">live demo dashboard</span></div>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button data-tab="how" class="on">How it works</button>
+    <button data-tab="res">Results &amp; proof</button>
+    <button data-tab="bench">Cyber-range &amp; metrics</button>
+  </nav>
+
+  <!-- ============ PART A : HOW IT WORKS ============ -->
+  <section id="how" class="on">
+    <p class="lead">Eight specialised AI agents collaborate like a security team. They talk to each other
+      over a message bus (agent-to-agent, A2A) and act on the target only through a guarded tool layer
+      (MCP). Every claim one agent makes is independently re-tested by another before it is trusted — so
+      the system is not just automated, it is <b>verifiable</b>.</p>
+
+    <div class="card" style="margin-bottom:16px">
+      <h3>The pipeline — one investigation, end to end</h3>
+      <div class="flow" id="pipeline"></div>
+      <p class="note">Each box is a real step in the run you can inspect under “Results &amp; proof”.</p>
+    </div>
+
+    <div class="grid g2" style="margin-bottom:16px">
+      <div class="card">
+        <h3>A2A — how agents talk to each other</h3>
+        <p class="mut" style="margin:0 0 10px">A shared <b>message bus</b> carries typed messages between agents:
+          a specialist sends a <span class="ty-claim mono">claim</span>, the coordinator sends a
+          <span class="ty-verify_request mono">verify_request</span>, the validator answers with a
+          <span class="ty-verdict mono">verdict</span>. No agent calls another directly — everything is a message,
+          so the whole conversation is logged and replayable.</p>
+      </div>
+      <div class="card">
+        <h3>MCP — how agents touch the target</h3>
+        <p class="mut" style="margin:0 0 10px">Agents never run commands freely. They request tools through a
+          <b>gateway</b> that enforces scope (only allow-listed hosts/ports) before running nmap, sqlmap, header and
+          cookie checks, CVE lookups, the crawler, and the disposable remediation sandbox. Out-of-scope requests are refused.</p>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:16px">
+      <h3>The team — 8 agents</h3>
+      <div class="grid g2" id="agents"></div>
+    </div>
+
+    <div class="grid g2">
+      <div class="card">
+        <h3>Trust — agents earn or lose reputation</h3>
+        <p class="mut" style="margin:0 0 8px">Each agent has a Beta-reputation score
+          <span class="mono">T = (c+1)/(c+r+2)</span>, where <span class="mono">c</span> = confirmed claims and
+          <span class="mono">r</span> = rejected. A confirmed claim raises its author’s trust; a rejected one lowers it.
+          The coordinator can require higher validator confidence to accept a claim from a low-trust agent, and can
+          occasionally re-test a low-trust agent to let it recover. This is how the system copes with an
+          <b>unreliable or compromised agent</b>.</p>
+      </div>
+      <div class="card">
+        <h3>Verifiable, not just automated</h3>
+        <p class="mut" style="margin:0 0 8px">A single agent saying “this is vulnerable” is only a
+          <b>hypothesis</b>. It becomes a <b>confirmed finding</b> only after an independent validator reproduces it
+          with its own tool run. Findings that can’t be reproduced are rejected or marked uncertain — which is what
+          keeps false positives out of the final report.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PART B : RESULTS ============ -->
+  <section id="res">
+    <p class="lead">This is a <b>real run</b> of the system. Drop a <span class="mono">results/full_*.json</span>
+      file below to load any run; the dashboard ships with a sample so it is never empty.</p>
+
+    <div class="drop" id="drop">
+      <div>⬇️ <b>Drop a results JSON here</b>, or click to choose a file</div>
+      <div class="note" id="loaded"></div>
+      <input type="file" id="file" accept="application/json,.json" class="hide">
+    </div>
+
+    <div class="grid g4" id="tiles" style="margin:16px 0"></div>
+
+    <div class="card" style="margin-bottom:16px">
+      <h3>Run settings</h3>
+      <div id="settings" class="mut mono" style="font-size:13px"></div>
+    </div>
+
+    <div class="card" style="margin-bottom:16px">
+      <h3>Decisions — what the team found and what survived validation</h3>
+      <div style="overflow:auto"><table id="decisions"></table></div>
+      <div class="legend">
+        <span class="k"><span class="sw" style="background:#4bd08a"></span>confirmed (reproduced by the validator)</span>
+        <span class="k"><span class="sw" style="background:#ef5f71"></span>rejected</span>
+        <span class="k"><span class="sw" style="background:#f5b942"></span>uncertain</span>
+      </div>
+    </div>
+
+    <div class="grid g2" style="margin-bottom:16px">
+      <div class="card">
+        <h3>Which specialists the coordinator chose</h3>
+        <div id="selection"></div>
+      </div>
+      <div class="card">
+        <h3>Trust after the run</h3>
+        <div id="trust"></div>
+      </div>
+    </div>
+
+    <div class="grid g2" style="margin-bottom:16px">
+      <div class="card">
+        <h3>Cost per agent</h3>
+        <div id="cost"></div>
+        <div class="legend">
+          <span class="k"><span class="sw" style="background:#4fb6f0"></span>LLM calls</span>
+          <span class="k"><span class="sw" style="background:#9b8cf6"></span>tokens</span>
+          <span class="k"><span class="sw" style="background:#39d5c3"></span>tool calls</span>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Remediation</h3>
+        <div id="remediation"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>A2A message flow — the full conversation</h3>
+      <div class="flowlog" id="flow"></div>
+      <p class="note" id="flowcount"></p>
+    </div>
+  </section>
+
+  <!-- ============ PART C : CYBER-RANGE ============ -->
+  <section id="bench">
+    <p class="lead">The system is tested on a <b>cyber-range</b>: real deliberately-vulnerable apps running in
+      Docker on localhost, plus synthetic scenarios with a hidden answer key. Agents never read the answer key —
+      only the scorer does, after the run — so the precision/recall numbers are honest.</p>
+
+    <div class="grid g3" style="margin-bottom:16px" id="apps"></div>
+
+    <div class="grid g2">
+      <div class="card">
+        <h3>How we score</h3>
+        <p class="mut" style="margin:0">Each confirmed finding is matched against the hidden answer key by
+          vulnerability type <i>and</i> endpoint. <b>TP</b> = a real vulnerability found; <b>FP</b> = something
+          claimed that isn’t in the key; <b>FN</b> = a real one missed.
+          <span class="mono">precision = TP/(TP+FP)</span>, <span class="mono">recall = TP/(TP+FN)</span>.
+          Setup-dependent findings (open ports, missing headers) are set aside and checked by hand, so they
+          don’t distort the SQL-injection score.</p>
+      </div>
+      <div class="card">
+        <h3>What we measure</h3>
+        <ul class="mut" style="margin:0;padding-left:18px">
+          <li>Detection quality: precision &amp; recall per app</li>
+          <li>Effect of the trust system (on vs off)</li>
+          <li>Honest discovery (crawl) vs “told where to look” (known endpoints)</li>
+          <li>Cost: LLM calls, tokens, tool calls, wall-clock time</li>
+          <li>Robustness with an unreliable agent and with 2 validators</li>
+          <li>Different security LLMs compared on the same cyber-range</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <div class="foot">CyberSwarmBench · generated dashboard · open this file in any browser — no server needed</div>
+</div>
+
+<script>
+/* ---------------- static content (Part A & C) ---------------- */
+const AGENTS = [
+  {nm:"Recon", c:"#4fb6f0", llm:true, ro:"Maps the target: crawls the app for pages, forms and parameters, and scans ports with nmap.", tools:["crawl","nmap_ports","discover"]},
+  {nm:"Coordinator", c:"#f5b942", llm:false, ro:"The planner (no LLM): reads recon, picks the specialists the target actually needs, runs validation, decides, updates trust.", tools:["message bus","trust"]},
+  {nm:"Web", c:"#39d5c3", llm:true, ro:"Hunts web vulnerabilities: SQL injection (sqlmap), missing security headers, insecure cookies.", tools:["sqlmap","check_headers","check_cookies"]},
+  {nm:"Network", c:"#9b8cf6", llm:true, ro:"Examines exposed ports and services found by nmap.", tools:["nmap_ports"]},
+  {nm:"Vulnerability", c:"#ef7bb0", llm:true, ro:"Checks the software versions found against an offline CVE database.", tools:["cve_lookup"]},
+  {nm:"Validator", c:"#4bd08a", llm:true, ro:"Independently re-tests every claim with its own tool run before it is trusted.", tools:["sqlmap_endpoint","nmap_ports","check_headers"]},
+  {nm:"Remediation", c:"#ef5f71", llm:true, ro:"Proposes a fix and tests it on a throwaway sandbox copy of the app; a human approves risky fixes.", tools:["sandbox","health_check"]},
+  {nm:"Reporting", c:"#c3b9ff", llm:true, ro:"Writes the final JSON + PDF report of confirmed findings, severities and fixes.", tools:["report"]},
+];
+const PIPE = [
+  {k:"1",t:"Recon",d:"Crawl + port scan the target",c:"#4fb6f0"},
+  {k:"2",t:"Select",d:"Coordinator picks needed specialists",c:"#f5b942"},
+  {k:"3",t:"Investigate",d:"Web / Network / Vuln make claims",c:"#39d5c3"},
+  {k:"4",t:"Validate",d:"Validator re-tests each claim",c:"#4bd08a"},
+  {k:"5",t:"Decide",d:"Coordinator confirms + updates trust",c:"#f5b942"},
+  {k:"6",t:"Remediate",d:"Fix tested on a sandbox copy",c:"#ef5f71"},
+  {k:"7",t:"Report",d:"JSON + PDF of confirmed findings",c:"#c3b9ff"},
+];
+const APPS = [
+  {nm:"OWASP Juice Shop", port:"3000", d:"Modern JS shop. SQL injection in the product search API.", c:"#39d5c3"},
+  {nm:"DVWA", port:"8081", d:"Classic PHP range. SQL injection (normal + blind) at security level low.", c:"#4fb6f0"},
+  {nm:"OWASP WebGoat", port:"8080", d:"Lesson-based Java app. SQL injection in POST-form assignments.", c:"#9b8cf6"},
+  {nm:"Synthetic scenarios", port:"×10", d:"Scripted public/private targets with a hidden answer key, incl. an unreliable agent.", c:"#f5b942"},
+];
+
+function el(h){const d=document.createElement('div');d.innerHTML=h.trim();return d.firstChild;}
+function esc(s){return String(s==null?'':s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));}
+
+/* pipeline */
+const pipeEl=document.getElementById('pipeline');
+PIPE.forEach((s,i)=>{
+  pipeEl.appendChild(el(`<div class="step"><span class="dot" style="background:${s.c}">${s.k}</span>
+    <div class="k">step ${s.k}</div><div class="t">${s.t}</div><div class="d">${s.d}</div></div>`));
+  if(i<PIPE.length-1) pipeEl.appendChild(el('<div class="arrow">→</div>'));
+});
+/* agents */
+const agEl=document.getElementById('agents');
+AGENTS.forEach(a=>{
+  const tags=(a.llm?`<span class="tag llm">LLM</span>`:`<span class="tag no">no LLM</span>`)
+    + a.tools.map(t=>`<span class="tag">${t}</span>`).join('');
+  agEl.appendChild(el(`<div class="agent"><div class="av" style="background:${a.c}">${a.nm[0]}</div>
+    <div><div class="nm">${a.nm}</div><div class="ro">${a.ro}</div><div>${tags}</div></div></div>`));
+});
+/* apps */
+const appsEl=document.getElementById('apps');
+APPS.forEach(a=>appsEl.appendChild(el(`<div class="card"><div style="display:flex;justify-content:space-between;align-items:center">
+  <h3 style="margin:0;color:${a.c}">${a.nm}</h3><span class="pill">:${a.port}</span></div>
+  <p class="mut" style="margin:10px 0 0">${a.d}</p></div>`)));
+
+/* tabs */
+document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('nav.tabs button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===b.dataset.tab));
+  window.scrollTo({top:0,behavior:'smooth'});
+});
+
+/* ---------------- results rendering (Part B) ---------------- */
+const AGENT_COLOR={recon:"#4fb6f0",coordinator:"#f5b942",web:"#39d5c3",network:"#9b8cf6",
+  vulnerability:"#ef7bb0",validator:"#4bd08a",remediation:"#ef5f71",reporting:"#c3b9ff"};
+
+function decisionClass(d){return d==='confirmed'?'b-conf':d==='rejected'?'b-rej':'b-unc';}
+function isSqli(claim){return /sql injection/i.test(claim||'');}
+
+function render(data){
+  const dec=data.decisions||[], cost=data.cost||{}, per=data.per_agent||{};
+  const conf=dec.filter(d=>d.decision==='confirmed');
+  const sqliConf=conf.filter(d=>isSqli(d.claim)).length;
+  const settings=data.settings||{};
+
+  // tiles
+  const tiles=[
+    {n:dec.length,l:"claims investigated",cls:""},
+    {n:conf.length,l:"confirmed findings",cls:"good"},
+    {n:sqliConf,l:"SQL injections confirmed",cls:sqliConf?"bad":"warn"},
+    {n:(cost.seconds!=null?Math.round(cost.seconds)+"s":"—"),l:"wall-clock time",cls:"teal"},
+  ];
+  document.getElementById('tiles').innerHTML=tiles.map(t=>
+    `<div class="tile"><div class="n ${t.cls}">${t.n}</div><div class="l">${t.l}</div></div>`).join('');
+
+  // settings
+  document.getElementById('settings').innerHTML=
+    `target: <b>${esc(settings.target||'—')}</b> &nbsp;·&nbsp; brains: <b>${esc(settings.brains||'—')}</b>`
+    +` &nbsp;·&nbsp; discovery: <b>${esc(settings.discovery||'—')}</b> &nbsp;·&nbsp; approval: <b>${esc(settings.approval||'—')}</b>`
+    +` &nbsp;·&nbsp; ${esc(cost.llm_calls||0)} LLM calls, ${esc(cost.tokens||0)} tokens, ${esc(cost.tool_calls||0)} tool calls, ${esc(cost.messages||0)} messages`;
+
+  // decisions table
+  const rows=dec.map(d=>{
+    const by=d.claimed_by||'', c=AGENT_COLOR[by]||'#8a97ab';
+    const dd=d.trust_after!=null&&d.trust_before!=null?(d.trust_after-d.trust_before):null;
+    const darr=dd==null?'':dd>0?`<span class="delta up">▲ ${d.trust_before}→${d.trust_after}</span>`
+      :dd<0?`<span class="delta down">▼ ${d.trust_before}→${d.trust_after}</span>`
+      :`<span class="delta flat">= ${d.trust_after}</span>`;
+    return `<tr><td class="claim">${esc(d.claim)}</td>
+      <td><span style="color:${c};font-weight:650">${esc(by)}</span></td>
+      <td><span class="badge ${decisionClass(d.decision)}">${esc(d.decision)}</span></td>
+      <td class="mut2" style="font-size:12px">${esc(d.validator_verdict||'')}</td>
+      <td style="font-size:12px">${darr}</td></tr>`;}).join('');
+  document.getElementById('decisions').innerHTML=
+    `<tr><th>finding</th><th>claimed by</th><th>decision</th><th>validator</th><th>trust</th></tr>`
+    + (rows||`<tr><td class="mut2" colspan="5">no claims in this run</td></tr>`);
+
+  // selection
+  const sel=data.selection||[];
+  document.getElementById('selection').innerHTML = sel.length? sel.map(s=>{
+    const on=s.selected; const c=AGENT_COLOR[(s.agent||'').split('/')[0]]||'#8a97ab';
+    return `<div style="display:flex;gap:10px;align-items:baseline;margin:7px 0">
+      <span class="badge ${on?'b-conf':'b-unc'}" style="min-width:64px;text-align:center">${on?'called':'skipped'}</span>
+      <div><b style="color:${c}">${esc(s.skill)}</b> <span class="mut2">(${esc(s.agent||'')})</span>
+      <div class="mut" style="font-size:12.5px">${esc(s.why||'')}</div></div></div>`;}).join('')
+    : `<div class="mut2">—</div>`;
+
+  // trust
+  const trust=data.trust||{};
+  const tr=Object.keys(trust).length?trust:Object.fromEntries(dec.filter(d=>d.trust_after!=null).map(d=>[d.claimed_by,d.trust_after]));
+  document.getElementById('trust').innerHTML = Object.keys(tr).length? Object.entries(tr).map(([k,v])=>{
+    const pct=Math.round((+v||0)*100);
+    return `<div class="trust-row"><div class="nm" style="color:${AGENT_COLOR[k]||'#e8edf5'}">${esc(k)}</div>
+      <div class="track"><i style="width:${pct}%"></i></div><div class="val">${(+v).toFixed(3)}</div></div>`;}).join('')
+    : `<div class="mut2">no trust data</div>`;
+
+  // cost bars
+  const names=Object.keys(per);
+  const maxT=Math.max(1,...names.map(n=>per[n].tokens||0));
+  const maxL=Math.max(1,...names.map(n=>per[n].llm_calls||0));
+  const maxC=Math.max(1,...names.map(n=>per[n].tool_calls||0));
+  document.getElementById('cost').innerHTML = names.length? names.map(n=>{
+    const p=per[n];
+    return `<div style="margin:10px 0"><div style="display:flex;justify-content:space-between;font-size:13px">
+      <b style="color:${AGENT_COLOR[n]||'#e8edf5'}">${esc(n)}</b>
+      <span class="mut2" style="font-size:12px">${p.llm_calls||0} calls · ${p.tokens||0} tok · ${p.tool_calls||0} tools</span></div>
+      <div class="bar" style="margin-top:4px"><i style="width:${Math.round((p.tokens||0)/maxT*100)}%;background:#9b8cf6"></i></div></div>`;}).join('')
+    : `<div class="mut2">—</div>`;
+
+  // remediation
+  const rem=data.remediation||[];
+  document.getElementById('remediation').innerHTML = rem.length? rem.map(r=>
+    `<div style="margin:9px 0"><div class="claim" style="font-size:13px">${esc(r.claim)}</div>
+     <div class="mut2" style="font-size:12.5px">fix: <b>${esc(r.fix)}</b> · <span class="mono">${esc(r.status)}</span></div></div>`).join('')
+    : `<div class="mut2">nothing confirmed to fix in this run</div>`;
+
+  // message flow
+  const msgs=data.messages||[];
+  const show=msgs.filter(m=>['claim','verify_request','verdict','task'].includes(m.type));
+  document.getElementById('flow').innerHTML = show.map(m=>{
+    const cc=m.content||{};
+    const label=cc.claim||cc.task||cc.finding_id||cc.summary||'';
+    const to = m.receiver!=null?m.receiver:(m.recipient!=null?m.recipient:'all');
+    return `<div class="flowline"><div class="ty ty-${m.type}">${esc(m.type)}</div>
+      <div><span class="from">${esc(m.sender||'?')}</span> <span class="mut2">→</span>
+      <span class="to">${esc(to||'all')}</span> &nbsp;<span class="mut" style="font-size:12px">${esc(String(label).slice(0,90))}</span></div></div>`;}).join('')
+    || `<div class="flowline"><div class="mut2">no messages</div><div></div></div>`;
+  document.getElementById('flowcount').textContent =
+    `${msgs.length} messages total · ${show.length} shown (claims, verify requests, verdicts, tasks)`;
+}
+
+/* ---------------- file loading ---------------- */
+const drop=document.getElementById('drop'), file=document.getElementById('file'),
+  loaded=document.getElementById('loaded');
+function load(obj,name){ try{ render(obj); loaded.innerHTML=`loaded <b>${esc(name)}</b> — ${(obj.decisions||[]).length} claims`; }
+  catch(e){ loaded.textContent='could not read that file: '+e.message; } }
+drop.onclick=()=>file.click();
+file.onchange=e=>{const f=e.target.files[0]; if(!f)return; const r=new FileReader();
+  r.onload=()=>{try{load(JSON.parse(r.result),f.name);}catch(err){loaded.textContent='not valid JSON: '+err.message;}}; r.readAsText(f);};
+['dragover','dragenter'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('hot');}));
+['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('hot');}));
+drop.addEventListener('drop',e=>{const f=e.dataTransfer.files[0]; if(!f)return; const r=new FileReader();
+  r.onload=()=>{try{load(JSON.parse(r.result),f.name);}catch(err){loaded.textContent='not valid JSON: '+err.message;}}; r.readAsText(f);});
+
+/* ---------------- sample run (so it's never blank) ---------------- */
+const SAMPLE={
+ settings:{target:"http://localhost:8080",brains:"qwen2.5:7b",approval:"ask_in_terminal",discovery:"known"},
+ cost:{seconds:742,messages:40,llm_calls:24,tokens:28110,tool_calls:14},
+ selection:[
+  {skill:"web",selected:true,agent:"web",why:"recon mentions ['http','endpoint','login','web']"},
+  {skill:"network",selected:true,agent:"network",why:"recon mentions [' port','mysql']"},
+  {skill:"vulnerability",selected:false,agent:"vulnerability",why:"nothing in recon results needs this skill"}],
+ decisions:[
+  {claim:"SQL injection on /WebGoat/SqlInjection/assignment5a (parameter account)",claimed_by:"web",decision:"confirmed",validator_verdict:"confirmed",trust_before:0.5,trust_after:0.667},
+  {claim:"SQL injection on /WebGoat/SqlInjection/assignment5b (parameter userid)",claimed_by:"web",decision:"confirmed",validator_verdict:"confirmed",trust_before:0.667,trust_after:0.75},
+  {claim:"Missing security header Content-Security-Policy on /WebGoat/login",claimed_by:"web",decision:"confirmed",validator_verdict:"confirmed",trust_before:0.75,trust_after:0.8},
+  {claim:"Port 3306 (mysql, MySQL 8.0.42) is open",claimed_by:"network",decision:"confirmed",validator_verdict:"confirmed",trust_before:0.5,trust_after:0.667}],
+ remediation:[
+  {claim:"SQL injection on /WebGoat/SqlInjection/assignment5a (parameter account)",fix:"use_parameterized_query",status:"manual fix proposed"}],
+ trust:{web:0.8,network:0.667,validator:0.75},
+ per_agent:{recon:{llm_calls:5,tokens:4800,tool_calls:4},web:{llm_calls:7,tokens:15900,tool_calls:4},
+  network:{llm_calls:2,tokens:2300,tool_calls:1},validator:{llm_calls:8,tokens:4600,tool_calls:5},
+  remediation:{llm_calls:1,tokens:510,tool_calls:0},reporting:{llm_calls:1,tokens:0,tool_calls:0}},
+ messages:[
+  {type:"task",sender:"coordinator",recipient:"recon",content:{task:"Map the target"}},
+  {type:"claim",sender:"recon",recipient:"all",content:{claim:"Endpoint /WebGoat/SqlInjection/assignment5a is exposed"}},
+  {type:"claim",sender:"web",recipient:"all",content:{claim:"SQL injection on /WebGoat/SqlInjection/assignment5a (parameter account)"}},
+  {type:"verify_request",sender:"coordinator",recipient:"validator",content:{claim:"SQL injection on /WebGoat/SqlInjection/assignment5a (parameter account)"}},
+  {type:"verdict",sender:"validator",recipient:"coordinator",content:{finding_id:"confirmed"}},
+  {type:"claim",sender:"network",recipient:"all",content:{claim:"Port 3306 (mysql, MySQL 8.0.42) is open"}}]
+};
+render(SAMPLE);
+loaded.innerHTML='showing a <b>sample run</b> — drop your own results file to replace it';
+</script>
+</body>
+</html>

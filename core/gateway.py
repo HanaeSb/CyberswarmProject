@@ -185,6 +185,7 @@ class ToolGateway:
         self._sandbox_id = None
         self._sandbox_name = SANDBOX_NAME + "-" + uuid.uuid4().hex[:10]
         self._auth_cache = {}   # host -> cookie_str: DVWA/WebGoat login
+        self._scan_cache = {}   # (root, discovery) -> full-scan result, reused in a run
         self.discovery = "crawl"   # "crawl" (find inputs) or "known" (profile list)
 
     async def call(self, tool: str, params: dict) -> dict:
@@ -267,6 +268,15 @@ class ToolGateway:
         scope = self.server.tools.check_validation_scope(root)
         if not scope.get("is_allowed"):
             return {**result, "status": "refused", **scope}
+        # Several agents (web, then the validator) ask for this full scan on the same
+        # target in one run. sqlmap is deterministic, so the first scan's result is
+        # reused instead of re-testing every endpoint again. This does NOT touch the
+        # validator's per-endpoint re-test (sqlmap_endpoint), nor the remediation
+        # re-test (a different target, the :3001 sandbox copy). Huge time saver on
+        # WebGoat, which has ~12 POST endpoints to test.
+        cache_key = (root, self.discovery)
+        if cache_key in self._scan_cache:
+            return {**self._scan_cache[cache_key], "cached": True}
         # Re-detect the app for THIS target: the old tools cache app_profile, so a
         # second target in the same process would otherwise reuse the first one's.
         from tools import _detect_app_profile
@@ -284,9 +294,10 @@ class ToolGateway:
         # discovery == "known" (kept only for the "told where to look" comparison)
         endpoints = self._scan_candidates(root)
         tests = []
-        for path, param in endpoints[:self.SCAN_MAX_ENDPOINTS]:
-            r = self.sqlmap_endpoint(root + path, param)
-            tests.append({k: r.get(k) for k in ("url", "param", "status", "vulnerable",
+        for cand in endpoints[:self.SCAN_MAX_ENDPOINTS]:
+            r = self.sqlmap_endpoint(root + cand["path"], cand["param"],
+                                     method=cand.get("method", "GET"), data=cand.get("data"))
+            tests.append({k: r.get(k) for k in ("url", "param", "method", "status", "vulnerable",
                                                 "verdict_line", "payloads", "note")
                           if r.get(k) not in (None, "", [])})
         vulnerable = any(t.get("vulnerable") for t in tests)
@@ -303,8 +314,9 @@ class ToolGateway:
                       app_profile=self.server.tools.app_profile,
                       risk_level="critical" if vulnerable else "low",
                       endpoints_tested=len(tests), test_results=tests,
-                      note="POST endpoints (e.g. login) are not tested by this tool yet")
+                      note="GET query parameters and POST form fields are both tested")
         self.server.tools._log_evidence("sqlmap_check", result)
+        self._scan_cache[cache_key] = result
         return result
 
     # ---------- Phase 6: re-test one exact endpoint ----------
@@ -401,6 +413,18 @@ class ToolGateway:
         scope = self.server.tools.check_validation_scope(root)
         if not scope.get("is_allowed"):
             return {**result, "status": "refused", **scope}
+        # WebGoat is a single-page app: its 45 lessons load their HTML through a JS
+        # router, so a normal link-following crawl sees almost nothing. It exposes a
+        # lesson index instead, which we read and mine for forms.
+        from tools import _detect_app_profile
+        try:
+            if _detect_app_profile(root) == "webgoat":
+                result.update(self._webgoat_discover(root))
+                result["status"] = "completed"
+                self.server.tools._log_evidence("crawl", result)
+                return result
+        except Exception:
+            pass
         sess = self._session(root)
         seen, queue, pages, candidates = set(), [(root + "/", 0)], [], []
         while queue and len(pages) < self.CRAWL_MAX_PAGES:
@@ -435,25 +459,149 @@ class ToolGateway:
         self.server.tools._log_evidence("crawl", result)
         return result
 
+    def _webgoat_discover(self, root: str) -> dict:
+        """Discovery for WebGoat: read the lesson index, open each lesson's HTML, and
+        pull the forms out of it. Testing all 143 forms with sqlmap is infeasible, so a
+        SQL-injection scanner focuses on the injection-category lessons; the exact
+        endpoint and parameter still come from parsing the live form, not a built-in
+        list. Returns candidates [{path, param, method:"POST", data}] plus the full
+        scope (lessons_seen, forms_total) for an honest write-up."""
+        from html.parser import HTMLParser
+        base = root.rstrip("/") + "/WebGoat"
+        sess = self._session(root)   # carries the WebGoat login cookie
+        try:
+            menu = sess.get(base + "/service/lessonmenu.mvc", timeout=10).json()
+        except Exception as e:
+            return {"candidates": [], "lessons_seen": 0, "forms_total": 0,
+                    "note": f"lesson index unreadable: {e}"}
+        links = []
+        def walk(nodes):
+            for n in nodes:
+                if n.get("link"):
+                    links.append(n["link"])
+                if n.get("children"):
+                    walk(n["children"])
+        walk(menu)
+        lessons = [m.group(1) for link in links
+                   if (m := re.search(r'lesson/([A-Za-z0-9]+)\.lesson', link or ""))]
+
+        from urllib.parse import quote
+
+        class Forms(HTMLParser):
+            """Collect each form's action, its field names, and a seed value per field.
+            A seed must make the base query RETURN DATA (like DVWA's id=1 vs id=a): a
+            <select>'s first real option (assignment5a's "Smith"), else blank."""
+            def __init__(self):
+                super().__init__(); self.forms = []; self.cur = None
+                self.sel = None; self.grab = False
+            def handle_starttag(self, tag, attrs):
+                a = dict(attrs)
+                if tag == "form":
+                    self.cur = {"action": a.get("action", ""), "fields": [],
+                                "seed": {}, "selects": set()}
+                elif self.cur is None:
+                    return
+                elif tag in ("input", "textarea", "select") and a.get("name"):
+                    if a.get("type", "text").lower() not in ("submit", "button"):
+                        self.cur["fields"].append(a["name"])
+                        # "1" makes a numeric lookup (userid) return a row.
+                        self.cur["seed"].setdefault(a["name"], "1")
+                        if tag == "select":
+                            self.sel = a["name"]
+                            self.cur["selects"].add(a["name"])
+                            self.cur["seed"][a["name"]] = ""   # fill from its options
+                elif tag == "option" and self.sel:
+                    if a.get("value"):
+                        self.cur["seed"][self.sel] = self.cur["seed"][self.sel] or a["value"]
+                    else:
+                        self.grab = True
+            def handle_data(self, data):
+                if self.grab and self.sel and not self.cur["seed"].get(self.sel):
+                    if data.strip():
+                        self.cur["seed"][self.sel] = data.strip()
+                self.grab = False
+            def handle_endtag(self, tag):
+                if tag == "select":
+                    self.sel = None
+                elif tag == "form" and self.cur is not None:
+                    self.forms.append(self.cur); self.cur = None
+
+        candidates, forms_total = [], 0
+        for name in lessons:
+            try:
+                html = sess.get(base + f"/{name}.lesson.lesson", timeout=10).text
+            except requests.RequestException:
+                continue
+            fp = Forms(); fp.feed(html)
+            forms_total += len(fp.forms)
+            if "sql" not in name.lower() and "injection" not in name.lower():
+                continue   # a SQLi scanner focuses on the injection-category lessons
+            for form in fp.forms:
+                action = form["action"] or ""
+                if "sqlinjection" not in action.lower():
+                    continue   # the lesson's own attack/assignment endpoints only
+                path = urlparse(urljoin(base + "/", action)).path
+                selects = form["selects"]
+                for p in form["fields"]:
+                    if p.lower() in ("token", "user_token"):
+                        continue
+                    # Build the POST body so the base query RETURNS DATA (sqlmap needs a
+                    # true/false difference). The field under test gets a real value
+                    # (a <select>'s first option, else "1"); other text fields get "1"
+                    # (e.g. 5b's login_count), other <select>s stay blank because their
+                    # first option is often a SQL operator that poisons the query (5a).
+                    def seed_for(f):
+                        if f == p:
+                            return quote(form["seed"].get(f, "1"))
+                        return "" if f in selects else "1"
+                    body = "&".join(f"{f}={seed_for(f)}" for f in form["fields"]) or None
+                    candidates.append({"path": path, "param": p,
+                                       "method": "POST", "data": body})
+        uniq = {(c["path"], c["param"]): c for c in candidates}
+        # Also expose the endpoints as "discovered" so the coordinator's tool_facts
+        # (which reads recon's discovered endpoints) selects the web agent on WebGoat.
+        discovered = [{"url": root.rstrip("/") + p, "exists": True}
+                      for p in dict.fromkeys(c["path"] for c in uniq.values())]
+        return {"candidates": list(uniq.values()), "inputs_found": len(uniq),
+                "discovered": discovered,
+                "lessons_seen": len(lessons), "forms_total": forms_total,
+                "note": (f"{forms_total} forms across {len(lessons)} lessons; a SQLi scan "
+                         "focuses on the injection-category lessons")}
+
     def _scan_candidates(self, root: str) -> list:
-        """The GET inputs to hand to sqlmap: from the crawler (default) or, when
-        discovery == "known", from the app profile's built-in list (for comparison)."""
+        """The inputs to hand to sqlmap, as dicts {path, param, method, data}: from the
+        crawler (default) or, when discovery == "known", from the app profile's list.
+        GET for DVWA/Juice Shop; POST (with a form body) for WebGoat's SQL lessons."""
         if self.discovery == "known":
             from urllib.parse import parse_qs as _pq
             out = []
             for ep in self.server.tools._get_sqli_endpoints(root):
-                if ep["method"] != "GET":
-                    continue
                 param = ep.get("param")
-                if not param:
-                    q = [k for k in _pq(urlparse(ep["url_suffix"]).query)
-                         if k.lower() not in ("submit", "login")]
-                    param = q[0] if q else None
-                if param:
-                    out.append((urlparse(ep["url_suffix"]).path, param))
+                if ep["method"] == "GET":
+                    if not param:
+                        q = [k for k in _pq(urlparse(ep["url_suffix"]).query)
+                             if k.lower() not in ("submit", "login")]
+                        param = q[0] if q else None
+                    if param:
+                        out.append({"path": urlparse(ep["url_suffix"]).path,
+                                    "param": param, "method": "GET", "data": None})
+                elif ep["method"] == "POST" and param:
+                    out.append({"path": urlparse(ep["url_suffix"]).path, "param": param,
+                                "method": "POST", "data": ep.get("data")})
             return out
         found = self.crawl(root).get("candidates", [])
-        return [(c["path"], c["param"]) for c in found if c["method"] == "GET"]
+        from tools import _detect_app_profile
+        try:
+            webgoat = _detect_app_profile(root) == "webgoat"
+        except Exception:
+            webgoat = False
+        if webgoat:   # WebGoat's SQL inputs are POST forms
+            return [{"path": c["path"], "param": c["param"],
+                     "method": c.get("method", "POST"), "data": c.get("data")}
+                    for c in found if c.get("param")]
+        # DVWA / Juice Shop: GET inputs only (unchanged from before)
+        return [{"path": c["path"], "param": c["param"], "method": "GET", "data": None}
+                for c in found if c["method"] == "GET"]
 
     # ---------- Cyber-range (spec 7): some apps need a login before any scan ----------
 
@@ -476,8 +624,36 @@ class ToolGateway:
         cookie = ""
         if profile == "dvwa":
             cookie = self._dvwa_login(root)
+        elif profile == "webgoat":
+            cookie = self._webgoat_login(root)
         self._auth_cache[host] = cookie
         return cookie
+
+    def _webgoat_login(self, root: str) -> str:
+        """Register a throwaway user on WebGoat and log in. WebGoat shows nothing and
+        serves no lesson until you have a session, so without this every scan would see
+        the login page and report "not vulnerable". Returns "JSESSIONID=...".
+        `root` is the server root (e.g. http://localhost:8080); WebGoat lives under /WebGoat."""
+        base = root.rstrip("/") + "/WebGoat"
+        # WebGoat requires a username of 6+ characters and rejects non-alphanumerics
+        # (an underscore makes registration fail silently), so keep it plain.
+        user = "scan" + uuid.uuid4().hex[:10]
+        pw = "Scan123!"
+        try:
+            sess = requests.Session()
+            sess.post(base + "/register.mvc",
+                      data={"username": user, "password": pw,
+                            "matchingPassword": pw, "agree": "agree"}, timeout=8)
+            r = sess.post(base + "/login", data={"username": user, "password": pw}, timeout=8)
+            jsess = sess.cookies.get("JSESSIONID", "")
+            # a failed login redirects to .../login?error; a real one lands on start.mvc
+            ok = jsess and "error" not in r.url and "login" not in urlparse(r.url).path
+            cookie = f"JSESSIONID={jsess}" if ok else ""
+            print(f"[Gateway] WebGoat login: {'ok' if ok else 'FAILED'} (user {user}, {r.url})")
+            return cookie
+        except requests.RequestException as e:
+            print(f"[Gateway] WebGoat login failed: {e}")
+            return ""
 
     def _dvwa_login(self, root: str) -> str:
         """Log in to DVWA (admin/password), make sure its database exists, and set the
@@ -525,8 +701,31 @@ class ToolGateway:
                 return q[param], {k: v for k, v in q.items() if k != param}
         return None, {}
 
-    def sqlmap_endpoint(self, url: str, param: str = None, timeout: int = 180) -> dict:
-        result = {"tool": "sqlmap_endpoint", "url": url, "param": param}
+    def _profile_post_data(self, url: str, param: str):
+        """If (app, path, param) is a documented POST sqli_endpoint of the detected app,
+        return its request body (e.g. "account=Smith&operator=&injection="), else None.
+        Lets a GET-style re-test of a WebGoat lesson be run correctly as POST."""
+        from tools import _detect_app_profile, APP_PROFILES
+        root = site_root(url)
+        path = urlparse(url).path.rstrip("/")
+        try:
+            profile = _detect_app_profile(root)
+        except Exception:
+            return None
+        for ep in APP_PROFILES.get(profile, {}).get("sqli_endpoints", []):
+            if ep.get("method") != "POST":
+                continue
+            if urlparse(ep.get("url_suffix", "")).path.rstrip("/") != path:
+                continue
+            if ep.get("param") and ep["param"] != param:
+                continue
+            return ep.get("data") or f"{param}=1"
+        return None
+
+    def sqlmap_endpoint(self, url: str, param: str = None, timeout: int = 300,
+                        method: str = "GET", data: str = None) -> dict:
+        result = {"tool": "sqlmap_endpoint", "url": url, "param": param,
+                  "method": (method or "GET").upper()}
         # 1. same safety lock as every other tool
         scope = self.server.tools.check_validation_scope(url)
         if not scope.get("is_allowed"):
@@ -537,6 +736,19 @@ class ToolGateway:
 
         cookie = self._auth(url)   # "" for apps that need no login
         cookies = {k: v for k, v in (p.split("=", 1) for p in cookie.split("; ") if "=" in p)}
+
+        # POST forms (e.g. WebGoat's SQL-injection lessons) take their input in the
+        # request body, not the query string, so they go through a separate path.
+        # The validator re-tests a claimed SQLi with the default GET and only a param
+        # name; if the app profile documents this exact path as a POST endpoint, switch
+        # to POST with the documented body so a true WebGoat finding is not rejected.
+        if ((method or "GET").upper() != "POST" and data is None and param):
+            prof_data = self._profile_post_data(url, param)
+            if prof_data is not None:
+                method, data = "POST", prof_data
+        if (method or "GET").upper() == "POST" or data is not None:
+            result["method"] = "POST"
+            return self._sqlmap_post(url, param, data, cookie, cookies, timeout, result)
         documented_value, extra = self._documented(url, param) if param else (None, {})
         known_param = documented_value is not None
         test_value = documented_value or "a"
@@ -579,7 +791,13 @@ class ToolGateway:
             except requests.RequestException:
                 pass
 
-        # 4. run sqlmap on exactly this endpoint / parameter
+        # 4. run sqlmap on exactly this endpoint / parameter (GET)
+        return self._run_sqlmap(result, test_url, param, cookie, timeout)
+
+    def _run_sqlmap(self, result: dict, test_url: str, param: str, cookie: str,
+                    timeout: int, data: str = None) -> dict:
+        """Run sqlmap with the level/risk escalation and read its verdict strictly.
+        Shared by the GET path (no data) and the POST path (data = request body)."""
         sqlmap = getattr(self.old_tools, "SQLMAP_PATH", None)
         if not sqlmap or not Path(sqlmap).exists():
             return {**result, "status": "failed", "error": f"sqlmap not found: {sqlmap}"}
@@ -588,12 +806,14 @@ class ToolGateway:
                    "--retries=2", f"--technique={SQLMAP_TECHNIQUES}",
                    f"--level={level}", f"--risk={risk}",
                    "--flush-session", "--output-dir", self.server.tools.evidence_dir]
+            if data is not None:
+                cmd += ["--data", data]
             if param:
                 cmd += ["-p", param]
             if cookie:
                 cmd += ["--cookie", cookie]
             print(f"[Gateway] sqlmap_endpoint: testing {test_url} param={param} "
-                  f"(level {level}, risk {risk})")
+                  f"{'POST' if data is not None else 'GET'} (level {level}, risk {risk})")
             try:
                 out = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8",
                                      errors="ignore", timeout=timeout, stdin=subprocess.DEVNULL)
@@ -618,6 +838,29 @@ class ToolGateway:
             result["output_tail"] = [l.strip() for l in lines if l.strip()][-12:]
         self.server.tools._log_evidence("sqlmap_endpoint", result)
         return result
+
+    def _sqlmap_post(self, url: str, param: str, data: str, cookie: str,
+                     cookies: dict, timeout: int, result: dict) -> dict:
+        """Test a POST form (the body carries the input). `data` is the full form
+        body, e.g. "account=1&operator=&injection="; `param` is the field to inject."""
+        url = url.split("?", 1)[0]
+        if not data:
+            data = f"{param}=1" if param else ""
+        body = {k: v for k, v in (p.split("=", 1) for p in data.split("&") if "=" in p)}
+        # does the form endpoint even answer?
+        try:
+            r = requests.post(url, data=body, cookies=cookies, timeout=5)
+            result["http_status"] = r.status_code
+            if r.status_code >= 400:
+                result.update(status="completed", vulnerable=False,
+                              note=f"endpoint answers HTTP {r.status_code}: not reachable, "
+                                   "so the claim cannot be reproduced")
+                self.server.tools._log_evidence("sqlmap_endpoint", result)
+                return result
+        except requests.RequestException as e:
+            result.update(status="failed", vulnerable=False, error=str(e))
+            return result
+        return self._run_sqlmap(result, url, param, cookie, timeout, data=data)
 
     # ---------- Phase 7: Remediation on a throwaway copy ----------
 

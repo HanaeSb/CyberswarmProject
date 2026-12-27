@@ -1,0 +1,269 @@
+{
+  "tool": "crawl",
+  "url": "http://localhost:8080",
+  "candidates": [
+    {
+      "path": "/WebGoat/SqlInjection/attack2",
+      "param": "query",
+      "method": "POST",
+      "data": "query=1"
+    },
+    {
+      "path": "/WebGoat/SqlInjection/attack3",
+      "param": "query",
+      "method": "POST",
+      "data": "query=1"
+    },
+    {
+      "path": "/WebGoat/SqlInjection/attack4",
+      "param": "query",
+      "method": "POST",
+      "data": "query=1"
+    },
+    {
+      "path": "/WebGoat/SqlInjection/attack5",
+      "param": "query",
+      "method": "POST",
+      "data": "query=1"
+    },
+    {
+      "path": "/WebGoat/SqlInjection/assignment5a",
+      "param": "account",
+      "method": "POST",
+      "data": "account=Smith&operator=&injection="
+    },
+    {
+      "path": "/WebGoat/SqlInjection/assignment5a",
+      "param": "operator",
+      "method": "POST",
+      "data": "account=&operator=or&injection="
+    },
+    {
+      "path": "/WebGoat/SqlInjection/assignment5a",
+      "param": "injection",
+      "method": "POST",
+      "data": "account=&operator=&injection=1%20%3D%201"
+    },
+    {
+      "path": "/WebGoat/SqlInjection/assignment5b",
+      "param": "login_count",
+      "method": "POST",
+      "data": "login_count=1&userid=1"
+    },
+    {
+      "path": "/WebGoat/SqlInjection/assignment5b",
+      "param": "userid",
+      "method": "POST",
+      "data": "login_count=1&userid=1"
+    },
+    {
+      "path": "/WebGoat/SqlInjection/attack8",
+      "param": "name",
+      "method": "POST",
+      "data": "name=1&auth_tan=1"
+    },
+    {
+      "path": "/WebGoat/SqlInjection/attack8",
+      "param": "auth_tan",
+      "method": "POST",
+      "data": "name=1&auth_tan=1"
+    },
+    {
+      "path": "/WebGoat/SqlInjection/attack9",
+      "param": "name",
+      "method": "POST",
+      "data": "name=1&auth_tan=1"
+    },
+    {
+      "path": "/WebGoat/SqlInjection/attack9",
+      "param": "auth_tan",
+      "method": "POST",
+      "data": "name=1&auth_tan=1"
+    },
+    {
+      "path": "/WebGoat/SqlInjection/attack10",
+      "param": "action_string",
+      "method": "POST",
+      "data": "action_string=1"
+    },
+    {
+      "path": "/WebGoat/SqlInjectionAdvanced/attack6a",
+      "param": "userid_6a",
+      "method": "POST",
+      "data": "userid_6a=1"
+    },
+    {
+      "path": "/WebGoat/SqlInjectionAdvanced/attack6b",
+      "param": "userid_6b",
+      "method": "POST",
+      "data": "userid_6b=1"
+    },
+    {
+      "path": "/WebGoat/SqlInjectionAdvanced/login",
+      "param": "username_login",
+      "method": "POST",
+      "data": "username_login=1&password_login=1&remember=1"
+    },
+    {
+      "path": "/WebGoat/SqlInjectionAdvanced/login",
+      "param": "password_login",
+      "method": "POST",
+      "data": "username_login=1&password_login=1&remember=1"
+    },
+    {
+      "path": "/WebGoat/SqlInjectionAdvanced/login",
+      "param": "remember",
+      "method": "POST",
+      "data": "username_login=1&password_login=1&remember=1"
+    },
+    {
+      "path": "/WebGoat/SqlInjectionAdvanced/register",
+      "param": "username_reg",
+      "method": "POST",
+      "data": "username_reg=1&email_reg=1&password_reg=1&confirm_password_reg=1"
+    },
+    {
+      "path": "/WebGoat/SqlInjectionAdvanced/register",
+      "param": "email_reg",
+      "method": "POST",
+      "data": "username_reg=1&email_reg=1&password_reg=1&confirm_password_reg=1"
+    },
+    {
+      "path": "/WebGoat/SqlInjectionAdvanced/register",
+      "param": "password_reg",
+      "method": "POST",
+      "data": "username_reg=1&email_reg=1&password_reg=1&confirm_password_reg=1"
+    },
+    {
+      "path": "/WebGoat/SqlInjectionAdvanced/register",
+      "param": "confirm_password_reg",
+      "method": "POST",
+      "data": "username_reg=1&email_reg=1&password_reg=1&confirm_password_reg=1"
+    },
+    {
+      "path": "/WebGoat/SqlInjectionMitigations/attack10a",
+      "param": "field1",
+      "method": "POST",
+      "data": "field1=1&field2=1&field3=1&field4=1&field5=1&field6=1&field7=1"
+    },
+    {
+      "path": "/WebGoat/SqlInjectionMitigations/attack10a",
+      "param": "field2",
+      "method": "POST",
+      "data": "field1=1&field2=1&field3=1&field4=1&field5=1&field6=1&field7=1"
+    },
+    {
+      "path": "/WebGoat/SqlInjectionMitigations/attack10a",
+      "param": "field3",
+      "method": "POST",
+      "data": "field1=1&field2=1&field3=1&field4=1&field5=1&field6=1&field7=1"
+    },
+    {
+      "path": "/WebGoat/SqlInjectionMitigations/attack10a",
+      "param": "field4",
+      "method": "POST",
+      "data": "field1=1&field2=1&field3=1&field4=1&field5=1&field6=1&field7=1"
+    },
+    {
+      "path": "/WebGoat/SqlInjectionMitigations/attack10a",
+      "param": "field5",
+      "method": "POST",
+      "data": "field1=1&field2=1&field3=1&field4=1&field5=1&field6=1&field7=1"
+    },
+    {
+      "path": "/WebGoat/SqlInjectionMitigations/attack10a",
+      "param": "field6",
+      "method": "POST",
+      "data": "field1=1&field2=1&field3=1&field4=1&field5=1&field6=1&field7=1"
+    },
+    {
+      "path": "/WebGoat/SqlInjectionMitigations/attack10a",
+      "param": "field7",
+      "method": "POST",
+      "data": "field1=1&field2=1&field3=1&field4=1&field5=1&field6=1&field7=1"
+    },
+    {
+      "path": "/WebGoat/SqlInjectionMitigations/attack10b",
+      "param": "editor",
+      "method": "POST",
+      "data": "editor=1"
+    },
+    {
+      "path": "/WebGoat/SqlInjectionMitigations/attack12a",
+      "param": "ip",
+      "method": "POST",
+      "data": "ip=1"
+    }
+  ],
+  "inputs_found": 32,
+  "discovered": [
+    {
+      "url": "http://localhost:8080/WebGoat/SqlInjection/attack2",
+      "exists": true
+    },
+    {
+      "url": "http://localhost:8080/WebGoat/SqlInjection/attack3",
+      "exists": true
+    },
+    {
+      "url": "http://localhost:8080/WebGoat/SqlInjection/attack4",
+      "exists": true
+    },
+    {
+      "url": "http://localhost:8080/WebGoat/SqlInjection/attack5",
+      "exists": true
+    },
+    {
+      "url": "http://localhost:8080/WebGoat/SqlInjection/assignment5a",
+      "exists": true
+    },
+    {
+      "url": "http://localhost:8080/WebGoat/SqlInjection/assignment5b",
+      "exists": true
+    },
+    {
+      "url": "http://localhost:8080/WebGoat/SqlInjection/attack8",
+      "exists": true
+    },
+    {
+      "url": "http://localhost:8080/WebGoat/SqlInjection/attack9",
+      "exists": true
+    },
+    {
+      "url": "http://localhost:8080/WebGoat/SqlInjection/attack10",
+      "exists": true
+    },
+    {
+      "url": "http://localhost:8080/WebGoat/SqlInjectionAdvanced/attack6a",
+      "exists": true
+    },
+    {
+      "url": "http://localhost:8080/WebGoat/SqlInjectionAdvanced/attack6b",
+      "exists": true
+    },
+    {
+      "url": "http://localhost:8080/WebGoat/SqlInjectionAdvanced/login",
+      "exists": true
+    },
+    {
+      "url": "http://localhost:8080/WebGoat/SqlInjectionAdvanced/register",
+      "exists": true
+    },
+    {
+      "url": "http://localhost:8080/WebGoat/SqlInjectionMitigations/attack10a",
+      "exists": true
+    },
+    {
+      "url": "http://localhost:8080/WebGoat/SqlInjectionMitigations/attack10b",
+      "exists": true
+    },
+    {
+      "url": "http://localhost:8080/WebGoat/SqlInjectionMitigations/attack12a",
+      "exists": true
+    }
+  ],
+  "lessons_seen": 45,
+  "forms_total": 140,
+  "note": "140 forms across 45 lessons; a SQLi scan focuses on the injection-category lessons",
+  "status": "completed"
+}

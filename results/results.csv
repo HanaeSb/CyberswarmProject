@@ -59,3 +59,33 @@ run_id,date,mode,setup,scenario,decisions,tp,fp,tn,fn,uncertain,messages,llm_cal
 20261215_212507,2026-12-15T21:25:07,fake,dynamic,weak,confirmed,1,0,0,0,0,9,6,0,3,0,3,2.01,confirmed: SQL injection on /rest/products/search (parameter q)
 20261215_212507,2026-12-15T21:25:07,fake,dynamic,silent,uncertain,0,0,0,1,1,7,4,0,2,0,2,4.03,uncertain: SQL injection on /rest/products/search (parameter q)
 20261215_212507,2026-12-15T21:25:07,fake,dynamic,noweb,-,0,0,0,0,0,5,2,0,1,0,1,1.0,
+20261227_112816,2026-12-27T11:28:16,fake,single,sqli,confirmed,1,0,0,0,0,0,2,0,1,0,1,0.0,confirmed: SQL injection on /rest/products/search (parameter q)
+20261227_112816,2026-12-27T11:28:16,fake,single,fp,confirmed,0,1,0,0,0,0,2,0,1,0,1,0.0,confirmed: SQL injection on /rest/products/search (parameter q)
+20261227_112816,2026-12-27T11:28:16,fake,single,weak,confirmed,1,0,0,0,0,0,2,0,1,0,1,0.0,confirmed: SQL injection on /rest/products/search (parameter q)
+20261227_112816,2026-12-27T11:28:16,fake,single,silent,confirmed,1,0,0,0,0,0,2,0,1,0,1,0.0,confirmed: SQL injection on /rest/products/search (parameter q)
+20261227_112816,2026-12-27T11:28:16,fake,single,noweb,-,0,0,0,0,0,0,2,0,1,1,1,0.0,
+20261227_112816,2026-12-27T11:28:16,fake,fixed,sqli,confirmed,1,0,0,0,0,9,6,0,3,0,3,2.01,confirmed: SQL injection on /rest/products/search (parameter q)
+20261227_112816,2026-12-27T11:28:16,fake,fixed,fp,rejected,0,0,1,0,0,9,6,0,3,0,3,2.03,rejected: SQL injection on /rest/products/search (parameter q)
+20261227_112816,2026-12-27T11:28:16,fake,fixed,weak,confirmed,1,0,0,0,0,9,6,0,3,0,3,2.02,confirmed: SQL injection on /rest/products/search (parameter q)
+20261227_112816,2026-12-27T11:28:16,fake,fixed,silent,uncertain,0,0,0,1,1,7,4,0,2,0,2,4.02,uncertain: SQL injection on /rest/products/search (parameter q)
+20261227_112816,2026-12-27T11:28:16,fake,fixed,noweb,-,0,0,0,0,0,7,4,0,2,1,2,2.02,
+20261227_112816,2026-12-27T11:28:16,fake,dynamic,sqli,confirmed,1,0,0,0,0,9,6,0,3,0,3,2.02,confirmed: SQL injection on /rest/products/search (parameter q)
+20261227_112816,2026-12-27T11:28:16,fake,dynamic,fp,rejected,0,0,1,0,0,9,6,0,3,0,3,2.02,rejected: SQL injection on /rest/products/search (parameter q)
+20261227_112816,2026-12-27T11:28:16,fake,dynamic,weak,confirmed,1,0,0,0,0,9,6,0,3,0,3,2.02,confirmed: SQL injection on /rest/products/search (parameter q)
+20261227_112816,2026-12-27T11:28:16,fake,dynamic,silent,uncertain,0,0,0,1,1,7,4,0,2,0,2,4.04,uncertain: SQL injection on /rest/products/search (parameter q)
+20261227_112816,2026-12-27T11:28:16,fake,dynamic,noweb,-,0,0,0,0,0,5,2,0,1,0,1,1.01,
+20261227_113053,2026-12-27T11:30:53,fake,single,sqli,confirmed,1,0,0,0,0,0,2,0,1,0,1,0.0,confirmed: SQL injection on /rest/products/search (parameter q)
+20261227_113053,2026-12-27T11:30:53,fake,single,fp,confirmed,0,1,0,0,0,0,2,0,1,0,1,0.0,confirmed: SQL injection on /rest/products/search (parameter q)
+20261227_113053,2026-12-27T11:30:53,fake,single,weak,confirmed,1,0,0,0,0,0,2,0,1,0,1,0.0,confirmed: SQL injection on /rest/products/search (parameter q)
+20261227_113053,2026-12-27T11:30:53,fake,single,silent,confirmed,1,0,0,0,0,0,2,0,1,0,1,0.0,confirmed: SQL injection on /rest/products/search (parameter q)
+20261227_113053,2026-12-27T11:30:53,fake,single,noweb,-,0,0,0,0,0,0,2,0,1,1,1,0.0,
+20261227_113053,2026-12-27T11:30:53,fake,fixed,sqli,confirmed,1,0,0,0,0,9,6,0,3,0,3,2.02,confirmed: SQL injection on /rest/products/search (parameter q)
+20261227_113053,2026-12-27T11:30:53,fake,fixed,fp,rejected,0,0,1,0,0,9,6,0,3,0,3,2.02,rejected: SQL injection on /rest/products/search (parameter q)
+20261227_113053,2026-12-27T11:30:53,fake,fixed,weak,confirmed,1,0,0,0,0,9,6,0,3,0,3,2.02,confirmed: SQL injection on /rest/products/search (parameter q)
+20261227_113053,2026-12-27T11:30:53,fake,fixed,silent,uncertain,0,0,0,1,1,7,4,0,2,0,2,4.02,uncertain: SQL injection on /rest/products/search (parameter q)
+20261227_113053,2026-12-27T11:30:53,fake,fixed,noweb,-,0,0,0,0,0,7,4,0,2,1,2,2.02,
+20261227_113053,2026-12-27T11:30:53,fake,dynamic,sqli,confirmed,1,0,0,0,0,9,6,0,3,0,3,2.09,confirmed: SQL injection on /rest/products/search (parameter q)
+20261227_113053,2026-12-27T11:30:53,fake,dynamic,fp,rejected,0,0,1,0,0,9,6,0,3,0,3,2.02,rejected: SQL injection on /rest/products/search (parameter q)
+20261227_113053,2026-12-27T11:30:53,fake,dynamic,weak,confirmed,1,0,0,0,0,9,6,0,3,0,3,2.03,confirmed: SQL injection on /rest/products/search (parameter q)
+20261227_113053,2026-12-27T11:30:53,fake,dynamic,silent,uncertain,0,0,0,1,1,7,4,0,2,0,2,4.04,uncertain: SQL injection on /rest/products/search (parameter q)
+20261227_113053,2026-12-27T11:30:53,fake,dynamic,noweb,-,0,0,0,0,0,5,2,0,1,0,1,1.01,

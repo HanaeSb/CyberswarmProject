@@ -1,0 +1,9 @@
+{
+  "tool": "nmap_ports",
+  "url": "http://localhost",
+  "ports_scanned": "80",
+  "status": "completed",
+  "host": "localhost",
+  "num_open_ports": 0,
+  "open_ports": []
+}

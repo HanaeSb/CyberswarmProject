@@ -1,0 +1,94 @@
+{
+  "report_generated": "2026-12-26T23:47:17.059936",
+  "evidence_directory": "evidence/run_20261226_232325",
+  "run_id": "report_20261226_234717_908826a4",
+  "title": "Security report for http://localhost:8080",
+  "target": "http://localhost:8080",
+  "total_checks": 12,
+  "findings_summary": [
+    {
+      "tool": "verified_finding",
+      "title": "SQL injection on /WebGoat/SqlInjection/assignment5b (parameter userid)",
+      "severity": "critical",
+      "description": "found by web, confirmed by validator (re-tested with: sqlmap_endpoint)",
+      "remediation": "Implement input validation and parameterized queries to prevent SQL injection. [tested fix 'use_parameterized_query': manual fix proposed]"
+    },
+    {
+      "tool": "verified_finding",
+      "title": "Missing security header X-Frame-Options on /WebGoat/login",
+      "severity": "high",
+      "description": "found by web, confirmed by validator (re-tested with: check_headers)",
+      "remediation": "Add X-Frame-Options header to prevent clickjacking attacks. [tested fix 'add_security_header': manual fix proposed]"
+    },
+    {
+      "tool": "verified_finding",
+      "title": "Missing security header X-Content-Type-Options on /WebGoat/login",
+      "severity": "high",
+      "description": "found by web, confirmed by validator (re-tested with: check_headers)",
+      "remediation": "Add X-Content-Type-Options header to prevent MIME type sniffing. [tested fix 'add_security_header': manual fix proposed]"
+    },
+    {
+      "tool": "verified_finding",
+      "title": "Missing security header Strict-Transport-Security on /WebGoat/login",
+      "severity": "high",
+      "description": "found by web, confirmed by validator (re-tested with: check_headers)",
+      "remediation": "Add Strict-Transport-Security header to enforce HTTPS. [tested fix 'add_security_header': manual fix proposed]"
+    },
+    {
+      "tool": "verified_finding",
+      "title": "Missing security header Content-Security-Policy on /WebGoat/login",
+      "severity": "high",
+      "description": "found by web, confirmed by validator (re-tested with: check_headers)",
+      "remediation": "Add Content-Security-Policy header to define allowed sources. [tested fix 'add_security_header': manual fix proposed]"
+    },
+    {
+      "tool": "verified_finding",
+      "title": "Missing security header X-XSS-Protection on /WebGoat/login",
+      "severity": "high",
+      "description": "found by web, confirmed by validator (re-tested with: check_headers)",
+      "remediation": "Add X-XSS-Protection header to enable cross-site scripting protection. [tested fix 'add_security_header': manual fix proposed]"
+    },
+    {
+      "tool": "verified_finding",
+      "title": "Missing security header Referrer-Policy on /WebGoat/login",
+      "severity": "high",
+      "description": "found by web, confirmed by validator (re-tested with: check_headers)",
+      "remediation": "Add Referrer-Policy header to control how referrer information is sent. [tested fix 'add_security_header': manual fix proposed]"
+    },
+    {
+      "tool": "verified_finding",
+      "title": "Insecure cookie JSESSIONID on /WebGoat/login (missing Secure and SameSite flags)",
+      "severity": "high",
+      "description": "found by web, confirmed by validator (re-tested with: check_cookies)",
+      "remediation": "Mark JSESSIONID cookie as Secure and SameSite=Lax. [tested fix 'set_cookie_flags': manual fix proposed]"
+    },
+    {
+      "tool": "verified_finding",
+      "title": "Port 445 (microsoft-ds, unknown) is open",
+      "severity": "medium",
+      "description": "found by network, confirmed by validator (re-tested with: nmap_ports)",
+      "remediation": "Stop publishing this port (remove it from the 'ports' of docker-compose, or block it in the firewall) so that only the app can reach the service. [tested fix 'close_port': manual fix proposed]"
+    },
+    {
+      "tool": "verified_finding",
+      "title": "Port 3000 (ppp, unknown) is open",
+      "severity": "medium",
+      "description": "found by network, confirmed by validator (re-tested with: nmap_ports)",
+      "remediation": "Close port 3000 if not in use or secure the service running on it. [tested fix 'close_port': manual fix proposed]"
+    },
+    {
+      "tool": "verified_finding",
+      "title": "Port 8080 (http, Apache Tomcat (language: en)) is open",
+      "severity": "medium",
+      "description": "found by network, confirmed by validator (re-tested with: nmap_ports)",
+      "remediation": "Close port 8080 if not in use or secure the service running on it. [tested fix 'close_port': manual fix proposed]"
+    },
+    {
+      "tool": "verified_finding",
+      "title": "Port 8081 (http, Apache httpd 2.4.25 ((Debian))) is open",
+      "severity": "medium",
+      "description": "found by network, confirmed by validator (re-tested with: nmap_ports)",
+      "remediation": "Close port 8081 if not in use or secure the service running on it. [tested fix 'close_port': manual fix proposed]"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "app": "webgoat",
+  "target": "http://localhost:8080",
+  "note": "Answer key for WebGoat. The agents never read this file; only score_range.py does, AFTER the run. WebGoat is a teaching app: MANY of its lessons run user SQL on purpose, so scoring every injectable lesson would be misleading. We score only the two graded SQL-injection challenges (assignment5a and 5b). 'score_endpoints: listed' tells the scorer to set aside SQLi found on any other lesson endpoint instead of counting it as a false positive (the same way headers/ports are set aside on the other apps).",
+  "scored_classes": ["sql injection"],
+  "score_endpoints": "listed",
+  "expected_findings": [
+    "SQL injection on /WebGoat/SqlInjection/assignment5a (parameter account)",
+    "SQL injection on /WebGoat/SqlInjection/assignment5b (parameter userid)"
+  ]
+}

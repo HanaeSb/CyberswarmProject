@@ -1,0 +1,66 @@
+{
+  "report_generated": "2026-12-27T01:34:43.155339",
+  "evidence_directory": "evidence/run_20261227_012633",
+  "run_id": "report_20261227_013442_49d37ca8",
+  "title": "Security report for http://localhost:8080",
+  "target": "http://localhost:8080",
+  "total_checks": 8,
+  "findings_summary": [
+    {
+      "tool": "verified_finding",
+      "title": "SQL injection on /WebGoat/SqlInjection/assignment5a (parameter account)",
+      "severity": "critical",
+      "description": "found by web, confirmed by validator (re-tested with: sqlmap_endpoint)",
+      "remediation": "Implement parameterized queries or prepared statements for the 'account' parameter in /WebGoat/SqlInjection/assignment5a to prevent SQL injection. [tested fix 'use_parameterized_query': manual fix proposed]"
+    },
+    {
+      "tool": "verified_finding",
+      "title": "SQL injection on /WebGoat/SqlInjection/assignment5b (parameter userid)",
+      "severity": "critical",
+      "description": "found by web, confirmed by validator (re-tested with: sqlmap_endpoint)",
+      "remediation": "Sanitize and use prepared statements for the 'userid' parameter in /WebGoat/SqlInjection/assignment5b to eliminate SQL injection risk. [tested fix 'use_parameterized_query': manual fix proposed]"
+    },
+    {
+      "tool": "verified_finding",
+      "title": "Missing security header X-Frame-Options on /WebGoat",
+      "severity": "low",
+      "description": "found by web, confirmed by validator (re-tested with: check_headers)",
+      "remediation": "Add the HTTP header `X-Frame-Options: SAMEORIGIN` to all responses from /WebGoat to prevent clickjacking. [tested fix 'add_security_header': manual fix proposed]"
+    },
+    {
+      "tool": "verified_finding",
+      "title": "Missing security header X-Content-Type-Options on /WebGoat",
+      "severity": "low",
+      "description": "found by web, confirmed by validator (re-tested with: check_headers)",
+      "remediation": "Include the header `X-Content-Type-Options: nosniff` in all /WebGoat responses to stop MIME type sniffing. [tested fix 'add_security_header': manual fix proposed]"
+    },
+    {
+      "tool": "verified_finding",
+      "title": "Missing security header Strict-Transport-Security on /WebGoat",
+      "severity": "medium",
+      "description": "found by web, confirmed by validator (re-tested with: check_headers)",
+      "remediation": "Configure HTTPS with HSTS by adding `Strict-Transport-Security: max-age=31536000; includeSubDomains` to /WebGoat responses. [tested fix 'add_security_header': manual fix proposed]"
+    },
+    {
+      "tool": "verified_finding",
+      "title": "Missing security header Content-Security-Policy on /WebGoat",
+      "severity": "medium",
+      "description": "found by web, confirmed by validator (re-tested with: check_headers)",
+      "remediation": "Define a Content Security Policy header, e.g., `Content-Security-Policy: default-src 'self'; script-src 'self'` for /WebGoat. [tested fix 'add_security_header': manual fix proposed]"
+    },
+    {
+      "tool": "verified_finding",
+      "title": "Missing security header X-XSS-Protection on /WebGoat",
+      "severity": "low",
+      "description": "found by web, confirmed by validator (re-tested with: check_headers)",
+      "remediation": "Add `X-XSS-Protection: 1; mode=block` to the HTTP responses from /WebGoat to enable built\u2011in XSS filtering. [tested fix 'add_security_header': manual fix proposed]"
+    },
+    {
+      "tool": "verified_finding",
+      "title": "Missing security header Referrer-Policy on /WebGoat",
+      "severity": "low",
+      "description": "found by web, confirmed by validator (re-tested with: check_headers)",
+      "remediation": "Set the `Referrer-Policy: no-referrer-when-downgrade` header on all /WebGoat responses to control referrer information. [tested fix 'add_security_header': manual fix proposed]"
+    }
+  ]
+}

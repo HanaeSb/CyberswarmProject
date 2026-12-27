@@ -49,8 +49,7 @@ SCENARIO_TRUTH = {
 # Real mode: one real target. Juice Shop's product search is known to be
 # SQL-injectable (parameter q), so that is our ground truth there.
 REAL_TRUTH = {"juiceshop": {SQLI}}
-SETUPS = ("single", "fixed", "dynamic")
-
+SETUPS = ("single", "fixed", "dynamic", "redundant")
 
 RESULTS_DIR = Path("results")
 MODE = "fake"   # set from the command line: "fake" or "real"
@@ -96,8 +95,10 @@ async def run(setup: str, scenario: str) -> tuple:
     """Returns (decisions, cost) for one scenario with one setup."""
     if setup == "single":
         return await run_single(scenario)
-    report = await one_round(scenario, TrustTracker(), dynamic=(setup == "dynamic"),
-                             real=(MODE == "real"), fault=FAULT)
+    report = await one_round(scenario, TrustTracker(),
+                             dynamic=(setup in ("dynamic", "redundant")),
+                             real=(MODE == "real"), fault=FAULT,
+                             n_validators=2 if setup == "redundant" else 1)
     return report["findings"], report["cost"]
 
 

@@ -1,0 +1,3 @@
+http://localhost:8080/WebGoat/SqlInjection/attack9 (POST)  # "C:\Users\hanae\Desktop\IDSCC-5\SysMultiAgents\Projet SysMultiAgent\cyberswarm\old\tools\sqlmap\sqlmap.py" -u http://localhost:8080/WebGoat/SqlInjection/attack9 --batch --timeout=15 --retries=2 --technique=BEU --level=3 --risk=2 --flush-session --output-dir evidence/run_20261226_223055 --data name=1&auth_tan=1 -p name --cookie JSESSIONID=97BB04A988FE1CB87F664E2A348335E2
+
+name=1&auth_tan=1

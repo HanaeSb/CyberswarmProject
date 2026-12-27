@@ -1,0 +1,38 @@
+{
+  "report_generated": "2026-12-27T01:01:55.920081",
+  "evidence_directory": "evidence/run_20261227_005705",
+  "run_id": "report_20261227_010155_4d74bee9",
+  "title": "Security report for http://localhost:8080",
+  "target": "http://localhost:8080",
+  "total_checks": 4,
+  "findings_summary": [
+    {
+      "tool": "verified_finding",
+      "title": "Port 445 (microsoft-ds?, unknown) is open and should not be reachable from untrusted networks",
+      "severity": "critical",
+      "description": "found by network, confirmed by validator (re-tested with: nmap_ports)",
+      "remediation": "Block inbound traffic to port 445 from untrusted networks using firewall rules or disable the service if not required. [tested fix 'close_port': manual fix proposed]"
+    },
+    {
+      "tool": "verified_finding",
+      "title": "Port 3000 (ppp?, unknown) is open and likely hosts an unnecessary service",
+      "severity": "high",
+      "description": "found by network, confirmed by validator (re-tested with: nmap_ports)",
+      "remediation": "Identify the service on port 3000, stop it if unnecessary, and close the port via firewall or service configuration. [tested fix 'close_port': manual fix proposed]"
+    },
+    {
+      "tool": "verified_finding",
+      "title": "Port 8080 (http, Apache Tomcat) is open without a disclosed version, indicating a potentially unpatched Tomcat instance",
+      "severity": "high",
+      "description": "found by network, confirmed by validator (re-tested with: nmap_ports)",
+      "remediation": "Determine the Tomcat version, apply the latest security patches, and configure version disclosure protection. [tested fix 'close_port': manual fix proposed]"
+    },
+    {
+      "tool": "verified_finding",
+      "title": "Port 8081 (http, Apache httpd 2.4.25 (Debian)) is open and runs an outdated Apache HTTP Server version",
+      "severity": "high",
+      "description": "found by network, confirmed by validator (re-tested with: nmap_ports)",
+      "remediation": "Upgrade Apache HTTP Server to a supported version (e.g., 2.4.54 or later) and apply all relevant security updates. [tested fix 'close_port': manual fix proposed]"
+    }
+  ]
+}

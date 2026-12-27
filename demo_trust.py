@@ -28,19 +28,25 @@ DEFAULT_ROUNDS = ["weak", "fp", "fp", "fp", "weak"]
 
 
 async def one_round(scenario: str, trust: TrustTracker, dynamic: bool = True,
-                    real: bool = False, fault: str = None) -> dict:
+                    real: bool = False, fault: str = None, n_validators: int = 1) -> dict:
     """One full investigation (fresh agents, bus and store), shared trust.
-    real=True: Ollama + the real MCP tools on Juice Shop (scenario is ignored)."""
+    real=True: Ollama + the real MCP tools on Juice Shop (scenario is ignored).
+    n_validators>1 (Phase 6 redundancy): several independent validators re-test every
+    claim; the coordinator's decide_many combines their verdicts (disagreement is
+    treated as uncertain, a reject blocks a confirm). This is the mitigation for a
+    single unreliable validator."""
     bus, store = MessageBus(), EvidenceStore()
     if real:
         from core.llm import OllamaLLM
         from core.gateway import ToolGateway
         gateway = ToolGateway()
-        llm_recon, llm_web, llm_val = OllamaLLM(), OllamaLLM(), OllamaLLM()
+        llm_recon, llm_web = OllamaLLM(), OllamaLLM()
+        val_llms = [OllamaLLM() for _ in range(n_validators)]
         timeout = 900   # sqlmap can be slow
     else:
         gateway = FakeGateway(scenario)
-        llm_recon, llm_web, llm_val = fake_llms(scenario)
+        llm_recon, llm_web, _ = fake_llms(scenario)
+        val_llms = [fake_llms(scenario)[2] for _ in range(n_validators)]
         timeout = 2
 
     if fault:   # Phase 6: one agent becomes unreliable ("fault" or "fault@agent")
@@ -48,25 +54,30 @@ async def one_round(scenario: str, trust: TrustTracker, dynamic: bool = True,
         kind, target = parse_fault(fault)
         if target == "web":
             llm_web = FaultyLLM(llm_web, kind)
-        elif target == "validator":
-            llm_val = FaultyLLM(llm_val, kind)
         elif target == "recon":
             llm_recon = FaultyLLM(llm_recon, kind)
+        elif target == "validator":
+            # Redundancy test: the fault hits only ONE validator; any others stay
+            # honest, so we can see whether redundancy rescues the decision.
+            val_llms[0] = FaultyLLM(val_llms[0], kind)
 
     recon = Agent("recon", "Discover endpoints and exposed resources.",
                   ["validate_scope", "discover"], bus, store, gateway, llm_recon)
     web = WebSecurityAgent(bus, store, gateway, llm_web)
-    validator = ValidatorAgent(bus, store, gateway, llm_val)
-    coordinator = Coordinator(bus, store, timeout=timeout, trust=trust, dynamic=dynamic)
+    validators = [ValidatorAgent(bus, store, gateway, vl,
+                                 name="validator" if i == 0 else f"validator{i + 1}")
+                  for i, vl in enumerate(val_llms)]
+    coordinator = Coordinator(bus, store, timeout=timeout, trust=trust, dynamic=dynamic,
+                              validators=[v.name for v in validators])
 
-    workers = [recon, web] if scenario == "silent" else [recon, web, validator]
+    workers = [recon, web] if scenario == "silent" else [recon, web, *validators]
     start = time.perf_counter()
     runners = [asyncio.create_task(a.run()) for a in workers]
     report = await coordinator.investigate(TARGET)
     await coordinator.stop([a.name for a in workers])
     await asyncio.gather(*runners)
-    report["cost"] = measure_cost(bus, [(recon, llm_recon), (web, llm_web), (validator, llm_val)],
-                                  report, time.perf_counter() - start)
+    agent_llms = [(recon, llm_recon), (web, llm_web)] + list(zip(validators, val_llms))
+    report["cost"] = measure_cost(bus, agent_llms, report, time.perf_counter() - start)
     return report
 
 

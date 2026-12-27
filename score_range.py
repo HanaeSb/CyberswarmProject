@@ -45,6 +45,15 @@ def main(key_path, run_path):
     scored = [d for d in run["decisions"] if in_scope(d["claim"], classes)]
     aside = [d for d in run["decisions"] if not in_scope(d["claim"], classes)]
 
+    # Teaching apps (WebGoat) make many lessons injectable on purpose, so the key
+    # scores only the listed endpoints; SQLi found on any OTHER endpoint is set aside
+    # rather than counted as a false positive.
+    if key.get("score_endpoints") == "listed":
+        key_eps = [endpoint_of(e) for e in expected]
+        on_listed = lambda d: any(ep in normalize(d["claim"]) for ep in key_eps)
+        aside += [d for d in scored if not on_listed(d)]
+        scored = [d for d in scored if on_listed(d)]
+
     # build a truth set in the matcher's "kind on endpoint" form
     truth = {f"{kind_of(e)} on {endpoint_of(e)}" for e in expected}
     r = evaluate(scored, truth)

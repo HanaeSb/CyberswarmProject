@@ -133,4 +133,13 @@ class Agent:
             drop = getattr(self.llm, "should_drop_reply", None)
             if msg.type in ("task", "verify_request") and drop and drop():
                 continue
-            await self.handle(msg)
+            try:
+                await self.handle(msg)
+            except Exception as e:
+                import traceback
+                print(f"[{self.name}] CRASHED on {msg.type}: {type(e).__name__}: {e}")
+                traceback.print_exc()
+                # Don't let a dead worker freeze the swarm: reply so the coordinator
+                # stops waiting out its timeout (and so the error is visible at once).
+                await self.bus.send(Message(self.name, msg.sender, "info",
+                                            {"summary": f"{self.name} failed: {e}"}, []))

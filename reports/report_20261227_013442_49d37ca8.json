@@ -1,0 +1,502 @@
+{
+  "title": "Security report for http://localhost:8080",
+  "generated": "2026-12-27T01:34:42",
+  "target": "http://localhost:8080",
+  "mode": "unspecified",
+  "summary": "Multiple critical SQL injection vulnerabilities were found in the WebGoat application, allowing attackers to manipulate database queries via the 'account' and 'userid' parameters. Additionally, several essential security headers are missing, reducing protection against clickjacking, MIME sniffing, XSS, and other attacks. Immediate remediation is required to secure the application and protect user data.",
+  "confirmed_findings": [
+    {
+      "id": "7522e879",
+      "title": "SQL injection on /WebGoat/SqlInjection/assignment5a (parameter account)",
+      "found_by": "web",
+      "confirmed_by": [
+        "validator"
+      ],
+      "verification_evidence": [
+        {
+          "validator": "validator",
+          "evidence_refs": [
+            "obs-33d03c"
+          ],
+          "confidence": 0.99
+        }
+      ],
+      "evidence_tools": [
+        "check_headers",
+        "sqlmap_checkup"
+      ],
+      "verified_with": [
+        "sqlmap_endpoint"
+      ],
+      "evidence_refs": [
+        "obs-3d07d5",
+        "obs-0e9bd9"
+      ],
+      "verdicts": [
+        {
+          "by": "validator",
+          "verdict": "confirmed",
+          "reason": "sqlmap_endpoint test on http://localhost:8080/WebGoat/SqlInjection/assignment5a with parameter 'account' returned vulnerable=true, confirming the SQL injection claim.",
+          "timestamp": "2026-12-27T01:32:48.767301+00:00"
+        },
+        {
+          "by": "coordinator",
+          "verdict": "confirmed",
+          "reason": "Independently reproduced: sqlmap_endpoint test on http://localhost:8080/WebGoat/SqlInjection/assignment5a with parameter 'account' returned vulnerable=true, confirming the SQL injection claim.",
+          "timestamp": "2026-12-27T01:34:28.237063+00:00"
+        }
+      ],
+      "severity": "critical",
+      "remediation": "Implement parameterized queries or prepared statements for the 'account' parameter in /WebGoat/SqlInjection/assignment5a to prevent SQL injection.",
+      "advice_source": "llm",
+      "fix_tested": {
+        "fix": "use_parameterized_query",
+        "fix_text": "Rewrite this query as a parameterized (prepared) query: the user's input is sent as a value and can never change the SQL.",
+        "status": "manual fix proposed",
+        "approved_by": null,
+        "app_ok": null,
+        "retest": null,
+        "retest_reason": null,
+        "retest_evidence_refs": null,
+        "cleanup": {
+          "status": "not needed"
+        }
+      }
+    },
+    {
+      "id": "949c839e",
+      "title": "SQL injection on /WebGoat/SqlInjection/assignment5b (parameter userid)",
+      "found_by": "web",
+      "confirmed_by": [
+        "validator"
+      ],
+      "verification_evidence": [
+        {
+          "validator": "validator",
+          "evidence_refs": [
+            "obs-dd3d5e"
+          ],
+          "confidence": 1.0
+        }
+      ],
+      "evidence_tools": [
+        "check_headers",
+        "sqlmap_checkup"
+      ],
+      "verified_with": [
+        "sqlmap_endpoint"
+      ],
+      "evidence_refs": [
+        "obs-3d07d5",
+        "obs-0e9bd9"
+      ],
+      "verdicts": [
+        {
+          "by": "validator",
+          "verdict": "confirmed",
+          "reason": "sqlmap_endpoint test on http://localhost:8080/WebGoat/SqlInjection/assignment5b with parameter 'userid' returned vulnerable=true, confirming the SQL injection claim.",
+          "timestamp": "2026-12-27T01:33:01.712105+00:00"
+        },
+        {
+          "by": "coordinator",
+          "verdict": "confirmed",
+          "reason": "Independently reproduced: sqlmap_endpoint test on http://localhost:8080/WebGoat/SqlInjection/assignment5b with parameter 'userid' returned vulnerable=true, confirming the SQL injection claim.",
+          "timestamp": "2026-12-27T01:34:28.237063+00:00"
+        }
+      ],
+      "severity": "critical",
+      "remediation": "Sanitize and use prepared statements for the 'userid' parameter in /WebGoat/SqlInjection/assignment5b to eliminate SQL injection risk.",
+      "advice_source": "llm",
+      "fix_tested": {
+        "fix": "use_parameterized_query",
+        "fix_text": "Rewrite this query as a parameterized (prepared) query: the user's input is sent as a value and can never change the SQL.",
+        "status": "manual fix proposed",
+        "approved_by": null,
+        "app_ok": null,
+        "retest": null,
+        "retest_reason": null,
+        "retest_evidence_refs": null,
+        "cleanup": {
+          "status": "not needed"
+        }
+      }
+    },
+    {
+      "id": "684f00f4",
+      "title": "Missing security header X-Frame-Options on /WebGoat",
+      "found_by": "web",
+      "confirmed_by": [
+        "validator"
+      ],
+      "verification_evidence": [
+        {
+          "validator": "validator",
+          "evidence_refs": [
+            "obs-fbb44f"
+          ],
+          "confidence": 1.0
+        }
+      ],
+      "evidence_tools": [
+        "check_headers",
+        "sqlmap_checkup"
+      ],
+      "verified_with": [
+        "check_headers"
+      ],
+      "evidence_refs": [
+        "obs-3d07d5",
+        "obs-0e9bd9"
+      ],
+      "verdicts": [
+        {
+          "by": "validator",
+          "verdict": "confirmed",
+          "reason": "The check_headers scan of http://localhost:8080/WebGoat (reported as http://localhost:8080/WebGoat/WebGoat) shows that the X-Frame-Options header is missing, matching the claim.",
+          "timestamp": "2026-12-27T01:33:05.080658+00:00"
+        },
+        {
+          "by": "coordinator",
+          "verdict": "confirmed",
+          "reason": "Independently reproduced: The check_headers scan of http://localhost:8080/WebGoat (reported as http://localhost:8080/WebGoat/WebGoat) shows that the X-Frame-Options header is missing, matching the claim.",
+          "timestamp": "2026-12-27T01:34:28.237063+00:00"
+        }
+      ],
+      "severity": "low",
+      "remediation": "Add the HTTP header `X-Frame-Options: SAMEORIGIN` to all responses from /WebGoat to prevent clickjacking.",
+      "advice_source": "llm",
+      "fix_tested": {
+        "fix": "add_security_header",
+        "fix_text": "Make the web server send this header on every response (in Express, for example with the helmet middleware), with a value suited to the app.",
+        "status": "manual fix proposed",
+        "approved_by": null,
+        "app_ok": null,
+        "retest": null,
+        "retest_reason": null,
+        "retest_evidence_refs": null,
+        "cleanup": {
+          "status": "not needed"
+        }
+      }
+    },
+    {
+      "id": "cdc5cba7",
+      "title": "Missing security header X-Content-Type-Options on /WebGoat",
+      "found_by": "web",
+      "confirmed_by": [
+        "validator"
+      ],
+      "verification_evidence": [
+        {
+          "validator": "validator",
+          "evidence_refs": [
+            "obs-b107eb"
+          ],
+          "confidence": 0.95
+        }
+      ],
+      "evidence_tools": [
+        "check_headers",
+        "sqlmap_checkup"
+      ],
+      "verified_with": [
+        "check_headers"
+      ],
+      "evidence_refs": [
+        "obs-3d07d5",
+        "obs-0e9bd9"
+      ],
+      "verdicts": [
+        {
+          "by": "validator",
+          "verdict": "confirmed",
+          "reason": "The check_headers scan of http://localhost:8080/WebGoat shows that the X-Content-Type-Options header is missing, matching the claim.",
+          "timestamp": "2026-12-27T01:33:08.715520+00:00"
+        },
+        {
+          "by": "coordinator",
+          "verdict": "confirmed",
+          "reason": "Independently reproduced: The check_headers scan of http://localhost:8080/WebGoat shows that the X-Content-Type-Options header is missing, matching the claim.",
+          "timestamp": "2026-12-27T01:34:28.237063+00:00"
+        }
+      ],
+      "severity": "low",
+      "remediation": "Include the header `X-Content-Type-Options: nosniff` in all /WebGoat responses to stop MIME type sniffing.",
+      "advice_source": "llm",
+      "fix_tested": {
+        "fix": "add_security_header",
+        "fix_text": "Make the web server send this header on every response (in Express, for example with the helmet middleware), with a value suited to the app.",
+        "status": "manual fix proposed",
+        "approved_by": null,
+        "app_ok": null,
+        "retest": null,
+        "retest_reason": null,
+        "retest_evidence_refs": null,
+        "cleanup": {
+          "status": "not needed"
+        }
+      }
+    },
+    {
+      "id": "457e67ae",
+      "title": "Missing security header Strict-Transport-Security on /WebGoat",
+      "found_by": "web",
+      "confirmed_by": [
+        "validator"
+      ],
+      "verification_evidence": [
+        {
+          "validator": "validator",
+          "evidence_refs": [
+            "obs-a13467"
+          ],
+          "confidence": 1.0
+        }
+      ],
+      "evidence_tools": [
+        "check_headers",
+        "sqlmap_checkup"
+      ],
+      "verified_with": [
+        "check_headers"
+      ],
+      "evidence_refs": [
+        "obs-3d07d5",
+        "obs-0e9bd9"
+      ],
+      "verdicts": [
+        {
+          "by": "validator",
+          "verdict": "confirmed",
+          "reason": "The check_headers tool on http://localhost:8080/WebGoat/WebGoat reported that the Strict-Transport-Security header is missing, matching the claim that it is missing on /WebGoat.",
+          "timestamp": "2026-12-27T01:33:12.196487+00:00"
+        },
+        {
+          "by": "coordinator",
+          "verdict": "confirmed",
+          "reason": "Independently reproduced: The check_headers tool on http://localhost:8080/WebGoat/WebGoat reported that the Strict-Transport-Security header is missing, matching the claim that it is missing on /WebGoat.",
+          "timestamp": "2026-12-27T01:34:28.237063+00:00"
+        }
+      ],
+      "severity": "medium",
+      "remediation": "Configure HTTPS with HSTS by adding `Strict-Transport-Security: max-age=31536000; includeSubDomains` to /WebGoat responses.",
+      "advice_source": "llm",
+      "fix_tested": {
+        "fix": "add_security_header",
+        "fix_text": "Make the web server send this header on every response (in Express, for example with the helmet middleware), with a value suited to the app.",
+        "status": "manual fix proposed",
+        "approved_by": null,
+        "app_ok": null,
+        "retest": null,
+        "retest_reason": null,
+        "retest_evidence_refs": null,
+        "cleanup": {
+          "status": "not needed"
+        }
+      }
+    },
+    {
+      "id": "f300043b",
+      "title": "Missing security header Content-Security-Policy on /WebGoat",
+      "found_by": "web",
+      "confirmed_by": [
+        "validator"
+      ],
+      "verification_evidence": [
+        {
+          "validator": "validator",
+          "evidence_refs": [
+            "obs-0b2c33"
+          ],
+          "confidence": 0.97
+        }
+      ],
+      "evidence_tools": [
+        "check_headers",
+        "sqlmap_checkup"
+      ],
+      "verified_with": [
+        "check_headers"
+      ],
+      "evidence_refs": [
+        "obs-3d07d5",
+        "obs-0e9bd9"
+      ],
+      "verdicts": [
+        {
+          "by": "validator",
+          "verdict": "confirmed",
+          "reason": "The check_headers scan on http://localhost:8080/WebGoat shows that the Content-Security-Policy header is missing, matching the claim.",
+          "timestamp": "2026-12-27T01:33:15.887673+00:00"
+        },
+        {
+          "by": "coordinator",
+          "verdict": "confirmed",
+          "reason": "Independently reproduced: The check_headers scan on http://localhost:8080/WebGoat shows that the Content-Security-Policy header is missing, matching the claim.",
+          "timestamp": "2026-12-27T01:34:28.237063+00:00"
+        }
+      ],
+      "severity": "medium",
+      "remediation": "Define a Content Security Policy header, e.g., `Content-Security-Policy: default-src 'self'; script-src 'self'` for /WebGoat.",
+      "advice_source": "llm",
+      "fix_tested": {
+        "fix": "add_security_header",
+        "fix_text": "Make the web server send this header on every response (in Express, for example with the helmet middleware), with a value suited to the app.",
+        "status": "manual fix proposed",
+        "approved_by": null,
+        "app_ok": null,
+        "retest": null,
+        "retest_reason": null,
+        "retest_evidence_refs": null,
+        "cleanup": {
+          "status": "not needed"
+        }
+      }
+    },
+    {
+      "id": "bdefbccc",
+      "title": "Missing security header X-XSS-Protection on /WebGoat",
+      "found_by": "web",
+      "confirmed_by": [
+        "validator"
+      ],
+      "verification_evidence": [
+        {
+          "validator": "validator",
+          "evidence_refs": [
+            "obs-b50a16"
+          ],
+          "confidence": 1.0
+        }
+      ],
+      "evidence_tools": [
+        "check_headers",
+        "sqlmap_checkup"
+      ],
+      "verified_with": [
+        "check_headers"
+      ],
+      "evidence_refs": [
+        "obs-3d07d5",
+        "obs-0e9bd9"
+      ],
+      "verdicts": [
+        {
+          "by": "validator",
+          "verdict": "confirmed",
+          "reason": "The check_headers scan of http://localhost:8080/WebGoat/WebGoat reports X-XSS-Protection as missing, matching the claim.",
+          "timestamp": "2026-12-27T01:33:25.675477+00:00"
+        },
+        {
+          "by": "coordinator",
+          "verdict": "confirmed",
+          "reason": "Independently reproduced: The check_headers scan of http://localhost:8080/WebGoat/WebGoat reports X-XSS-Protection as missing, matching the claim.",
+          "timestamp": "2026-12-27T01:34:28.237063+00:00"
+        }
+      ],
+      "severity": "low",
+      "remediation": "Add `X-XSS-Protection: 1; mode=block` to the HTTP responses from /WebGoat to enable built\u2011in XSS filtering.",
+      "advice_source": "llm",
+      "fix_tested": {
+        "fix": "add_security_header",
+        "fix_text": "Make the web server send this header on every response (in Express, for example with the helmet middleware), with a value suited to the app.",
+        "status": "manual fix proposed",
+        "approved_by": null,
+        "app_ok": null,
+        "retest": null,
+        "retest_reason": null,
+        "retest_evidence_refs": null,
+        "cleanup": {
+          "status": "not needed"
+        }
+      }
+    },
+    {
+      "id": "b428ecd4",
+      "title": "Missing security header Referrer-Policy on /WebGoat",
+      "found_by": "web",
+      "confirmed_by": [
+        "validator"
+      ],
+      "verification_evidence": [
+        {
+          "validator": "validator",
+          "evidence_refs": [
+            "obs-3e2163"
+          ],
+          "confidence": 0.97
+        }
+      ],
+      "evidence_tools": [
+        "check_headers",
+        "sqlmap_checkup"
+      ],
+      "verified_with": [
+        "check_headers"
+      ],
+      "evidence_refs": [
+        "obs-3d07d5",
+        "obs-0e9bd9"
+      ],
+      "verdicts": [
+        {
+          "by": "validator",
+          "verdict": "confirmed",
+          "reason": "The check_headers scan of http://localhost:8080/WebGoat shows that the Referrer-Policy header is missing, matching the claim.",
+          "timestamp": "2026-12-27T01:33:41.815020+00:00"
+        },
+        {
+          "by": "coordinator",
+          "verdict": "confirmed",
+          "reason": "Independently reproduced: The check_headers scan of http://localhost:8080/WebGoat shows that the Referrer-Policy header is missing, matching the claim.",
+          "timestamp": "2026-12-27T01:34:28.237063+00:00"
+        }
+      ],
+      "severity": "low",
+      "remediation": "Set the `Referrer-Policy: no-referrer-when-downgrade` header on all /WebGoat responses to control referrer information.",
+      "advice_source": "llm",
+      "fix_tested": {
+        "fix": "add_security_header",
+        "fix_text": "Make the web server send this header on every response (in Express, for example with the helmet middleware), with a value suited to the app.",
+        "status": "manual fix proposed",
+        "approved_by": null,
+        "app_ok": null,
+        "retest": null,
+        "retest_reason": null,
+        "retest_evidence_refs": null,
+        "cleanup": {
+          "status": "not needed"
+        }
+      }
+    }
+  ],
+  "checked_but_not_confirmed": [
+    {
+      "title": "Port 22 (ssh, OpenSSH) is open",
+      "found_by": "network",
+      "state": "rejected",
+      "reason": "Validator could not reproduce it: nmap_ports scan of localhost on port 22 returned no open ports, indicating SSH (OpenSSH) is not open. The claim that port 22 is open is false."
+    },
+    {
+      "title": "Port 80 (http, Apache httpd) is open",
+      "found_by": "network",
+      "state": "rejected",
+      "reason": "Validator could not reproduce it: nmap_ports scan of localhost on port 80 returned no open ports, contradicting the claim that port 80 (http, Apache httpd) is open."
+    },
+    {
+      "title": "Port 8080 (http, Apache Tomcat) is open",
+      "found_by": "network",
+      "state": "rejected",
+      "reason": "Validator could not reproduce it: nmap_ports scan shows port 8080 is open on localhost, but the service is reported as 'tcpwrapped' with unknown version, not identified as HTTP or Apache Tomcat. Therefore the claim that it is an HTTP Apache Tomcat service is not supported by the test."
+    }
+  ],
+  "remediation_summary": {
+    "fixes_tried": 0,
+    "fixed": 0
+  },
+  "cost": {},
+  "trust": {
+    "network": 0.2,
+    "web": 0.9
+  }
+}

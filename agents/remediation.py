@@ -97,7 +97,7 @@ class RemediationAgent(Agent):
         for f in findings:
             fid, claim = f["finding_id"], f["claim"]
             choice = choices.get(fid, {})
-            fix = self._checked_fix(choice.get("fix"), claim)
+            fix = self._checked_fix(choice.get("fix"), claim) or self._default_fix(claim)
             plan = {"finding_id": fid, "claim": claim, "fix": fix,
                     "fix_text": FIX_CATALOG[fix]["text"] if fix else "",
                     "why": choice.get("why", ""), "target": msg.content.get("target", "")}
@@ -158,6 +158,17 @@ class RemediationAgent(Agent):
             # propose the general fix for a human instead of proposing nothing
             return "use_parameterized_query"
         return fix
+
+    def _default_fix(self, claim):
+        """When the LLM proposes no fix for a confirmed finding, fall back to the
+        catalogue's manual fix for that kind, so the report never says "no fix".
+        Only a fix the LLM explicitly chose can be applied automatically; a default
+        is always manual (a human acts on it)."""
+        kind = finding_kind(claim)
+        for name, e in FIX_CATALOG.items():
+            if e["for"] == kind and not e["auto"] and ("endpoint" not in e or e["endpoint"] in claim):
+                return name
+        return None
 
     async def _ask_llm(self, findings) -> dict:
         if not findings:

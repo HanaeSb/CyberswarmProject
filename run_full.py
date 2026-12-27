@@ -13,6 +13,8 @@ Usage:
     python run_full.py                 Ollama (qwen2.5:7b), you approve fixes (y/n)
     python run_full.py --auto          same, the fix approval is simulated (logged)
     python run_full.py --model NAME    another Ollama model
+    python run_full.py --provider groq cloud models, very fast (needs GROQ_API_KEY)
+    python run_full.py --provider groq --model llama-3.1-8b-instant   pick the model
     python run_full.py --scripted      no Ollama: scripted brains + REAL tools
                                        (a quick check that all the plumbing works)
 
@@ -47,6 +49,9 @@ RECON_ROLE = ("Map the target: use crawl to explore the web app and list its pag
               "Call each tool at most once, then give your final answer.")
 
 
+DEFAULT_GROQ_MODEL = "llama-3.3-70b-versatile"
+
+
 def make_llms(args):
     """One LLM object per agent, so that we can measure the cost of each agent."""
     names = ["recon", "web", "network", "vulnerability", "validator",
@@ -54,6 +59,13 @@ def make_llms(args):
     if args.scripted:
         from scripted_brains import scripted_llms
         return scripted_llms()
+    if getattr(args, "provider", "ollama") == "groq":
+        from core.llm import GroqLLM
+        # if the user did not pick a model, use a sensible Groq default (the
+        # --model default is an Ollama name that Groq would not recognise)
+        model = DEFAULT_GROQ_MODEL if args.model == "qwen2.5:7b" else args.model
+        print(f"[LLM] provider: Groq | model: {model}")
+        return {n: GroqLLM(model=model) for n in names}
     from core.llm import OllamaLLM
     return {n: OllamaLLM(model=args.model) for n in names}
 
@@ -88,8 +100,13 @@ async def main(args):
                               vulnerability="vulnerability", reporting="reporting",
                               remediation="remediation")
 
-    print(f"=== full run on {TARGET} | brains: "
-          f"{'scripted' if args.scripted else args.model} | approval: {approve.__name__} ===")
+    if args.scripted:
+        brain = "scripted"
+    elif getattr(args, "provider", "ollama") == "groq":
+        brain = "groq:" + (DEFAULT_GROQ_MODEL if args.model == "qwen2.5:7b" else args.model)
+    else:
+        brain = "ollama:" + args.model
+    print(f"=== full run on {TARGET} | brains: {brain} | approval: {approve.__name__} ===")
     start = time.perf_counter()
     runners = [asyncio.create_task(a.run()) for a in workers]
     try:
@@ -137,8 +154,7 @@ async def main(args):
     RESULTS_DIR.mkdir(exist_ok=True)
     path = RESULTS_DIR / f"full_{datetime.now():%Y%m%d_%H%M%S}.json"
     path.write_text(json.dumps({
-        "settings": {"target": TARGET, "brains": "scripted" if args.scripted else args.model,
-                     "approval": approve.__name__, "discovery": gateway.discovery},
+        "settings": {"target": TARGET, "brains": brain, "approval": approve.__name__, "discovery": gateway.discovery},
         "selection": report["selection"], "decisions": report["findings"],
         "remediation": report.get("remediation", []),
         "report_file": report.get("report_file"), "pdf_file": report.get("pdf_file"),
@@ -157,7 +173,11 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--auto", action="store_true", help="simulate the fix approval")
     p.add_argument("--scripted", action="store_true", help="no Ollama: scripted brains")
-    p.add_argument("--model", default="qwen2.5:7b")
+    p.add_argument("--provider", choices=["ollama", "groq"], default="ollama",
+                   help="LLM backend: ollama (local, offline, default) or groq "
+                        "(cloud, very fast; needs GROQ_API_KEY)")
+    p.add_argument("--model", default="qwen2.5:7b",
+                   help="model name; for --provider groq, e.g. llama-3.3-70b-versatile")
     p.add_argument("--target", default=DEFAULT_TARGET,
                    help="app URL, e.g. http://localhost:8081 for DVWA")
     p.add_argument("--known-endpoints", action="store_true",

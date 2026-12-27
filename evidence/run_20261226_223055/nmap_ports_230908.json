@@ -1,0 +1,17 @@
+{
+  "tool": "nmap_ports",
+  "url": "http://localhost:8080",
+  "ports_scanned": "3306",
+  "status": "completed",
+  "host": "localhost",
+  "num_open_ports": 1,
+  "open_ports": [
+    {
+      "port": 3306,
+      "protocol": "tcp",
+      "state": "open",
+      "service": "mysql",
+      "version": "MySQL 8.0.42"
+    }
+  ]
+}

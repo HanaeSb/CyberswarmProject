@@ -1,0 +1,12 @@
+{
+  "tool": "sqlmap_endpoint",
+  "url": "http://localhost:8080/WebGoat/SqlInjection/assignment5a",
+  "param": "account",
+  "method": "POST",
+  "http_status": 200,
+  "status": "timeout",
+  "vulnerable": false,
+  "level": 1,
+  "risk": 1,
+  "note": "sqlmap did not finish in 180s: inconclusive"
+}

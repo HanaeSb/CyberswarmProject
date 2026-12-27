@@ -1,0 +1,7 @@
+{
+  "host": "localhost",
+  "timestamp": "2026-12-27T01:34:05.702285",
+  "url": "http://localhost",
+  "is_allowed": true,
+  "message": "Target localhost is within allowed scope"
+}

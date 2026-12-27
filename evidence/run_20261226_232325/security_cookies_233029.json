@@ -1,0 +1,30 @@
+{
+  "tool": "check_cookies",
+  "timestamp": "2026-12-26T23:30:29.217040",
+  "url": "http://localhost:8080/WebGoat/login/WebGoat/login",
+  "cookies_found": 1,
+  "total_issues": 2,
+  "findings": [
+    {
+      "cookie_name": "JSESSIONID",
+      "domain": "localhost.local",
+      "path": "/WebGoat",
+      "issues": [
+        {
+          "flag": "Secure",
+          "status": "missing",
+          "severity": "medium",
+          "impact": "Cookie can be transmitted over unencrypted HTTP"
+        },
+        {
+          "flag": "SameSite",
+          "status": "missing",
+          "severity": "medium",
+          "impact": "Cookie vulnerable to CSRF(cross site request forgerie) attacks"
+        }
+      ],
+      "issue_count": 2
+    }
+  ],
+  "risk_level": "medium"
+}

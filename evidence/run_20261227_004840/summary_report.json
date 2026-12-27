@@ -1,0 +1,9 @@
+{
+  "report_generated": "2026-12-27T00:48:43.355162",
+  "evidence_directory": "evidence/run_20261227_004840",
+  "run_id": "report_20261227_004843_089c28e8",
+  "title": "Security report for http://localhost:8080",
+  "target": "http://localhost:8080",
+  "total_checks": 0,
+  "findings_summary": []
+}

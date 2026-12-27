@@ -1,0 +1,42 @@
+{
+  "tool": "check_pages_paths",
+  "timestamp": "2026-12-26T22:31:42.427670",
+  "app_profile": "webgoat",
+  "base_url": "http://localhost:8080",
+  "paths_checked": 4,
+  "paths_found": 4,
+  "discovered": [
+    {
+      "url": "http://localhost:8080/WebGoat/login",
+      "status_code": 200,
+      "exists": true,
+      "redirects": false,
+      "redirect_to": null,
+      "forbidden": false
+    },
+    {
+      "url": "http://localhost:8080/WebGoat/registration",
+      "status_code": 200,
+      "exists": true,
+      "redirects": false,
+      "redirect_to": null,
+      "forbidden": false
+    },
+    {
+      "url": "http://localhost:8080/WebGoat/start.mvc",
+      "status_code": 302,
+      "exists": true,
+      "redirects": true,
+      "redirect_to": "http://localhost:8080/WebGoat/login",
+      "forbidden": false
+    },
+    {
+      "url": "http://localhost:8080/WebGoat/SqlInjection.lesson.lesson",
+      "status_code": 302,
+      "exists": true,
+      "redirects": true,
+      "redirect_to": "http://localhost:8080/WebGoat/login",
+      "forbidden": false
+    }
+  ]
+}

@@ -115,14 +115,23 @@ class ValidatorAgent(Agent):
                 "Run your own tests on the target and give a verdict.")
         result = await self.react(task)
         verdict, confidence, reason = self._read_verdict(result)
+        raws = [self.store.observations[r]["raw"] for r in result["observations"]]
+
+        # A re-test that timed out or came back inconclusive is NOT evidence the claim
+        # is false. Never let it become a rejection: that both misses a real finding
+        # and unfairly drops the author's trust. Make it uncertain instead.
+        if verdict == "rejected" and any(
+                isinstance(x, dict) and x.get("status") in ("timeout", "inconclusive")
+                for x in raws):
+            verdict, confidence = "uncertain", 0.3
+            reason = ("Re-test did not complete (timeout/inconclusive), so the claim can "
+                      "be neither confirmed nor rejected. " + reason)
 
         # The LLM sometimes reads the tool result correctly and still gives the opposite
         # verdict. For yes/no facts the tool result wins; the LLM's own answer is kept,
         # so its error rate can still be measured.
         llm_verdict = verdict
-        fact = tool_verdict(msg.content["claim"],
-                            [self.store.observations[r]["raw"] for r in result["observations"]],
-                            msg.content["target"])
+        fact = tool_verdict(msg.content["claim"], raws, msg.content["target"])
         if fact and fact != verdict:
             verdict, confidence = fact, 0.9
             reason = f"Tool result decides ({fact}); the LLM had said {llm_verdict}. " + reason

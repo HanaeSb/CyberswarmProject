@@ -1,0 +1,221 @@
+{
+  "settings": {
+    "target": "http://localhost:8080",
+    "brains": "groq:openai/gpt-oss-120b",
+    "approval": "ask_in_terminal",
+    "discovery": "known"
+  },
+  "selection": [
+    {
+      "skill": "web",
+      "agent": "web",
+      "selected": false,
+      "why": "nothing in recon results needs this skill"
+    },
+    {
+      "skill": "network",
+      "agent": "network",
+      "selected": false,
+      "why": "nothing in recon results needs this skill"
+    }
+  ],
+  "decisions": [],
+  "remediation": [],
+  "report_file": "reports\\report_20261227_005327_d1becf29.json",
+  "pdf_file": "evidence/run_20261227_005325/report.pdf",
+  "trust": {},
+  "cost": {
+    "seconds": 2.1,
+    "messages": 11,
+    "llm_calls": 0,
+    "tokens": 0,
+    "tool_calls": 0
+  },
+  "per_agent": {
+    "recon": {
+      "llm_calls": 0,
+      "tokens": 0,
+      "tool_calls": 0,
+      "blocked_calls": 0
+    },
+    "web": {
+      "llm_calls": 0,
+      "tokens": 0,
+      "tool_calls": 0,
+      "blocked_calls": 0
+    },
+    "network": {
+      "llm_calls": 0,
+      "tokens": 0,
+      "tool_calls": 0,
+      "blocked_calls": 0
+    },
+    "vulnerability": {
+      "llm_calls": 0,
+      "tokens": 0,
+      "tool_calls": 0,
+      "blocked_calls": 0
+    },
+    "validator": {
+      "llm_calls": 0,
+      "tokens": 0,
+      "tool_calls": 0,
+      "blocked_calls": 0
+    },
+    "remediation": {
+      "llm_calls": 0,
+      "tokens": 0,
+      "tool_calls": 0,
+      "blocked_calls": 0
+    },
+    "reporting": {
+      "llm_calls": 0,
+      "tokens": 0,
+      "tool_calls": 0,
+      "blocked_calls": 0
+    }
+  },
+  "messages": [
+    {
+      "sender": "coordinator",
+      "receiver": "recon",
+      "type": "task",
+      "content": {
+        "task": "Map the target http://localhost:8080: report its exposed endpoints AND its open ports."
+      },
+      "evidence_refs": [],
+      "confidence": 0.5,
+      "id": "9ed3a898",
+      "timestamp": "2026-12-27T00:53:25.282675+00:00"
+    },
+    {
+      "sender": "recon",
+      "receiver": "coordinator",
+      "type": "info",
+      "content": {
+        "summary": "recon failed: Groq API 400: {\"error\":{\"message\":\"Failed to validate JSON. Please adjust your prompt. See 'failed_generation' for more details.\",\"type\":\"invalid_request_error\",\"code\":\"json_validate_failed\",\"failed_generation\":\"\"}}\n"
+      },
+      "evidence_refs": [],
+      "confidence": 0.5,
+      "id": "787e3610",
+      "timestamp": "2026-12-27T00:53:26.308291+00:00"
+    },
+    {
+      "sender": "coordinator",
+      "receiver": "reporting",
+      "type": "task",
+      "content": {
+        "task": "Write the final report.",
+        "target": "http://localhost:8080",
+        "trust": {},
+        "decisions": [],
+        "remediation": []
+      },
+      "evidence_refs": [],
+      "confidence": 0.5,
+      "id": "c1687326",
+      "timestamp": "2026-12-27T00:53:27.315421+00:00"
+    },
+    {
+      "sender": "reporting",
+      "receiver": "coordinator",
+      "type": "info",
+      "content": {
+        "report_file": "reports\\report_20261227_005327_d1becf29.json",
+        "pdf_file": "evidence/run_20261227_005325/report.pdf",
+        "confirmed": 0,
+        "not_confirmed": 0
+      },
+      "evidence_refs": [],
+      "confidence": 0.5,
+      "id": "53416f7d",
+      "timestamp": "2026-12-27T00:53:27.339760+00:00"
+    },
+    {
+      "sender": "coordinator",
+      "receiver": "recon",
+      "type": "info",
+      "content": {
+        "command": "stop"
+      },
+      "evidence_refs": [],
+      "confidence": 0.5,
+      "id": "fe913776",
+      "timestamp": "2026-12-27T00:53:27.339760+00:00"
+    },
+    {
+      "sender": "coordinator",
+      "receiver": "web",
+      "type": "info",
+      "content": {
+        "command": "stop"
+      },
+      "evidence_refs": [],
+      "confidence": 0.5,
+      "id": "68cd49ea",
+      "timestamp": "2026-12-27T00:53:27.339760+00:00"
+    },
+    {
+      "sender": "coordinator",
+      "receiver": "network",
+      "type": "info",
+      "content": {
+        "command": "stop"
+      },
+      "evidence_refs": [],
+      "confidence": 0.5,
+      "id": "47e60dd3",
+      "timestamp": "2026-12-27T00:53:27.339760+00:00"
+    },
+    {
+      "sender": "coordinator",
+      "receiver": "vulnerability",
+      "type": "info",
+      "content": {
+        "command": "stop"
+      },
+      "evidence_refs": [],
+      "confidence": 0.5,
+      "id": "f1bc7c0e",
+      "timestamp": "2026-12-27T00:53:27.339760+00:00"
+    },
+    {
+      "sender": "coordinator",
+      "receiver": "validator",
+      "type": "info",
+      "content": {
+        "command": "stop"
+      },
+      "evidence_refs": [],
+      "confidence": 0.5,
+      "id": "c70ada19",
+      "timestamp": "2026-12-27T00:53:27.339760+00:00"
+    },
+    {
+      "sender": "coordinator",
+      "receiver": "remediation",
+      "type": "info",
+      "content": {
+        "command": "stop"
+      },
+      "evidence_refs": [],
+      "confidence": 0.5,
+      "id": "692dc939",
+      "timestamp": "2026-12-27T00:53:27.339760+00:00"
+    },
+    {
+      "sender": "coordinator",
+      "receiver": "reporting",
+      "type": "info",
+      "content": {
+        "command": "stop"
+      },
+      "evidence_refs": [],
+      "confidence": 0.5,
+      "id": "049666e0",
+      "timestamp": "2026-12-27T00:53:27.339760+00:00"
+    }
+  ],
+  "observations": [],
+  "findings": []
+}

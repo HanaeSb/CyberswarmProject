@@ -1,0 +1,8 @@
+{
+  "host": "",
+  "timestamp": "2026-12-27T01:01:36.253393",
+  "url": "localhost",
+  "is_allowed": false,
+  "error": "Target  is NOT in allowed scope!",
+  "message": "BLOCKED: Only localhost testing is permitted in this lab environment"
+}

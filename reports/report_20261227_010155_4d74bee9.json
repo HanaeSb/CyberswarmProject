@@ -1,0 +1,249 @@
+{
+  "title": "Security report for http://localhost:8080",
+  "generated": "2026-12-27T01:01:55",
+  "target": "http://localhost:8080",
+  "mode": "unspecified",
+  "summary": "Several exposed ports on the server present security risks. Critical services like SMB on port 445 should be blocked from untrusted networks, and outdated web servers on ports 8081 and 8080 need immediate patching. Additionally, unnecessary services on ports 3000 and 8080 should be removed or secured.",
+  "confirmed_findings": [
+    {
+      "id": "184598fb",
+      "title": "Port 445 (microsoft-ds?, unknown) is open and should not be reachable from untrusted networks",
+      "found_by": "network",
+      "confirmed_by": [
+        "validator"
+      ],
+      "verification_evidence": [
+        {
+          "validator": "validator",
+          "evidence_refs": [
+            "obs-63ecac"
+          ],
+          "confidence": 0.99
+        }
+      ],
+      "evidence_tools": [
+        "nmap_ports"
+      ],
+      "verified_with": [
+        "nmap_ports"
+      ],
+      "evidence_refs": [
+        "obs-1f085f"
+      ],
+      "verdicts": [
+        {
+          "by": "validator",
+          "verdict": "confirmed",
+          "reason": "nmap_ports scan of localhost:8080 shows port 445/tcp is open (service microsoft-ds?, version unknown), matching the claim that the port is open and should not be reachable from untrusted networks.",
+          "timestamp": "2026-12-27T01:01:21.352872+00:00"
+        },
+        {
+          "by": "coordinator",
+          "verdict": "confirmed",
+          "reason": "Independently reproduced: nmap_ports scan of localhost:8080 shows port 445/tcp is open (service microsoft-ds?, version unknown), matching the claim that the port is open and should not be reachable from untrusted networks.",
+          "timestamp": "2026-12-27T01:01:53.915608+00:00"
+        }
+      ],
+      "severity": "critical",
+      "remediation": "Block inbound traffic to port 445 from untrusted networks using firewall rules or disable the service if not required.",
+      "advice_source": "llm",
+      "fix_tested": {
+        "fix": "close_port",
+        "fix_text": "Stop publishing this port (remove it from the 'ports' of docker-compose, or block it in the firewall) so that only the app can reach the service.",
+        "status": "manual fix proposed",
+        "approved_by": null,
+        "app_ok": null,
+        "retest": null,
+        "retest_reason": null,
+        "retest_evidence_refs": null,
+        "cleanup": {
+          "status": "not needed"
+        }
+      }
+    },
+    {
+      "id": "804a1af5",
+      "title": "Port 3000 (ppp?, unknown) is open and likely hosts an unnecessary service",
+      "found_by": "network",
+      "confirmed_by": [
+        "validator"
+      ],
+      "verification_evidence": [
+        {
+          "validator": "validator",
+          "evidence_refs": [
+            "obs-0e47e5"
+          ],
+          "confidence": 0.93
+        }
+      ],
+      "evidence_tools": [
+        "nmap_ports"
+      ],
+      "verified_with": [
+        "nmap_ports"
+      ],
+      "evidence_refs": [
+        "obs-1f085f"
+      ],
+      "verdicts": [
+        {
+          "by": "validator",
+          "verdict": "confirmed",
+          "reason": "nmap_ports scan of localhost:8080 on port 3000 returned the port as open with service reported as \"ppp?\" and version unknown, matching the claim that port 3000 is open and likely hosts an unnecessary service.",
+          "timestamp": "2026-12-27T01:01:35.170885+00:00"
+        },
+        {
+          "by": "coordinator",
+          "verdict": "confirmed",
+          "reason": "Independently reproduced: nmap_ports scan of localhost:8080 on port 3000 returned the port as open with service reported as \"ppp?\" and version unknown, matching the claim that port 3000 is open and likely hosts an unnecessary service.",
+          "timestamp": "2026-12-27T01:01:53.915608+00:00"
+        }
+      ],
+      "severity": "high",
+      "remediation": "Identify the service on port 3000, stop it if unnecessary, and close the port via firewall or service configuration.",
+      "advice_source": "llm",
+      "fix_tested": {
+        "fix": "close_port",
+        "fix_text": "Stop publishing this port (remove it from the 'ports' of docker-compose, or block it in the firewall) so that only the app can reach the service.",
+        "status": "manual fix proposed",
+        "approved_by": null,
+        "app_ok": null,
+        "retest": null,
+        "retest_reason": null,
+        "retest_evidence_refs": null,
+        "cleanup": {
+          "status": "not needed"
+        }
+      }
+    },
+    {
+      "id": "9b43c9da",
+      "title": "Port 8080 (http, Apache Tomcat) is open without a disclosed version, indicating a potentially unpatched Tomcat instance",
+      "found_by": "network",
+      "confirmed_by": [
+        "validator"
+      ],
+      "verification_evidence": [
+        {
+          "validator": "validator",
+          "evidence_refs": [
+            "obs-a35177"
+          ],
+          "confidence": 0.97
+        }
+      ],
+      "evidence_tools": [
+        "nmap_ports"
+      ],
+      "verified_with": [
+        "nmap_ports"
+      ],
+      "evidence_refs": [
+        "obs-1f085f"
+      ],
+      "verdicts": [
+        {
+          "by": "validator",
+          "verdict": "confirmed",
+          "reason": "nmap scan shows port 8080 is open, service http, identified as Apache Tomcat but no specific version number is disclosed. This matches the claim that the port is open without a disclosed version, indicating a potentially unpatched Tomcat instance.",
+          "timestamp": "2026-12-27T01:01:45.791066+00:00"
+        },
+        {
+          "by": "coordinator",
+          "verdict": "confirmed",
+          "reason": "Independently reproduced: nmap scan shows port 8080 is open, service http, identified as Apache Tomcat but no specific version number is disclosed. This matches the claim that the port is open without a disclosed version, indicating a potentially unpatched Tomcat instance.",
+          "timestamp": "2026-12-27T01:01:53.915608+00:00"
+        }
+      ],
+      "severity": "high",
+      "remediation": "Determine the Tomcat version, apply the latest security patches, and configure version disclosure protection.",
+      "advice_source": "llm",
+      "fix_tested": {
+        "fix": "close_port",
+        "fix_text": "Stop publishing this port (remove it from the 'ports' of docker-compose, or block it in the firewall) so that only the app can reach the service.",
+        "status": "manual fix proposed",
+        "approved_by": null,
+        "app_ok": null,
+        "retest": null,
+        "retest_reason": null,
+        "retest_evidence_refs": null,
+        "cleanup": {
+          "status": "not needed"
+        }
+      }
+    },
+    {
+      "id": "1c812b57",
+      "title": "Port 8081 (http, Apache httpd 2.4.25 (Debian)) is open and runs an outdated Apache HTTP Server version",
+      "found_by": "network",
+      "confirmed_by": [
+        "validator"
+      ],
+      "verification_evidence": [
+        {
+          "validator": "validator",
+          "evidence_refs": [
+            "obs-8f26dc"
+          ],
+          "confidence": 0.97
+        }
+      ],
+      "evidence_tools": [
+        "nmap_ports"
+      ],
+      "verified_with": [
+        "nmap_ports"
+      ],
+      "evidence_refs": [
+        "obs-1f085f"
+      ],
+      "verdicts": [
+        {
+          "by": "validator",
+          "verdict": "confirmed",
+          "reason": "nmap_ports scan of localhost on port 8081 shows the port is open, service http, and version Apache httpd 2.4.25 (Debian). This matches the claim's details and 2.4.25 is an outdated release, confirming the claim.",
+          "timestamp": "2026-12-27T01:01:53.915608+00:00"
+        },
+        {
+          "by": "coordinator",
+          "verdict": "confirmed",
+          "reason": "Independently reproduced: nmap_ports scan of localhost on port 8081 shows the port is open, service http, and version Apache httpd 2.4.25 (Debian). This matches the claim's details and 2.4.25 is an outdated release, confirming the claim.",
+          "timestamp": "2026-12-27T01:01:53.915608+00:00"
+        }
+      ],
+      "severity": "high",
+      "remediation": "Upgrade Apache HTTP Server to a supported version (e.g., 2.4.54 or later) and apply all relevant security updates.",
+      "advice_source": "llm",
+      "fix_tested": {
+        "fix": "close_port",
+        "fix_text": "Stop publishing this port (remove it from the 'ports' of docker-compose, or block it in the firewall) so that only the app can reach the service.",
+        "status": "manual fix proposed",
+        "approved_by": null,
+        "app_ok": null,
+        "retest": null,
+        "retest_reason": null,
+        "retest_evidence_refs": null,
+        "cleanup": {
+          "status": "not needed"
+        }
+      }
+    }
+  ],
+  "checked_but_not_confirmed": [
+    {
+      "title": "Port 3306 (mysql, MySQL 8.0.42) is open, exposing the database to the network",
+      "found_by": "network",
+      "state": "uncertain",
+      "reason": "Validator inconclusive: Port scanning for 3306 was blocked by the environment (target not in allowed scope), so I could not verify whether MySQL 8.0.42 is open on the host."
+    }
+  ],
+  "remediation_summary": {
+    "fixes_tried": 0,
+    "fixed": 0
+  },
+  "cost": {},
+  "trust": {
+    "network": 0.833
+  }
+}

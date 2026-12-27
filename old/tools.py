@@ -184,6 +184,33 @@ APP_PROFILES = {
             },
         ]
     },
+    "webgoat": {
+        # WebGoat is a single-page teaching app: the root ("/") is a 404 and every
+        # lesson loads under /WebGoat after a login, so detection probes this prefix.
+        "path_prefix": "/WebGoat",
+        "paths": [
+            "/WebGoat/login",
+            "/WebGoat/registration",
+            "/WebGoat/start.mvc",
+            "/WebGoat/SqlInjection.lesson.lesson",
+        ],
+        # Used only in the "--known-endpoints" comparison mode. In the normal
+        # (honest-discovery) mode these are found by reading the lesson index.
+        "sqli_endpoints": [
+            {
+                "url_suffix": "/WebGoat/SqlInjection/assignment5a",
+                "data": "account=Smith&operator=&injection=",
+                "param": "account",
+                "method": "POST",
+            },
+            {
+                "url_suffix": "/WebGoat/SqlInjection/assignment5b",
+                "data": "userid=1&login_count=1",
+                "param": "userid",
+                "method": "POST",
+            },
+        ],
+    },
     "crapi": {
     "path_prefix": "",
     "paths": [
@@ -897,6 +924,9 @@ class SecurityTools:
             return "", "", False
 
     def _check_sqlmap_vulnerability(self, output: str) -> bool:
+        # Strict reading (fixed): sqlmap prints words like "sql injection" or
+        # "boolean-based" for EVERY test it tries, even on a safe site, so searching
+        # for them always said "vulnerable". We only trust sqlmap's own verdicts.
         output_lower = output.lower()
         if "identified the following injection point" in output_lower:
             return True

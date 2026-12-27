@@ -1,0 +1,245 @@
+{
+  "settings": {
+    "target": "http://localhost:8080",
+    "brains": "groq:openai/gpt-oss-120b",
+    "approval": "ask_in_terminal",
+    "discovery": "known"
+  },
+  "selection": [
+    {
+      "skill": "web",
+      "agent": "web",
+      "selected": true,
+      "why": "recon mentions ['http', '/api', 'form', 'web']"
+    },
+    {
+      "skill": "network",
+      "agent": "network",
+      "selected": false,
+      "why": "nothing in recon results needs this skill"
+    }
+  ],
+  "decisions": [],
+  "remediation": [],
+  "report_file": "reports\\report_20261227_005109_3baeb21d.json",
+  "pdf_file": "evidence/run_20261227_005106/report.pdf",
+  "trust": {},
+  "cost": {
+    "seconds": 3.5,
+    "messages": 13,
+    "llm_calls": 0,
+    "tokens": 0,
+    "tool_calls": 0
+  },
+  "per_agent": {
+    "recon": {
+      "llm_calls": 0,
+      "tokens": 0,
+      "tool_calls": 0,
+      "blocked_calls": 0
+    },
+    "web": {
+      "llm_calls": 0,
+      "tokens": 0,
+      "tool_calls": 0,
+      "blocked_calls": 0
+    },
+    "network": {
+      "llm_calls": 0,
+      "tokens": 0,
+      "tool_calls": 0,
+      "blocked_calls": 0
+    },
+    "vulnerability": {
+      "llm_calls": 0,
+      "tokens": 0,
+      "tool_calls": 0,
+      "blocked_calls": 0
+    },
+    "validator": {
+      "llm_calls": 0,
+      "tokens": 0,
+      "tool_calls": 0,
+      "blocked_calls": 0
+    },
+    "remediation": {
+      "llm_calls": 0,
+      "tokens": 0,
+      "tool_calls": 0,
+      "blocked_calls": 0
+    },
+    "reporting": {
+      "llm_calls": 0,
+      "tokens": 0,
+      "tool_calls": 0,
+      "blocked_calls": 0
+    }
+  },
+  "messages": [
+    {
+      "sender": "coordinator",
+      "receiver": "recon",
+      "type": "task",
+      "content": {
+        "task": "Map the target http://localhost:8080: report its exposed endpoints AND its open ports."
+      },
+      "evidence_refs": [],
+      "confidence": 0.5,
+      "id": "df903c0c",
+      "timestamp": "2026-12-27T00:51:06.397070+00:00"
+    },
+    {
+      "sender": "recon",
+      "receiver": "coordinator",
+      "type": "info",
+      "content": {
+        "summary": "recon failed: Client error '400 Bad Request' for url 'https://api.groq.com/openai/v1/chat/completions'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/400"
+      },
+      "evidence_refs": [],
+      "confidence": 0.5,
+      "id": "e0c23bb2",
+      "timestamp": "2026-12-27T00:51:07.155400+00:00"
+    },
+    {
+      "sender": "coordinator",
+      "receiver": "web",
+      "type": "task",
+      "content": {
+        "task": "Target: http://localhost:8080\nRecon results: recon failed: Client error '400 Bad Request' for url 'https://api.groq.com/openai/v1/chat/completions'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/400\nLook for web vulnerabilities, especially SQL injection."
+      },
+      "evidence_refs": [],
+      "confidence": 0.5,
+      "id": "cce44476",
+      "timestamp": "2026-12-27T00:51:08.169071+00:00"
+    },
+    {
+      "sender": "web",
+      "receiver": "coordinator",
+      "type": "info",
+      "content": {
+        "summary": "web failed: Client error '400 Bad Request' for url 'https://api.groq.com/openai/v1/chat/completions'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/400"
+      },
+      "evidence_refs": [],
+      "confidence": 0.5,
+      "id": "c2fe0827",
+      "timestamp": "2026-12-27T00:51:08.902513+00:00"
+    },
+    {
+      "sender": "coordinator",
+      "receiver": "reporting",
+      "type": "task",
+      "content": {
+        "task": "Write the final report.",
+        "target": "http://localhost:8080",
+        "trust": {},
+        "decisions": [],
+        "remediation": []
+      },
+      "evidence_refs": [],
+      "confidence": 0.5,
+      "id": "22f5ea12",
+      "timestamp": "2026-12-27T00:51:09.903715+00:00"
+    },
+    {
+      "sender": "reporting",
+      "receiver": "coordinator",
+      "type": "info",
+      "content": {
+        "report_file": "reports\\report_20261227_005109_3baeb21d.json",
+        "pdf_file": "evidence/run_20261227_005106/report.pdf",
+        "confirmed": 0,
+        "not_confirmed": 0
+      },
+      "evidence_refs": [],
+      "confidence": 0.5,
+      "id": "caa666b9",
+      "timestamp": "2026-12-27T00:51:09.924722+00:00"
+    },
+    {
+      "sender": "coordinator",
+      "receiver": "recon",
+      "type": "info",
+      "content": {
+        "command": "stop"
+      },
+      "evidence_refs": [],
+      "confidence": 0.5,
+      "id": "68a644a8",
+      "timestamp": "2026-12-27T00:51:09.924722+00:00"
+    },
+    {
+      "sender": "coordinator",
+      "receiver": "web",
+      "type": "info",
+      "content": {
+        "command": "stop"
+      },
+      "evidence_refs": [],
+      "confidence": 0.5,
+      "id": "58852128",
+      "timestamp": "2026-12-27T00:51:09.924722+00:00"
+    },
+    {
+      "sender": "coordinator",
+      "receiver": "network",
+      "type": "info",
+      "content": {
+        "command": "stop"
+      },
+      "evidence_refs": [],
+      "confidence": 0.5,
+      "id": "5a921210",
+      "timestamp": "2026-12-27T00:51:09.924722+00:00"
+    },
+    {
+      "sender": "coordinator",
+      "receiver": "vulnerability",
+      "type": "info",
+      "content": {
+        "command": "stop"
+      },
+      "evidence_refs": [],
+      "confidence": 0.5,
+      "id": "11148fe2",
+      "timestamp": "2026-12-27T00:51:09.924722+00:00"
+    },
+    {
+      "sender": "coordinator",
+      "receiver": "validator",
+      "type": "info",
+      "content": {
+        "command": "stop"
+      },
+      "evidence_refs": [],
+      "confidence": 0.5,
+      "id": "6cac8fc5",
+      "timestamp": "2026-12-27T00:51:09.924722+00:00"
+    },
+    {
+      "sender": "coordinator",
+      "receiver": "remediation",
+      "type": "info",
+      "content": {
+        "command": "stop"
+      },
+      "evidence_refs": [],
+      "confidence": 0.5,
+      "id": "0e740f85",
+      "timestamp": "2026-12-27T00:51:09.924722+00:00"
+    },
+    {
+      "sender": "coordinator",
+      "receiver": "reporting",
+      "type": "info",
+      "content": {
+        "command": "stop"
+      },
+      "evidence_refs": [],
+      "confidence": 0.5,
+      "id": "3919f9d0",
+      "timestamp": "2026-12-27T00:51:09.924722+00:00"
+    }
+  ],
+  "observations": [],
+  "findings": []
+}
